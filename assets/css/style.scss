@@ -1,0 +1,26 @@
+.schematic-frame {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.schematic-frame:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+<style>
+.schematic-frame {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.schematic-frame:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.schematic-frame {
+  border-radius: 12px;
+  overflow: hidden; /* ensures iframe corners are rounded */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.schematic-frame:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+</style>
