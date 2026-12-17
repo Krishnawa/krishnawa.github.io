@@ -12,7 +12,7 @@
 
 /* ---------- Tokens: light (default) ---------- */
 .kicanvas-frame {
-  --kc-canvas: #f5f4ef; /* matches KiCad's light schematic background */
+  --kc-canvas: #f7f9fb; /* matches LIGHT_COLORS background in kicanvas-chirpy.js */
   --kc-surface: #ffffff;
   --kc-surface-2: #eef1f4;
   --kc-fg: #34343c;
@@ -20,7 +20,7 @@
   --kc-accent: #0056b2;
   --kc-accent-fg: #ffffff;
   --kc-border: #e3e5e8;
-  --kc-overlay: rgba(245, 244, 239, 0.72);
+  --kc-overlay: rgba(247, 249, 251, 0.72);
 }
 
 /* ---------- Tokens: dark ---------- */
