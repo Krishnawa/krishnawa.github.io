@@ -26,7 +26,7 @@
 /* ---------- Tokens: dark ---------- */
 .kicanvas-frame[data-kc-mode='dark'],
 html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
-  --kc-canvas: #131218; /* matches KiCanvas' Witch Hazel background */
+  --kc-canvas: #1d2427; /* matches the background of your KiCad colour theme */
   --kc-surface: #1e1e1e;
   --kc-surface-2: #2a2a2e;
   --kc-fg: #d3d3d3;
@@ -34,12 +34,12 @@ html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
   --kc-accent: #8ab4f8;
   --kc-accent-fg: #131218;
   --kc-border: #2c2d2d;
-  --kc-overlay: rgba(19, 18, 24, 0.72);
+  --kc-overlay: rgba(29, 36, 39, 0.72);
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-mode]) .kicanvas-frame:not([data-kc-mode]) {
-    --kc-canvas: #131218;
+    --kc-canvas: #1d2427;
     --kc-surface: #1e1e1e;
     --kc-surface-2: #2a2a2e;
     --kc-fg: #d3d3d3;
@@ -47,7 +47,7 @@ html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
     --kc-accent: #8ab4f8;
     --kc-accent-fg: #131218;
     --kc-border: #2c2d2d;
-    --kc-overlay: rgba(19, 18, 24, 0.72);
+    --kc-overlay: rgba(29, 36, 39, 0.72);
   }
 }
 
