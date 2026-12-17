@@ -1,0 +1,367 @@
+/*
+ * Dark mode colours for the blog, matched to Krishnawa's KiCad schematic
+ * theme (My-Colour-Scheme/Kicad/Krishnawa.json, "schematic" part).
+ *
+ * Loaded by assets/css/jekyll-theme-chirpy.scss, after Chirpy's own styles,
+ * so these colours win in dark mode. Light mode is left exactly as Chirpy
+ * ships it (jekyll-theme-chirpy 7.6). Anything not listed here keeps
+ * Chirpy's own dark colour.
+ *
+ * Each line says what it colours and, in [brackets], which KiCad colour it
+ * comes from. "from background" means a lighter or darker shade of the
+ * KiCad background, made for the blog because KiCad has no such colour.
+ *
+ * To change a colour: edit its value, keep the semicolon, upload this file
+ * again. rgb(r g b / 40%) means the colour at 40% strength.
+ */
+
+@use 'sass:list';
+@use 'abstracts/variables' as v;
+@use 'abstracts/mixins' as mx;
+
+@mixin styles {
+  color-scheme: dark;
+
+  /* ---------- Page ---------- */
+  --main-bg: #1d2427; /* page background [background] */
+  --mask-bg: rgb(52 63 68); /* dimmed overlay behind pop-ups [from background] */
+  --main-border-color: #2c373c; /* thin lines between parts of the page [from background] */
+
+  /* ---------- Text ---------- */
+  --text-color: #c2bcbc; /* body text [note] */
+  --text-muted-color: #8f9a9e; /* dates, captions, small grey text [from background] */
+  --text-muted-highlight-color: #b4bcbf; /* grey text on hover [from background] */
+  --heading-color: #d1d6d6; /* headings [aux_items] */
+  --label-color: #aab3b6; /* small labels, e.g. "Recently Updated" [from background] */
+  --blockquote-border-color: #087284; /* bar beside quotes [worksheet] */
+  --blockquote-text-color: #8f9a9e; /* quote text [from background] */
+  --link-color: #aed5ff; /* links [wire] */
+  --link-underline-color: rgb(114 143 255 / 60%); /* link underline [bus] */
+
+  /* ---------- Buttons, cards, menus ---------- */
+  --button-bg: #182023; /* buttons [from background] */
+  --btn-border-color: #2c373c; /* button borders [from background] */
+  --btn-backtotop-color: var(--text-color); /* back-to-top arrow */
+  --btn-backtotop-border-color: #2c373c; /* back-to-top border */
+  --card-header-bg: #1b2540; /* card titles, e.g. categories [component_body, lighter] */
+  --checkbox-color: #5d6a70; /* empty task-list boxes [from background] */
+  --checkbox-checked-color: var(--link-color); /* ticked task-list boxes [wire] */
+  --img-bg: radial-gradient(circle, #1d2427 0%, #232c30 100%); /* behind images while loading */
+  --shimmer-bg: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0%) 0%,
+    rgb(115 160 255 / 12%) 50%,
+    rgb(255 255 255 / 0%) 100%
+  ); /* loading shimmer on images [component_outline] */
+  --menu-bg: #131b2f; /* drop-down menus [component_body] */
+  --menu-border-color: rgb(115 160 255 / 25%); /* menu border [component_outline] */
+  --menu-shadow-color: rgb(0 0 0 / 45%); /* menu shadow */
+  --menu-active-color: #aed5ff; /* chosen menu item [wire] */
+  --menu-highlight-bg: rgb(115 160 255 / 12%); /* menu item under the mouse [component_outline] */
+
+  /* ---------- Sidebar (left) ---------- */
+  --site-title-color: #00ffff; /* site name [reference / value] */
+  --site-subtitle-color: #8f9a9e; /* tagline under the name [from background] */
+  --sidebar-bg: #131b2f; /* sidebar background [component_body] */
+  --sidebar-border-color: rgb(115 160 255 / 18%); /* sidebar edge [component_outline] */
+  --sidebar-muted-color: #8f9a9e; /* menu entries [from background] */
+  --sidebar-active-color: #fcfcfc; /* current page and hover [label_local] */
+  --sidebar-hover-bg: rgb(115 160 255 / 10%); /* menu entry under the mouse [component_outline] */
+  --sidebar-btn-bg: #1b2540; /* round buttons at the bottom [component_body, lighter] */
+  --sidebar-btn-color: #8eaeff; /* their icons [pin] */
+  --avatar-border-color: #73a0ff; /* ring round your photo [component_outline] */
+
+  /* ---------- Top bar ---------- */
+  --topbar-bg: rgb(29 36 39 / 64%); /* see-through top bar [background] */
+  --topbar-text-color: var(--text-color); /* top bar text [note] */
+  --search-border-color: #2c373c; /* search box border [from background] */
+  --search-icon-color: #6b777c; /* search icon [from background] */
+  --input-focus-border-color: #73a0ff; /* search box while typing [component_outline] */
+
+  /* ---------- Home page ---------- */
+  --post-list-text-color: #c2bcbc; /* post previews [note] */
+  --btn-patinator-text-color: var(--text-color); /* page numbers */
+  --btn-paginator-hover-color: #26353b; /* page number under the mouse [from background] */
+
+  /* ---------- Posts ---------- */
+  --toc-highlight: #73a0ff; /* current heading in the contents list [component_outline] */
+  --toc-popup-border-color: #2c373c; /* contents pop-up on phones [from background] */
+  --tag-hover: #1b2540; /* tag under the mouse [component_body, lighter] */
+  --tb-odd-bg: #232c30; /* odd table rows [from background] */
+  --tb-even-bg: #1d2427; /* even table rows [background] */
+  --tb-border-color: var(--tb-odd-bg); /* table lines */
+  --footnote-target-bg: rgb(56 51 255 / 45%); /* footnote you jumped to [grid] */
+  --btn-share-color: #8f9a9e; /* share icons [from background] */
+  --btn-share-hover-color: #aed5ff; /* share icon under the mouse [wire] */
+  --card-bg: #131b2f; /* post cards on the home page [component_body] */
+  --card-hover-bg: #1b2540; /* card under the mouse [component_body, lighter] */
+  --card-shadow:
+    rgb(0 0 0 / 45%) 0 6px 18px 0, rgb(115 160 255 / 22%) 0 0 0 1px; /* card edge, like a symbol outline [component_outline] */
+  --kbd-wrap-color: #4b585e; /* keyboard-key border [from background] */
+  --kbd-text-color: #d1d6d6; /* keyboard-key text [aux_items] */
+  --kbd-bg-color: #131b2f; /* keyboard-key fill [component_body] */
+  --prompt-text-color: rgb(209 214 214 / 85%); /* text in tip/info/warning boxes [aux_items] */
+  --prompt-tip-bg: rgb(0 150 0 / 16%); /* tip box [junction] */
+  --prompt-tip-icon-color: #00b400; /* tip icon [junction, brighter] */
+  --prompt-info-bg: rgb(114 143 255 / 16%); /* info box [bus] */
+  --prompt-info-icon-color: #728fff; /* info icon [bus] */
+  --prompt-warning-bg: rgb(209 146 0 / 18%); /* warning box [erc_warning] */
+  --prompt-warning-icon-color: #d19200; /* warning icon [erc_warning] */
+  --prompt-danger-bg: rgb(230 9 13 / 18%); /* danger box [erc_error] */
+  --prompt-danger-icon-color: #ff3b3f; /* danger icon [erc_error, brighter] */
+
+  /* ---------- Tags ---------- */
+  --tag-border: rgb(115 160 255 / 35%); /* tag outline [component_outline] */
+  --tag-shadow: #131b2f; /* tag shadow [component_body] */
+  --dash-color: #2c373c; /* dashed lines [from background] */
+  --search-tag-bg: #232c30; /* tags in search results [from background] */
+
+  /* ---------- Categories ---------- */
+  --categories-border: rgb(44 55 60 / 70%); /* lines between categories [from background] */
+  --categories-hover-bg: #26353b; /* category under the mouse [from background] */
+  --categories-icon-hover-color: #00ffff; /* folder icon under the mouse [reference / value] */
+
+  /* ---------- Archive (timeline) ---------- */
+  --timeline-node-bg: #009600; /* dot for each post, like a junction [junction] */
+  --timeline-color: rgb(114 143 255 / 40%); /* timeline line [bus] */
+  --timeline-year-dot-color: var(--timeline-color); /* dot for each year */
+
+  /* ---------- Code ---------- */
+  --language-border-color: #2c373c; /* code block border [from background] */
+  --highlight-bg-color: #131b2f; /* code block background [component_body] */
+  --highlighter-rouge-color: #5ec2c2; /* `inline code` text [hidden] */
+  --highlight-lineno-color: #6b777c; /* line numbers [from background] */
+  --inline-code-bg: rgb(115 160 255 / 9%); /* `inline code` fill [component_outline] */
+  --code-color: #c2bcbc; /* plain code text [note] */
+  --code-header-text-color: #8f9a9e; /* language name above code [from background] */
+  --code-header-muted-color: #2c373c; /* the three dots above code [from background] */
+  --code-header-icon-color: #6b777c; /* copy icon [from background] */
+  --clipboard-checked-color: #00b400; /* copy icon after copying [junction, brighter] */
+  --filepath-text-color: #d1d6d6; /* file names above code [aux_items] */
+
+  /* ---------- Bootstrap parts (the framework under Chirpy) ----------
+     A few pop-ups, tables and lists take these instead of the ones above.
+     Keep them equal to the matching colours above. */
+  --bs-body-bg: #1d2427; /* = --main-bg [background] */
+  --bs-body-bg-rgb: 29, 36, 39; /* the same colour as three numbers */
+  --bs-secondary-bg: #232c30; /* = --tb-odd-bg [from background] */
+  --bs-tertiary-bg: #1b2540; /* = --card-hover-bg [component_body, lighter] */
+  --bs-border-color: #2c373c; /* = --main-border-color [from background] */
+  --bs-link-color: #aed5ff; /* = --link-color [wire] */
+  --bs-link-color-rgb: 174, 213, 255; /* the same colour as three numbers */
+  --bs-link-hover-color: #d4e8ff; /* link under the mouse [wire, lighter] */
+  --bs-link-hover-color-rgb: 212, 232, 255; /* the same colour as three numbers */
+  --bs-code-color: #5ec2c2; /* = --highlighter-rouge-color [hidden] */
+
+  .light {
+    display: none;
+  }
+
+  /* Categories */
+  .categories.card,
+  .list-group-item {
+    background-color: var(--card-bg);
+  }
+
+  .categories {
+    .card-header {
+      background-color: var(--card-header-bg);
+    }
+
+    .list-group-item {
+      border-left: none;
+      border-right: none;
+      padding-left: 2rem;
+      border-color: var(--categories-border);
+
+      &:last-child {
+        border-bottom-color: var(--card-bg);
+      }
+    }
+  }
+
+  /* Archive: soft band behind every other post [from background] */
+  #archives li:nth-child(odd) {
+    background-image: linear-gradient(
+      to left,
+      #1d2427,
+      #232c30,
+      #232c30,
+      #232c30,
+      #1d2427
+    );
+  }
+
+  /* stylelint-disable-next-line selector-id-pattern */
+  #disqus_thread {
+    color-scheme: none;
+  }
+
+  /* ---------- Code colours (syntax highlighting) ---------- */
+
+  .highlight .gp {
+    color: #8f9a9e; /* shell prompt [from background] */
+  }
+
+  .highlight table td {
+    padding: 5px;
+  }
+
+  .highlight table pre {
+    margin: 0;
+  }
+
+  .highlight,
+  .highlight .w {
+    color: #c2bcbc; /* plain code [note] */
+    background-color: #131b2f; /* code background [component_body] */
+  }
+
+  .highlight .err {
+    color: #131b2f; /* code errors: text [component_body] */
+    background-color: #e6090d; /* code errors: fill [erc_error] */
+  }
+
+  .highlight .c,
+  .highlight .ch,
+  .highlight .cd,
+  .highlight .cm,
+  .highlight .cpf,
+  .highlight .c1,
+  .highlight .cs {
+    color: #8a959a; /* comments [from background] */
+  }
+
+  .highlight .cp {
+    color: #d19200; /* #include, #define [erc_warning] */
+  }
+
+  .highlight .nt {
+    color: #00ffff; /* HTML/XML tags [reference / value] */
+  }
+
+  .highlight .o,
+  .highlight .ow {
+    color: #c2bcbc; /* operators [note] */
+  }
+
+  .highlight .p,
+  .highlight .pi {
+    color: #c2bcbc; /* brackets and punctuation [note] */
+  }
+
+  .highlight .gi {
+    color: #57955f; /* added lines in diffs [pin_name] */
+  }
+
+  .highlight .gd {
+    color: #ff8a8c; /* removed lines in diffs [erc_error, lighter] */
+    background-color: rgb(230 9 13 / 18%);
+  }
+
+  .highlight .gh {
+    color: #aed5ff; /* diff headers [wire] */
+    background-color: #131b2f;
+    font-weight: bold;
+  }
+
+  .highlight .k,
+  .highlight .kn,
+  .highlight .kp,
+  .highlight .kr,
+  .highlight .kv {
+    color: #e6d1ff; /* keywords: if, for, return [pin_number] */
+  }
+
+  .highlight .kc {
+    color: #d19200; /* true, false, NULL [erc_warning] */
+  }
+
+  .highlight .kt {
+    color: #8eaeff; /* types: int, uint8_t [pin] */
+  }
+
+  .highlight .kd {
+    color: #e6d1ff; /* declarations: const, static [pin_number] */
+  }
+
+  .highlight .s,
+  .highlight .sb,
+  .highlight .sc,
+  .highlight .dl,
+  .highlight .sd,
+  .highlight .s2,
+  .highlight .sh,
+  .highlight .sx,
+  .highlight .s1 {
+    color: #eee17a; /* strings [no_connect] */
+  }
+
+  .highlight .sa {
+    color: #e6d1ff; /* string prefixes [pin_number] */
+  }
+
+  .highlight .sr {
+    color: #5ec2c2; /* regular expressions [hidden] */
+  }
+
+  .highlight .si {
+    color: #d19200; /* ${...} inside strings [erc_warning] */
+  }
+
+  .highlight .se {
+    color: #d19200; /* escapes like \n [erc_warning] */
+  }
+
+  .highlight .nn {
+    color: #00ffff; /* namespaces [reference / value] */
+  }
+
+  .highlight .nc {
+    color: #00ffff; /* class names [reference / value] */
+  }
+
+  .highlight .no {
+    color: #00ffff; /* constants [reference / value] */
+  }
+
+  .highlight .na {
+    color: #8eaeff; /* attributes [pin] */
+  }
+
+  .highlight .m,
+  .highlight .mb,
+  .highlight .mf,
+  .highlight .mh,
+  .highlight .mi,
+  .highlight .il,
+  .highlight .mo,
+  .highlight .mx {
+    color: #e3ff6e; /* numbers [cursor] */
+  }
+
+  .highlight .ss {
+    color: #eee17a; /* symbols [no_connect] */
+  }
+}
+
+/* ---------- Where these colours apply (same places as Chirpy's own) ---------- */
+
+$enable-dual: not list.index(v.$theme-options, v.$theme);
+$enable-dark: v.$theme == dark or $enable-dual;
+
+@if $enable-dark {
+  /* dark chosen on the site, or theme_mode: dark in _config.yml */
+  :root[#{v.$theme-attr}='dark'] {
+    @include styles;
+  }
+}
+
+@if $enable-dual {
+  /* before the page's script runs, when the device is set to dark */
+  :root:not([#{v.$theme-attr}]) {
+    @include mx.color-scheme(dark) {
+      @include styles;
+    }
+  }
+}
