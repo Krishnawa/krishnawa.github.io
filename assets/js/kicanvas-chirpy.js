@@ -1,5 +1,5 @@
 /*
- * Glue between Chirpy and KiCanvas (https://urldefense.com/v3/__https://kicanvas.org__;!!HKOSU0g!HU1_QTLD8ETAwWUCzZZfyKIODERTXdNEkbxfKy5XzvMFyW0cs2u2I_h-KPwto_E_lDhadtkEVcPC-gO91m-Gm7U-RGQfGJTdBWA$  ).
+ * Glue between Chirpy and KiCanvas (https://urldefense.com/v3/__https://kicanvas.org__;!!HKOSU0g!COf7ehkCCWrN-5WRpDNmOHGFSLL7nYxWIx7yJI9EbMQqFC2vSlusSGNhUtLsCJDigC1N0PG-fJD71nkyWfMRSVn9Mg5bEijKwgw$  ).
  *
  * 1. Picks the KiCanvas drawing palette to match the site:
  *    light mode -> "kicad" (KiCad's own light schematic colours)
@@ -86,8 +86,11 @@
     rule_area: 'rgb(52, 52, 60)' /* rule areas */
   };
 
+  /* The site's light/dark mode. Chirpy 7.6 keeps it in data-bs-theme on
+     <html>; older Chirpy used data-mode. */
   function siteMode() {
-    var mode = document.documentElement.getAttribute('data-mode');
+    var root = document.documentElement;
+    var mode = root.getAttribute('data-bs-theme') || root.getAttribute('data-mode');
     if (mode === 'light' || mode === 'dark') {
       return mode;
     }
@@ -229,18 +232,23 @@
     window.customElements.whenDefined('kc-schematic-viewer').then(apply);
   }
 
-  /* Site light/dark switch (Chirpy posts this message) and system changes. */
+  /* Site light/dark switch and system changes. Chirpy 7.6 posts the message
+     "theme-updated"; older Chirpy posted "theme-mode". */
   window.addEventListener('message', function (event) {
-    if (event.source === window && event.data && event.data.id === 'theme-mode') {
+    var id = event.data && event.data.id;
+    if (event.source === window && (id === 'theme-updated' || id === 'theme-mode')) {
       override = null;
-      apply();
+      /* let Chirpy finish switching before reading the new mode */
+      window.setTimeout(apply, 0);
     }
   });
   var media = window.matchMedia('(prefers-color-scheme: dark)');
   var onMedia = function () {
-    if (!document.documentElement.hasAttribute('data-mode')) {
+    var root = document.documentElement;
+    /* only when the reader has not picked light or dark on the site */
+    if (!root.hasAttribute('data-theme-persisted') && !root.hasAttribute('data-mode')) {
       override = null;
-      apply();
+      window.setTimeout(apply, 0);
     }
   };
   if (media.addEventListener) {
