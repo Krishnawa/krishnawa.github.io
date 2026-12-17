@@ -1,0 +1,18 @@
+---
+---
+
+@use 'abstracts/variables' with (
+  $theme: '{{ site.theme_mode }}'
+);
+
+/* prettier-ignore */
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* Dark mode in Krishnawa's KiCad colours. The colours are in _sass/kicad-dark.scss */
+@use 'kicad-dark';
+
+/* append your custom style below */
