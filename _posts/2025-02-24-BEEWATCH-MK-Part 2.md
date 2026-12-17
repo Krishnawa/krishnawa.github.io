@@ -58,85 +58,29 @@ For the two push buttons, WS2812B LED, and buzzer, I’m using GPIO pins.
 
 ### DISPLAY BOARD
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FDisplay_board.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Display_board.kicad_sch" %}
 
 ### BATTERY
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FBattery%2526BMS.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Battery%26BMS.kicad_sch" %}
 
 ### DISPLAY
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FDisplay.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Display.kicad_sch" %}
 
 ### ESP32
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FESP32.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/ESP32.kicad_sch" %}
 
 ### GNSS
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FRYS8830.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/RYS8830.kicad_sch" %}
 
 ### IMU
 
-<div class="schematic-frame">
-  <iframe 
-    src="https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2FKrishnawa%2FBEEWATCH%2Fblob%2Fmain%2FKicad%2FBEEWATCH%2520MK2%2FGPS.kicad_sch" 
-    width="100%" 
-    height="600" 
-    style="border:none;">
-  </iframe>
-</div>
+{% include kicanvas.html src="https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/GPS.kicad_sch" %}
 
 
-<style>
-.schematic-frame {
-  border-radius: 12px;
-  overflow: hidden; /* ensures iframe corners are rounded */
-  transition: transform 0.9s ease, box-shadow 0.9s ease;
-  box-shadow: 0 16px 33px rgba(0,0,0,0.2);
-
-
-}
-
-
-
-
-</style>
 
 ## BOM
 
