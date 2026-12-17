@@ -1,0 +1,1407 @@
+/*
+ * Board pages (_includes/board.html).
+ *
+ * Every colour here comes from Chirpy's own variables (--card-bg,
+ * --link-color, --main-border-color, ...). In dark mode those are set by
+ * _sass/kicad-dark.scss, so the board page follows your KiCad colours with
+ * nothing extra to keep in step. The only colours set here are the stackup
+ * drawing (copper, mask, FR4), near the end, with a light and a dark set.
+ */
+
+/* The page already shows the board picture with its Top/Bottom switch,
+   so hide Chirpy's copy of the preview image on board posts only. */
+article:has(.board-page) > header .post-meta > div:has(> .preview-img) {
+  display: none;
+}
+
+.board-page {
+  --bd-radius: 12px;
+  --bd-accent: var(--link-color, #0056b2);
+  --bd-border: var(--main-border-color, #e3e5e8);
+  --bd-muted: var(--text-muted-color, #757575);
+  --bd-surface: var(--card-bg, #fff);
+  --bd-soft: var(--tb-odd-bg, #f5f6f8);
+  margin-top: 0.5rem;
+}
+
+/* Text for screen readers only. Bootstrap has this class, but the blog's
+   production build leaves out Bootstrap rules it thinks are unused. */
+.board-page .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- Badges ---------- */
+.board-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.board-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--bd-muted);
+  background: var(--bd-surface);
+}
+
+/* ---------- Picture with Top/Bottom switch ---------- */
+.board-view {
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 2.75rem 1rem 1rem;
+  border-radius: var(--bd-radius);
+  background:
+    radial-gradient(ellipse at center, var(--bd-soft) 0%, var(--bd-surface) 75%);
+  box-shadow: var(--card-shadow, 0 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+.board-view-side {
+  text-align: center;
+}
+
+.board-view:not([data-side='top']) [data-side-of='top'],
+.board-view:not([data-side='bottom']) [data-side-of='bottom'],
+.board-view:not([data-side='3d']) [data-side-of='3d'] {
+  display: none;
+}
+
+/* ---------- Hover: the board comes a little closer and a band of light
+   sweeps across it at 45 degrees. The light is cut to the board's own
+   shape (the picture is used as a mask), so it never shows on the
+   see-through background. ---------- */
+.board-pic {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.board-pic img,
+.board-page .board-pic > a {
+  display: block; /* no gap under the picture, so the light lines up with it */
+}
+
+.board-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    45deg,
+    transparent 0%,
+    transparent 40%,
+    rgb(255 255 255 / 0%) 44%,
+    rgb(255 255 255 / 38%) 50%,
+    rgb(255 255 255 / 0%) 56%,
+    transparent 60%,
+    transparent 100%
+  );
+  background-size: 300% 300%;
+  background-position: 100% 100%;
+  -webkit-mask: var(--board-pic) center / 100% 100% no-repeat;
+  mask: var(--board-pic) center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  transition: opacity 0.3s;
+}
+
+.board-view-side:hover .board-pic {
+  transform: scale(1.045);
+}
+
+.board-view-side:hover .board-shine {
+  opacity: 1;
+  animation: board-shine 2.8s ease-in-out infinite;
+}
+
+/* sweep from bottom-left to top-right, then rest a moment */
+@keyframes board-shine {
+  0% { background-position: 100% 100%; }
+  55% { background-position: 0% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-pic,
+  .board-view-side:hover .board-pic {
+    transform: none;
+    transition: none;
+  }
+
+  .board-view-side:hover .board-shine {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- Interactive 3D view ---------- */
+.board-3d model-viewer {
+  display: block;
+  width: 100%;
+  height: min(62vh, 34rem);
+  background: transparent;
+  --poster-color: transparent;
+  --progress-bar-color: var(--bd-accent);
+}
+
+.board-3d-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--bd-muted);
+}
+
+.board-view img {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: none !important; /* no grey box behind the transparent render */
+}
+
+.board-page .board-view a.img-link,
+.board-page .board-paper a.img-link {
+  display: inline-block;
+}
+
+.board-view-switch {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--bd-border);
+  border-radius: 999px;
+  background: var(--bd-surface);
+}
+
+.board-view-switch button {
+  min-width: 4.5rem;
+  padding: 0.2rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bd-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.board-view-switch button[aria-pressed='true'] {
+  background: var(--bd-accent);
+  color: var(--bd-surface);
+  font-weight: 600;
+}
+
+.board-view-switch button:focus-visible,
+.board-tabs [role='tab']:focus-visible,
+.board-full:focus-visible,
+.board-btn:focus-visible {
+  outline: 2px solid var(--bd-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Description, features, buttons ---------- */
+.board-desc {
+  margin-bottom: 0.75rem;
+}
+
+.board-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.15rem 1.5rem;
+  margin-bottom: 1.25rem;
+  padding-left: 1.2rem;
+}
+
+.board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.board-page a.board-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 8px;
+  background: var(--button-bg, var(--bd-surface));
+  color: var(--heading-color, inherit);
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-bottom: 1px solid var(--bd-border);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.board-page a.board-btn:hover {
+  border-color: var(--bd-accent);
+  color: var(--bd-accent);
+}
+
+.board-page a.board-btn-main {
+  background: var(--bd-accent);
+  border-color: var(--bd-accent);
+  color: var(--bd-surface);
+}
+
+.board-page a.board-btn-main:hover {
+  color: var(--bd-surface);
+  filter: brightness(1.08);
+}
+
+.board-btn-size {
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+}
+
+/* ---------- Tabs ---------- */
+.board-tabs-wrap {
+  border: 1px solid var(--bd-border);
+  border-radius: var(--bd-radius);
+  background: var(--bd-surface);
+  box-shadow: var(--card-shadow, 0 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+.board-tabbar {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--bd-border);
+}
+
+.board-tabs {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.board-tabs [role='tab'] {
+  flex: none;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--bd-muted);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.board-tabs [role='tab']:hover {
+  color: var(--heading-color, inherit);
+}
+
+.board-tabs [role='tab'][aria-selected='true'] {
+  color: var(--bd-accent);
+  border-bottom-color: var(--bd-accent);
+  font-weight: 600;
+}
+
+.board-full {
+  flex: none;
+  width: 2.8rem;
+  border: 0;
+  border-left: 1px solid var(--bd-border);
+  background: transparent;
+  color: var(--bd-muted);
+  cursor: pointer;
+}
+
+.board-full:hover {
+  color: var(--bd-accent);
+}
+
+.board-panel {
+  padding: 1rem 1.1rem 1.25rem;
+}
+
+.board-panel[hidden] {
+  display: none;
+}
+
+.board-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--bd-muted);
+}
+
+.board-panel-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.board-filter {
+  width: 12rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 6px;
+  background: var(--main-bg, #fff);
+  color: var(--text-color, inherit);
+  font-size: 0.85rem;
+}
+
+.board-filter:focus {
+  outline: none;
+  border-color: var(--bd-accent);
+}
+
+/* Full screen: the tab box fills the window. */
+.board-tabs-wrap.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.board-tabs-wrap.is-full .board-panel:not([hidden]) {
+  flex: 1;
+  overflow: auto;
+}
+
+.board-tabs-wrap.is-full .kicanvas-frame {
+  --kc-height: calc(100vh - 9rem) !important;
+  margin: 0;
+}
+
+.board-tabs-wrap.is-full .kicanvas-stage {
+  height: calc(100vh - 9rem);
+}
+
+/* leave room for the sheet tabs under a schematic */
+.board-tabs-wrap.is-full .kicanvas-frame:has(.kicanvas-sheets) .kicanvas-stage {
+  height: calc(100vh - 11.5rem);
+}
+
+body.board-no-scroll {
+  overflow: hidden;
+}
+
+/* ---------- Components list ----------
+   Built to match the 3D stackup: summary tiles, a coloured "mix" bar
+   (how many parts of each kind), filter chips, and every line as a small
+   raised card that lifts when you point at it. Each kind of part has a
+   colour, --kind, set under "Part kind colours" below. The list sits in its
+   own scroll box so a long list does not push the page down. */
+.board-bom-stats {
+  margin-bottom: 1rem;
+}
+
+/* The mix bar: one rounded segment per kind, as wide as its part count.
+   The gradient makes it look like a little glossy rod. */
+.board-bom-mix {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin: 0 0 0.9rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--bd-soft);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.board-bom-mix > span {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 55%, #fff) 0%, var(--kind) 45%, color-mix(in srgb, var(--kind) 78%, #000) 100%);
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.board-bom-mix > span:hover {
+  transform: scaleY(1.35);
+}
+
+.board-bom-mix > span.is-dim {
+  opacity: 0.25;
+}
+
+.board-bom-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+/* Filter chips */
+.board-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.board-chip {
+  --kind: var(--bd-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.4rem 0.22rem 0.65rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 999px;
+  background: var(--bd-surface);
+  color: var(--text-color, inherit);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.board-chip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--kind) 50%, var(--bd-border));
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--kind) 45%, transparent);
+}
+
+.board-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--kind) 70%, transparent);
+  background: color-mix(in srgb, var(--kind) 14%, var(--bd-surface));
+  color: var(--kind-ink, var(--bd-accent));
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind) 35%, transparent);
+}
+
+.board-chip:focus-visible,
+.board-csv:focus-visible,
+.board-clear:focus-visible {
+  outline: 2px solid var(--bd-accent);
+  outline-offset: 2px;
+}
+
+.board-chip-dot {
+  flex: none;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--kind) 45%, #fff), var(--kind) 60%, color-mix(in srgb, var(--kind) 75%, #000));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.board-chip-count {
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--bd-soft);
+  color: var(--bd-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-chip[aria-pressed='true'] .board-chip-count {
+  background: color-mix(in srgb, var(--kind) 22%, var(--bd-surface));
+  color: inherit;
+}
+
+/* Search box with a magnifier, and the CSV button */
+.board-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.board-search i {
+  position: absolute;
+  left: 0.65rem;
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+  pointer-events: none;
+}
+
+.board-bom-tools .board-filter {
+  width: 13rem;
+  padding: 0.32rem 0.75rem 0.32rem 1.9rem;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.board-bom-tools .board-filter:focus {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 3px color-mix(in srgb, var(--bd-accent) 22%, transparent);
+}
+
+.board-page a.board-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--bd-border);
+  border-bottom: 1px solid var(--bd-border);
+  border-radius: 999px;
+  background: var(--bd-surface);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.board-page a.board-csv:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--bd-accent) 40%, transparent);
+  text-decoration: none;
+}
+
+/* The scroll box: a soft sunken tray the cards sit in */
+.board-bom-scroll {
+  max-height: min(36rem, 64vh);
+  overflow: auto;
+  border: 1px solid var(--bd-border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--bd-soft), color-mix(in srgb, var(--bd-soft) 40%, var(--bd-surface)));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+  scrollbar-width: thin;
+  scrollbar-color: var(--bd-muted) transparent;
+}
+
+.board-bom-scroll[hidden] {
+  display: none;
+}
+
+.board-bom-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.board-bom-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--bd-muted) padding-box;
+}
+
+.board-bom-scroll:focus-visible {
+  outline: 2px solid var(--bd-accent);
+  outline-offset: 2px;
+}
+
+.board-tabs-wrap.is-full .board-bom-scroll {
+  max-height: none;
+}
+
+.board-bom {
+  --bom-cols: 2.4rem minmax(5.5rem, 1fr) minmax(8rem, 1.9fr) minmax(7rem, 1.5fr) minmax(5rem, 0.95fr);
+  padding: 0 0.6rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.board-bom-row {
+  display: grid;
+  grid-template-columns: var(--bom-cols);
+  gap: 0.35rem 0.85rem;
+  align-items: center;
+}
+
+/* Column titles stay at the top while the list scrolls */
+.board-bom-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -0.6rem;
+  padding: 0.55rem 1.4rem 0.45rem 1.35rem;
+  background: color-mix(in srgb, var(--bd-soft) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--bd-border);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bd-muted);
+}
+
+/* Group heading: coloured dot, name and counts. It sticks under the
+   column titles while its group scrolls past. */
+.board-bom-group[hidden] {
+  display: none;
+}
+
+.board-bom-group-head {
+  position: sticky;
+  top: 2.05rem;
+  z-index: 2;
+  display: block;
+  margin: 0 -0.6rem;
+  padding: 0.75rem 0.9rem 0.35rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bd-soft) 94%, transparent) 70%, transparent);
+}
+
+.board-bom-group-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.board-bom-group-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--kind-ink);
+}
+
+.board-bom-group-count {
+  font-size: 0.74rem;
+  color: var(--bd-muted);
+}
+
+/* One line of the list: a raised card with a coloured edge on the left */
+.board-bom-part {
+  position: relative;
+  margin: 0 0 0.45rem;
+  padding: 0.55rem 0.8rem 0.55rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--bd-border) 85%, transparent);
+  border-radius: 10px;
+  background: var(--bd-surface);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03), 0 2px 5px -2px rgba(0, 0, 0, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.board-bom-part[hidden] {
+  display: none;
+}
+
+.board-bom-part::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -1px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 70%, #fff), var(--kind));
+}
+
+.board-bom-part:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--kind) 45%, var(--bd-border));
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--kind) 60%, transparent), 0 3px 6px -2px rgba(0, 0, 0, 0.12);
+}
+
+/* Quantity as a small key-cap in the kind's colour */
+.board-bom-qty b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.3rem;
+  border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--kind) 24%, var(--bd-surface)), color-mix(in srgb, var(--kind) 10%, var(--bd-surface)));
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--kind) 30%, transparent), 0 1px 2px rgba(0, 0, 0, 0.1);
+  color: var(--kind-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-refs {
+  min-width: 0;
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.board-bom-value,
+.board-bom-mpn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.board-bom-value strong {
+  font-weight: 600;
+  color: var(--heading-color, inherit);
+}
+
+.board-bom-mpn a,
+.board-mpn {
+  align-self: flex-start;
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.8rem;
+}
+
+.board-bom-mpn a i {
+  font-size: 0.6rem;
+  opacity: 0.6;
+}
+
+.board-pkg {
+  min-width: 0;
+}
+
+.board-pkg-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 6px;
+  background: var(--bd-soft);
+  color: var(--bd-muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.board-sub {
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+}
+
+.board-none {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--bd-muted);
+}
+
+.board-dnp {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.board-tag {
+  align-self: flex-start;
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.board-empty {
+  margin: 0.75rem 0 0;
+  padding: 1.5rem;
+  border: 1px dashed var(--bd-border);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--bd-muted);
+}
+
+.board-empty[hidden] {
+  display: none;
+}
+
+.board-clear {
+  margin-left: 0.4rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 999px;
+  background: var(--bd-surface);
+  color: var(--bd-accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.board-bom-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+}
+
+/* Chirpy keeps table cells on one line; the stackup table needs to wrap. */
+.board-page .board-stack-table th,
+.board-page .board-stack-table td {
+  white-space: normal;
+}
+
+.board-page .board-stack-table th {
+  white-space: nowrap;
+}
+
+/* ---------- Part kind colours ----------
+   --kind is the colour (dots, bars, card edges); --kind-ink is a deeper or
+   lighter shade of it for text, so it stays readable on the page. */
+.board-kind-ic { --kind: #7950f2; }
+.board-kind-transistor { --kind: #e64980; }
+.board-kind-diode { --kind: #f76707; }
+.board-kind-crystal { --kind: #12b886; }
+.board-kind-inductor { --kind: #15aabf; }
+.board-kind-capacitor { --kind: #228be6; }
+.board-kind-resistor { --kind: #e8a200; }
+.board-kind-connector { --kind: #74b816; }
+.board-kind-other { --kind: #868e96; }
+
+/* light mode: text shade mixed towards black; dark mode: towards white */
+.board-page {
+  --ink-pct: 72%;
+  --ink-mix: #000;
+}
+
+html[data-bs-theme='dark'] .board-page,
+html[data-mode='dark'] .board-page {
+  --ink-pct: 60%;
+  --ink-mix: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]):not([data-mode]) .board-page {
+    --ink-pct: 60%;
+    --ink-mix: #fff;
+  }
+}
+
+/* worked out on each element that sets --kind (custom properties inherit
+   as finished values, so it can't be set once on .board-page) */
+[class*='board-kind-'],
+.board-chip {
+  --kind-ink: color-mix(in srgb, var(--kind) var(--ink-pct), var(--ink-mix));
+}
+
+/* ---------- Stackup ---------- */
+.board-page {
+  /* light mode */
+  --bd-silk: #f4f4f0;
+  --bd-mask: #2f6b45;
+  --bd-copper: #c7803f;
+  --bd-prepreg: #d8c690;
+  --bd-core: #c2ad6b;
+  --bd-layer-text: #1d2427;
+}
+
+/* dark mode: same families, a little deeper so they sit on the dark page.
+   Chirpy 7.6 marks the mode with data-bs-theme; older Chirpy used data-mode. */
+html[data-bs-theme='dark'] .board-page,
+html[data-mode='dark'] .board-page {
+  --bd-silk: #c9cccc;
+  --bd-mask: #2b5c3d;
+  --bd-copper: #b5733a;
+  --bd-prepreg: #9c8d5e;
+  --bd-core: #8a7a4c;
+  --bd-layer-text: #111618;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]):not([data-mode]) .board-page {
+    --bd-silk: #c9cccc;
+    --bd-mask: #2b5c3d;
+    --bd-copper: #b5733a;
+    --bd-prepreg: #9c8d5e;
+    --bd-core: #8a7a4c;
+    --bd-layer-text: #111618;
+  }
+}
+
+/* Summary tiles above the drawing */
+.board-stack-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.board-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--bd-soft), var(--bd-surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 10px -6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.board-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 20px -10px color-mix(in srgb, var(--bd-accent) 45%, transparent);
+}
+
+.board-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--heading-color, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.board-stat-value small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--bd-muted);
+}
+
+.board-stat-label {
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+}
+
+/* Drawing on the left, list on the right */
+.board-stack {
+  display: grid;
+  grid-template-columns: minmax(15rem, 2fr) 3fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+/* Colours of each kind of layer: --face is the top, --edge the sides.
+   Shared by the 3D slabs, the swatches and the bars in the list. */
+.board-layer-silk {
+  --base: var(--bd-silk);
+  --face: color-mix(in srgb, var(--bd-silk) 60%, transparent);
+}
+.board-layer-mask {
+  --base: var(--bd-mask);
+  --face: linear-gradient(135deg, color-mix(in srgb, var(--bd-mask) 80%, #fff) 0%, var(--bd-mask) 45%, color-mix(in srgb, var(--bd-mask) 85%, #000) 100%);
+}
+.board-layer-copper {
+  --base: var(--bd-copper);
+  --face: linear-gradient(135deg, color-mix(in srgb, var(--bd-copper) 60%, #fff) 0%, var(--bd-copper) 35%, color-mix(in srgb, var(--bd-copper) 75%, #fff) 60%, color-mix(in srgb, var(--bd-copper) 80%, #000) 100%);
+}
+.board-layer-dielectric {
+  --base: var(--bd-prepreg);
+  --face: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0, 0, 0, 0.05) 6px 7px),
+    repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255, 255, 255, 0.1) 6px 7px),
+    var(--bd-prepreg);
+}
+.board-layer-dielectric.board-layer-core {
+  --base: var(--bd-core);
+  --face: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0, 0, 0, 0.06) 6px 7px),
+    repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255, 255, 255, 0.1) 6px 7px),
+    var(--bd-core);
+}
+
+/* ----- The 3D drawing -----
+   Each layer is a flat slab seen from above at an angle. The slab itself is
+   the top face; ::before and ::after are its front and right edges, folded
+   down by its thickness --t. --gap spreads the layers apart; it grows when
+   the mouse is over the drawing. assets/js/board.js tilts the whole stack a
+   little with the mouse (--rx, --rz) and lifts the layer you point at. */
+.board-stack-art {
+  --gap: 7px;
+  position: relative;
+  min-width: 0;
+}
+
+.board-stack-art:hover {
+  --gap: 15px;
+}
+
+.board-stack-scene {
+  display: grid;
+  place-items: center;
+  height: 21rem;
+  perspective: 1200px;
+}
+
+.board-stack-model {
+  --rx: 58deg;
+  --rz: -36deg;
+  position: relative;
+  width: 12.5rem;
+  height: 8.5rem;
+  margin-top: 4rem;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateZ(var(--rz));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* soft shadow on the "table" under the stack */
+.board-stack-model::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 12px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.28), transparent);
+  filter: blur(6px);
+  transform: translateZ(-18px);
+}
+
+.board-slab {
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--face);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--z) + var(--t) + var(--i) * var(--gap) + var(--lift)));
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s;
+}
+
+.board-slab::before,
+.board-slab::after {
+  content: '';
+  position: absolute;
+  background: var(--edge, var(--base));
+}
+
+/* front edge */
+.board-slab::before {
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--t);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  filter: brightness(0.78);
+}
+
+/* right edge */
+.board-slab::after {
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--t);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  filter: brightness(0.6);
+}
+
+/* silkscreen: a thin frosted film with a printed outline */
+.board-slab.board-layer-silk {
+  border: 1px solid var(--bd-silk);
+}
+
+.board-slab.board-layer-silk::before,
+.board-slab.board-layer-silk::after {
+  background: color-mix(in srgb, var(--bd-silk) 70%, transparent);
+}
+
+/* Pointing at a layer: it rises with an outline, the others fade into the
+   background. (Fading with opacity or filter would flatten the 3D edges,
+   so the colours are mixed with the page colour instead.) */
+.board-stack-model.has-active .board-slab:not([data-active]) {
+  --face: color-mix(in srgb, var(--base) 30%, var(--bd-surface));
+  --edge: color-mix(in srgb, var(--base) 30%, var(--bd-surface));
+}
+
+/* layers above the one you point at turn into see-through ghosts and move
+   up, so it can be seen even in the middle of the stack */
+.board-stack-model.has-active .board-slab[data-above] {
+  --lift: 40px;
+  --face: color-mix(in srgb, var(--base) 14%, transparent);
+  --edge: color-mix(in srgb, var(--base) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--base) 45%, transparent);
+}
+
+.board-stack-model.has-active .board-slab[data-active] {
+  --lift: 26px;
+  box-shadow: 0 0 0 2px var(--bd-accent), 0 0 18px color-mix(in srgb, var(--bd-accent) 45%, transparent);
+}
+
+.board-stack-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.25rem 0 0;
+  min-height: 2.6rem;
+  text-align: center;
+}
+
+.board-stack-caption-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.board-stack-caption-info {
+  font-size: 0.75rem;
+  color: var(--bd-muted);
+}
+
+/* ----- The list ----- */
+.board-stack-list {
+  min-width: 0;
+}
+
+.board-page .board-stack-table {
+  width: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.board-page .board-stack-table thead th {
+  border-bottom: 1px solid var(--bd-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bd-muted);
+  background: transparent;
+}
+
+/* no zebra stripes: the hovered layer is the only highlighted row */
+.board-page .board-stack-table tbody tr,
+.board-page .board-stack-table tbody tr:nth-child(odd),
+.board-page .board-stack-table tbody tr:nth-child(even),
+.board-page .board-stack-table tbody tr td {
+  background: transparent;
+}
+
+.board-page .board-stack-table tbody td {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--bd-border) 60%, transparent);
+  vertical-align: middle;
+  transition: background-color 0.2s;
+}
+
+.board-page .board-stack-row {
+  cursor: default;
+  outline: none;
+}
+
+.board-page .board-stack-row[data-active] td,
+.board-page .board-stack-row:focus-visible td {
+  background: color-mix(in srgb, var(--bd-accent) 10%, transparent);
+}
+
+.board-page .board-stack-row[data-active] td:first-child,
+.board-page .board-stack-row:focus-visible td:first-child {
+  box-shadow: inset 3px 0 0 var(--bd-accent);
+}
+
+.board-page .board-stack-table th,
+.board-page .board-stack-table td {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+
+.board-page .board-stack-table td:last-child {
+  width: 30%;
+}
+
+.board-stack-name {
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.8rem;
+}
+
+.board-stack-material {
+  display: block;
+  line-height: 1.3;
+  font-size: 0.72rem;
+  color: var(--bd-muted);
+}
+
+.board-stack-thick small {
+  color: var(--bd-muted);
+}
+
+.board-stack-bar {
+  display: block;
+  width: 100%;
+  min-width: 3rem;
+  height: 4px;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+  background: var(--bd-soft);
+  overflow: hidden;
+}
+
+.board-stack-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--base);
+}
+
+/* a small square with the layer's colour and a touch of depth */
+.board-swatch {
+  display: inline-block;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-right: 0.55rem;
+  vertical-align: -0.15rem;
+  border-radius: 3px;
+  background: var(--face);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.board-layer-silk .board-swatch {
+  background: var(--bd-silk);
+  border: 1px solid var(--bd-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-stack-model,
+  .board-slab {
+    transition: none;
+  }
+}
+
+/* ---------- Block diagrams ---------- */
+.board-diagram {
+  margin: 0 0 1.5rem;
+}
+
+.board-diagram:last-child {
+  margin-bottom: 0;
+}
+
+.board-diagram figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--heading-color, inherit);
+}
+
+.board-diagram figcaption a {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
+
+/* The drawings have black lines on a see-through background, so they sit
+   on white "paper" in both modes. */
+.board-paper {
+  padding: 0.75rem;
+  border: 1px solid var(--bd-border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+}
+
+.board-paper img {
+  max-width: 100%;
+  height: auto;
+  background: #fff !important;
+}
+
+/* ---------- Schematic and PCB ---------- */
+.board-panel-viewer {
+  padding: 0;
+}
+
+.board-panel-viewer .kicanvas-frame {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 var(--bd-radius) var(--bd-radius);
+  box-shadow: none;
+}
+
+.board-source {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--bd-muted);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 576px) {
+  .board-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .board-stack-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board-stack-scene {
+    height: 17rem;
+  }
+
+  .board-panel {
+    padding: 0.75rem;
+  }
+
+  .board-filter {
+    width: 9rem;
+  }
+
+  /* Components list: chips scroll sideways in one row; each line becomes a
+     small card with the value on top and the rest underneath. */
+  .board-bom-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .board-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -0.75rem;
+    padding: 0.15rem 0.75rem 0.35rem;
+    scrollbar-width: none;
+    /* its long row of chips must not widen the page: it scrolls instead */
+    contain: inline-size;
+  }
+
+  .board-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .board-chip {
+    flex: none;
+  }
+
+  .board-bom-tools .board-panel-tools {
+    display: flex;
+  }
+
+  .board-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .board-pkg {
+    max-width: 10rem;
+    text-align: right;
+  }
+
+  .board-bom-tools .board-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .board-bom {
+    padding: 0 0.45rem 0.45rem;
+  }
+
+  .board-bom-head {
+    display: none;
+  }
+
+  .board-bom-group-head {
+    top: 0;
+  }
+
+  .board-bom-row {
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'qty value value'
+      'qty refs pkg'
+      'qty mpn mpn';
+    align-items: start;
+    gap: 0.25rem 0.6rem;
+  }
+
+  .board-bom-qty { grid-area: qty; }
+  .board-bom-value { grid-area: value; }
+  .board-pkg { grid-area: pkg; }
+  .board-refs { grid-area: refs; }
+  .board-bom-mpn { grid-area: mpn; }
+
+  .board-view {
+    padding: 2.75rem 0.25rem 0.5rem;
+  }
+}

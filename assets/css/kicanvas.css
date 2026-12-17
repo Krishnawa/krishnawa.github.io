@@ -259,3 +259,133 @@ html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
     height: min(var(--kc-height), 65vh);
   }
 }
+
+/* ---------- Sheet tabs (under a schematic with several sheets) ----------
+   Made by assets/js/kicanvas-chirpy.js. The tab of the sheet on screen
+   takes the drawing's background, so it looks joined to the drawing,
+   with a coloured line on its top edge. */
+.kicanvas-sheets {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--kc-border);
+  background: var(--kc-surface-2);
+  font-size: 0.8rem;
+}
+
+.kicanvas-sheets-track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none; /* the arrows, the mouse wheel and swiping scroll it */
+}
+
+.kicanvas-sheets-track::-webkit-scrollbar {
+  display: none;
+}
+
+.kicanvas-sheet {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem 0.55rem;
+  border: 0;
+  border-right: 1px solid var(--kc-border);
+  background: transparent;
+  color: var(--kc-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.kicanvas-sheet::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--kc-accent);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+.kicanvas-sheet:hover {
+  color: var(--kc-fg);
+  background: var(--kc-overlay);
+}
+
+.kicanvas-sheet[aria-selected='true'] {
+  color: var(--kc-fg);
+  background: var(--kc-canvas);
+  font-weight: 600;
+}
+
+.kicanvas-sheet[aria-selected='true']::before {
+  transform: scaleX(1);
+}
+
+.kicanvas-sheet:focus-visible {
+  outline: 2px solid var(--kc-accent);
+  outline-offset: -3px;
+}
+
+/* the sheet number, in a small round badge */
+.kicanvas-sheet-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--kc-border);
+  color: var(--kc-fg);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kicanvas-sheet[aria-selected='true'] .kicanvas-sheet-num {
+  background: var(--kc-accent);
+  color: var(--kc-accent-fg);
+}
+
+/* arrows, only when the tabs don't fit */
+.kicanvas-sheets-arrow {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  padding: 0;
+  border: 0;
+  background: var(--kc-surface-2);
+  color: var(--kc-fg);
+  cursor: pointer;
+}
+
+.kicanvas-sheets-arrow:first-child { border-right: 1px solid var(--kc-border); }
+.kicanvas-sheets-arrow:last-child { border-left: 1px solid var(--kc-border); }
+
+.kicanvas-sheets.is-overflow .kicanvas-sheets-arrow {
+  display: inline-flex;
+}
+
+.kicanvas-sheets-arrow:hover:not(:disabled) {
+  color: var(--kc-accent);
+}
+
+.kicanvas-sheets-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kicanvas-sheet,
+  .kicanvas-sheet::before {
+    transition: none;
+  }
+}

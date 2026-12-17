@@ -1,0 +1,57 @@
+Qty,References,Value,Part number,Manufacturer,Package,Footprint,Description,Datasheet,Do not fit,Schematic sheet
+1,U1,ESP32-S3FH4R2,ESP32-S3FH4R2,,QFN-56-1EP,QFN-56-1EP_7x7mm_P0.4mm_EP4x4mm,"Microcontroller, Wi-Fi 802.11b/g/n, Bluetooth, 32bit",https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf,,ESP32
+1,U2,LTC3549EDCB#TRMPBF,LTC3549EDCB#TRMPBF,,SON50P300X200X80-7N-D,SON50P300X200X80-7N-D,,https://www.analog.com/media/en/technical-documentation/data-sheets/3549f.pdf,,RYS8830
+1,U3,MPU-6050,MPU-6050,,InvenSense QFN-24,InvenSense_QFN-24_4x4mm_P0.5mm,"InvenSense 6-Axis Motion Sensor, Gyroscope, Accelerometer, I2C",https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf,,ACCELEROMETER
+1,U4,MCP73832-2-OT,MCP73832T-2ACI/OT,,SOT-23-5,SOT-23-5,"Single cell, Li-Ion/Li-Po charge management controller, 4.20V, Open-Drain Status Output, in SOT23-5 package",https://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf,,Battery&BMS
+1,U5,ME6217C33M5G,ME6217C33M5G,,SOT-23-5,SOT-23-5,,https://www.lcsc.com/datasheet/lcsc_datasheet_1912111437_MICRONE-Nanjing-Micro-One-Elec-ME6217C33M5G_C427602.pdf,,Battery&BMS
+1,U7,RYS8830,RYS8830,,RYS8830,RYS8830,,https://reyax.com//upload/products_download/download_file/RYS8830.pdf,,RYS8830
+1,U8,S-1206B18-M3T1G,S-1206B18-M3T1G,,SOT-23-3,SOT-23-3,,,,Battery&BMS
+4,"Q1, Q2, Q4, Q9",DMG6968U,DMG6968U,,SOT-23,SOT-23,"4.2A Id, 20V Vds, N-Channel MOSFET, SOT-23",https://www.diodes.com/assets/Datasheets/DMG2302U.pdf,,"Display, RYS8830, ESP32, Battery&BMS"
+2,"Q3, Q8",DMP1045U-7,DMP1045U-7,,SOT-23-3,SOT-23-3,,,,"RYS8830, Battery&BMS"
+3,"Q5, Q6, Q7",BSS138,BSS138,,SOT-23,SOT-23,"50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23",https://www.onsemi.com/pub/Collateral/BSS138-D.PDF,,RYS8830
+1,D1,WS2812B-0807,WS2812B-0807,,XL-0807RGBC-WS2812B,XL-0807RGBC-WS2812B,,,,Display board
+3,"D2, D3, D4",ZLLS410TA,ZLLS410TA,,D SOD-323F,D_SOD-323F,Schottky diode,,,"RYS8830, ESP32, Battery&BMS"
+1,Y1,40MHz,,,Crystal SMD 2016-4Pin,Crystal_SMD_2016-4Pin_2.0x1.6mm,,,,ESP32
+1,Y2,32.768KHz,ABS07-32.768KHZ-T,,Crystal SMD EuroQuartz EQ161-2Pin,Crystal_SMD_EuroQuartz_EQ161-2Pin_3.2x1.5mm,Two pin crystal,,,ESP32
+1,L1,2nH,,,0402,L_0402_1005Metric,"Inductor, small symbol",,,ESP32
+1,L2,5.6nH,,,0402,L_0402_1005Metric,Inductor,,,ESP32
+1,L3,3.3uH,NRH2410T3R3MN,,L Cenker CKCS3012,L_Cenker_CKCS3012,Inductor,https://www.mouser.in/datasheet/2/396/wound04_e-1290968.pdf,,RYS8830
+2,"C1, C2",14pF,,,0201,C_0201_0603Metric,"Unpolarized capacitor, small symbol",,,ESP32
+2,"C3, C4",12pF,,,0201,C_0201_0603Metric,"Unpolarized capacitor, small symbol",,,ESP32
+2,"C5, C8",1uF,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,ESP32
+1,C6,10nF,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,ESP32
+2,"C7, C22",10uF,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,"ESP32, Battery&BMS"
+4,"C9, C10, C11, C23",0.1uF,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,"ESP32, Battery&BMS"
+1,C12,0R,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,ESP32
+1,C13,4.7nF,,,0402,C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,"Unpolarized capacitor, small symbol",,,ESP32
+1,C14,10nF,,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,ACCELEROMETER
+2,"C15, C17",0.1uF,,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,ACCELEROMETER
+1,C16,2.2nF,06031C222JAT4A,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,ACCELEROMETER
+1,C18,0.1u,KAM15AR71C104KM,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,Display
+1,C19,1uF,,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,Battery&BMS
+8,"C20, C21, C25, C26, C27, C29, C30, C31",4.7uF,KGM15BR50J475MT,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,"RYS8830, Battery&BMS"
+1,C24,10uF,,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,Battery&BMS
+1,C28,220pF,02013D221KAT2A,,0603,C_0603_1608Metric,"Unpolarized capacitor, small symbol",,,RYS8830
+2,"R1, R2",5K1,RT0402BRD075K1L,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,ESP32
+15,"R3, R5, R17, R24, R31, R32, R33, R34, R35, R36, R37, R44, R45, R47, R50",10K,RT0402BRD0710KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"Display, RYS8830, ESP32, Battery&BMS"
+2,"R4, R23",5M,,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,Resistor,,,ESP32
+2,"R6, R40",1K,RT0402BRD071KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"Display board, ESP32"
+3,"R7, R8, R19",22,RT0402BRD0722RL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"Display, ESP32"
+2,"R9, R46",100,RT0402BRD07100RL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"ESP32, Battery&BMS"
+1,R10,47K,RT0402BRD0747KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,ESP32
+4,"R11, R12, R15, R16",4.7K,RT0402BRD074K7L,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,ACCELEROMETER
+14,"R13, R14, R29, R30, R38, R39, R41, R42, R43, R48, R49, R51, R52, R53",0,,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"RYS8830, ACCELEROMETER, ESP32, Battery&BMS"
+2,"R18, R25",1M,RT0402BRD071ML,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,"Display, RYS8830"
+1,R20,22K,RT0402BRD0722KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,Battery&BMS
+2,"R21, R22",220,RT0402BRD07200RL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,Battery&BMS
+1,R26,100K,RT0402BRD07100KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,RYS8830
+1,R27,51K,RT0402BRD0751KL,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,,RYS8830
+1,R28,0,,,0402,R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,"Resistor, small symbol",,yes,RYS8830
+1,J1,USB_C_Receptacle_USB2.0_16P,,,USB C Receptacle XKB U262-16XN-4BVC11,USB_C_Receptacle_XKB_U262-16XN-4BVC11,USB 2.0-only 16P Type-C Receptacle connector,https://www.usb.org/sites/default/files/documents/usb_type-c.zip,,ESP32
+2,"J3, J4",Conn_02x06_Odd_Even,,,PinHeader 2x06,PinHeader_2x06_P1.27mm_Vertical_SMD,"Generic connector, double row, 02x06, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)",,,"Display board, Display"
+1,AE1,CA-C03,,,ESP32 ZERO ANT,ESP32_ZERO_ANT,Ceramic chip antenna with pin for PCB trace,,,ESP32
+1,BT1,3.7V 400mAh,,,WLY902025,WLY902025,Single-cell battery,,,Battery&BMS
+1,BZ1,Buzzer,,,CL9032A-CLDZ-SMD Passive Buzzer,CL9032A-CLDZ-SMD Passive Buzzer,"Buzzer, polarized",,,ESP32
+1,DS1,GC9A01,GC9A01,,GC9A01 BOTTOM,GC9A01_BOTTOM,,,,Display board
+2,"SW1, SW2",TK-074-4,TK-074-4,,Tact Switch-TK-074-4 Pin SMD,Tact Switch-TK-074-4 Pin SMD,,https://robu.in/product/tact-switch-tk-074-4-pin-smd/,,ESP32
+2,"TP1, TP2",TestPoint,,,TestPoint,TestPoint_Pad_D1.0mm,test point,,,ESP32

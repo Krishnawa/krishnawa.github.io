@@ -1,0 +1,286 @@
+{%- comment -%}
+  A full board page: picture with a Top/Bottom switch, download buttons and
+  tabs for components, stackup, block diagram, schematic and PCB.
+
+  Usage, in a post:
+      ---
+      board: beewatch-mk2
+      ---
+      {% include board.html %}
+
+  The board's facts come from _data/boards/<board>.yml, which
+  tools/board/make-board.sh writes from the KiCad project.
+  You can also pass board="name" to the include instead of using front matter.
+  Styles: assets/css/board.css. Tabs and switches: assets/js/board.js.
+  Explained in docs/board-pages.md.
+{%- endcomment -%}
+
+{%- assign _bd_name = include.board | default: page.board -%}
+{%- assign b = site.data.boards[_bd_name] -%}
+{%- if b == nil -%}
+<p class="board-missing">Board data "{{ _bd_name }}" not found. Run <code>tools/board/make-board.sh {{ _bd_name }}</code>.</p>
+{%- else -%}
+<link rel="stylesheet" href="{{ '/assets/css/board.css' | relative_url }}">
+<script defer src="{{ '/assets/js/board.js' | relative_url }}"></script>
+
+<div class="board-page" id="board-{{ _bd_name }}">
+
+  <div class="board-badges">
+    {%- if b.revision != "" %}<span class="board-badge" title="Board revision">rev. {{ b.revision }}</span>{% endif %}
+    <span class="board-badge" title="Files are taken from this branch on GitHub"><i class="fas fa-code-branch" aria-hidden="true"></i> {{ b.branch }}</span>
+    <span class="board-badge" title="Last change to the design on GitHub">updated {{ b.updated }}</span>
+    <span class="board-badge">{{ b.stackup.copper_layers }} layers</span>
+    <span class="board-badge">{{ b.components.parts }} parts</span>
+  </div>
+
+  <figure class="board-view" data-side="top">
+    <div class="board-view-switch" role="group" aria-label="Board view">
+      <button type="button" data-show="top" aria-pressed="true">Top</button>
+      <button type="button" data-show="bottom" aria-pressed="false">Bottom</button>
+      {%- if b.model %}
+      <button type="button" data-show="3d" aria-pressed="false" title="Turn the board with the mouse"><i class="fas fa-cube" aria-hidden="true"></i> 3D</button>
+      {%- endif %}
+    </div>
+    {%- assign _bd_sides = "top,bottom" | split: "," %}
+    {%- for side in _bd_sides %}
+    {%- assign pic = b.pictures[side] %}
+    <div class="board-view-side" data-side-of="{{ side }}">
+      <div class="board-pic" style="--board-pic: url('{{ pic.src | relative_url }}');">
+        <img src="{{ pic.src | relative_url }}" alt="{{ b.title }}, {{ side }} side" width="{{ pic.width }}" height="{{ pic.height }}">
+        <span class="board-shine" aria-hidden="true"></span>
+      </div>
+    </div>
+    {%- endfor %}
+    {%- if b.model %}
+    <div class="board-view-side board-3d" data-side-of="3d" data-model="{{ b.model | relative_url }}" data-poster="{{ b.pictures.top.src | relative_url }}">
+      <p class="board-3d-hint">Drag to turn · scroll or pinch to zoom</p>
+    </div>
+    {%- endif %}
+  </figure>
+
+  {%- comment -%} The post's own description already shows under the title. {%- endcomment -%}
+  {%- unless page.description == b.description %}
+  <p class="board-desc">{{ b.description }}</p>
+  {%- endunless %}
+
+  {%- if b.features.size > 0 %}
+  <ul class="board-features">
+    {%- for f in b.features %}
+    <li>{{ f }}</li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+
+  <div class="board-actions">
+    <a class="board-btn board-btn-main" href="{{ b.github }}" target="_blank" rel="noopener">
+      <i class="fab fa-github" aria-hidden="true"></i> See on GitHub
+    </a>
+    {%- for d in b.downloads %}
+    <a class="board-btn" href="{{ d.url }}" download="{{ d.file }}" title="{{ d.file }}">
+      <i class="{{ d.icon }}" aria-hidden="true"></i> {{ d.label }} <span class="board-btn-size">{{ d.size }}</span>
+    </a>
+    {%- endfor %}
+  </div>
+
+  <div class="board-tabs-wrap">
+    <div class="board-tabbar">
+      {%- if b.block_diagrams.size > 0 -%}{%- assign _bd_first = "block-diagram" -%}{%- else -%}{%- assign _bd_first = "schematic" -%}{%- endif %}
+      <div class="board-tabs" role="tablist" aria-label="Board details">
+        {%- if b.block_diagrams.size > 0 %}
+        <button type="button" role="tab" id="{{ _bd_name }}-tab-block" aria-controls="{{ _bd_name }}-panel-block" data-tab="block-diagram" aria-selected="true">Block diagram</button>
+        {%- endif %}
+        <button type="button" role="tab" id="{{ _bd_name }}-tab-sch" aria-controls="{{ _bd_name }}-panel-sch" data-tab="schematic" {% if _bd_first == "schematic" %}aria-selected="true"{% else %}aria-selected="false" tabindex="-1"{% endif %}>Schematic</button>
+        <button type="button" role="tab" id="{{ _bd_name }}-tab-pcb" aria-controls="{{ _bd_name }}-panel-pcb" data-tab="pcb" aria-selected="false" tabindex="-1">PCB</button>
+        <button type="button" role="tab" id="{{ _bd_name }}-tab-stackup" aria-controls="{{ _bd_name }}-panel-stackup" data-tab="stackup" aria-selected="false" tabindex="-1">Stackup</button>
+        <button type="button" role="tab" id="{{ _bd_name }}-tab-bom" aria-controls="{{ _bd_name }}-panel-bom" data-tab="bom" aria-selected="false" tabindex="-1">Components list</button>
+      </div>
+      <button type="button" class="board-full" aria-pressed="false" title="Full screen">
+        <i class="fas fa-expand" aria-hidden="true"></i><span class="visually-hidden">Full screen</span>
+      </button>
+    </div>
+
+    {%- if b.block_diagrams.size > 0 %}
+    <!-- Block diagram -->
+    <section class="board-panel" role="tabpanel" id="{{ _bd_name }}-panel-block" aria-labelledby="{{ _bd_name }}-tab-block" data-panel="block-diagram">
+      {%- for d in b.block_diagrams %}
+      <figure class="board-diagram">
+        <figcaption>{{ d.title }} <a href="{{ d.source }}" target="_blank" rel="noopener">source</a></figcaption>
+        <div class="board-paper">
+          <img src="{{ d.src | relative_url }}" alt="{{ b.title }} {{ d.title | downcase }} block diagram">
+        </div>
+      </figure>
+      {%- endfor %}
+    </section>
+    {%- endif %}
+
+    <!-- Schematic -->
+    <section class="board-panel board-panel-viewer" role="tabpanel" id="{{ _bd_name }}-panel-sch" aria-labelledby="{{ _bd_name }}-tab-sch" data-panel="schematic"{% if _bd_first != "schematic" %} hidden{% endif %}>
+      {%- assign _bd_sch = b.schematic | join: "," -%}
+      {%- capture _bd_sch_title -%}Schematic · {{ b.schematic.size }} sheets{%- endcapture -%}
+      {% include kicanvas.html src=_bd_sch title=_bd_sch_title height="75vh" controls="full" %}
+    </section>
+
+    <!-- PCB -->
+    <section class="board-panel board-panel-viewer" role="tabpanel" id="{{ _bd_name }}-panel-pcb" aria-labelledby="{{ _bd_name }}-tab-pcb" data-panel="pcb" hidden>
+      {% include kicanvas.html src=b.pcb title="PCB layout" height="75vh" controls="full" %}
+    </section>
+    <!-- Stackup -->
+    <section class="board-panel" role="tabpanel" id="{{ _bd_name }}-panel-stackup" aria-labelledby="{{ _bd_name }}-tab-stackup" data-panel="stackup" hidden>
+      {%- comment -%}
+        The 3D drawing is built from the layers, bottom first: each layer is
+        a slab with a made-up thickness in pixels (not to scale, so thin
+        copper still shows) at a height --z above the bottom.
+      {%- endcomment -%}
+      {%- assign _st_max = 0 -%}
+      {%- for l in b.stackup.layers -%}
+        {%- if l.thickness and l.thickness > _st_max -%}{%- assign _st_max = l.thickness -%}{%- endif -%}
+      {%- endfor %}
+      <div class="board-stack-stats">
+        <div class="board-stat"><span class="board-stat-value">{{ b.stackup.copper_layers }}</span><span class="board-stat-label">copper layers</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ b.stackup.thickness | round: 2 }}<small> mm</small></span><span class="board-stat-label">board thickness</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ b.stackup.finish | default: "—" }}</span><span class="board-stat-label">copper finish</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ b.stackup.layers.size }}</span><span class="board-stat-label">layers in total</span></div>
+      </div>
+      <div class="board-stack" data-board-stack>
+        <div class="board-stack-art" aria-hidden="true">
+          <div class="board-stack-scene">
+            <div class="board-stack-model">
+              {%- assign _st_z = 0 -%}
+              {%- for l in b.stackup.layers reversed -%}
+                {%- case l.kind -%}
+                  {%- when "silk" -%}{%- assign _st_t = 2 -%}
+                  {%- when "mask" -%}{%- assign _st_t = 4 -%}
+                  {%- when "copper" -%}{%- assign _st_t = 5 -%}
+                  {%- else -%}{%- if l.type == "core" -%}{%- assign _st_t = 26 -%}{%- else -%}{%- assign _st_t = 11 -%}{%- endif -%}
+                {%- endcase %}
+              <div class="board-slab board-layer-{{ l.kind }}{% if l.type == 'core' %} board-layer-core{% endif %}" data-layer="{{ l.name | escape }}" style="--z: {{ _st_z }}px; --t: {{ _st_t }}px; --i: {{ forloop.index0 }};"></div>
+                {%- assign _st_z = _st_z | plus: _st_t -%}
+              {%- endfor %}
+            </div>
+          </div>
+          <p class="board-stack-caption"><span class="board-stack-caption-name">Point at a layer</span><span class="board-stack-caption-info">Not to scale</span></p>
+        </div>
+        <div class="board-stack-list">
+          <table class="board-stack-table">
+            <thead><tr><th>Layer</th><th>Type</th><th>Thickness</th></tr></thead>
+            <tbody>
+              {%- for l in b.stackup.layers %}
+              {%- capture _st_info -%}{{ l.type | capitalize }}{% if l.material != "" and l.material != "Copper" %} · {{ l.material }}{% endif %}{% if l.thickness %} · {{ l.thickness | times: 1000 | round }} µm{% endif %}{% if l.epsilon_r %} · εr {{ l.epsilon_r }}{% endif %}{%- endcapture %}
+              <tr class="board-stack-row board-layer-{{ l.kind }}{% if l.type == 'core' %} board-layer-core{% endif %}" data-layer="{{ l.name | escape }}" data-info="{{ _st_info | escape }}" tabindex="0">
+                <td><span class="board-swatch"></span><span class="board-stack-name">{{ l.name }}</span></td>
+                <td><span class="board-stack-type">{{ l.type | capitalize }}</span>
+                  {%- if l.material != "" and l.material != "Copper" or l.epsilon_r -%}
+                  <small class="board-stack-material">{% if l.material != "Copper" %}{{ l.material }}{% endif %}{% if l.epsilon_r %} · ε<sub>r</sub> {{ l.epsilon_r }}{% endif %}</small>
+                  {%- endif -%}</td>
+                <td class="board-stack-thick">
+                  {%- if l.thickness -%}
+                    {%- assign _st_pct = l.thickness | times: 100.0 | divided_by: _st_max | round -%}
+                    {%- if _st_pct < 3 -%}{%- assign _st_pct = 3 -%}{%- endif -%}
+                    <span class="board-stack-value">{{ l.thickness | times: 1000 | round }} µm</span>
+                    {%- if l.kind == "copper" -%}{%- assign _st_oz = l.thickness | divided_by: 0.035 | round: 1 -%}<small> · {{ _st_oz | remove: ".0" }} oz</small>{%- endif -%}
+                    <span class="board-stack-bar"><span style="width: {{ _st_pct }}%"></span></span>
+                  {%- else -%}<span class="board-stack-value">—</span>{%- endif -%}
+                </td>
+              </tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Components list -->
+    <section class="board-panel" role="tabpanel" id="{{ _bd_name }}-panel-bom" aria-labelledby="{{ _bd_name }}-tab-bom" data-panel="bom" hidden>
+      {%- comment -%}
+        Parts are grouped by kind (ICs, resistors, ...). make_board.py sorts
+        each row into a kind from its reference (U1 -> ICs) and counts them in
+        components.kinds. Colours per kind: .board-kind-* in board.css.
+        Filter chips, the search box and the mix bar: setupBom in board.js.
+      {%- endcomment -%}
+      {%- assign c = b.components -%}
+      {%- assign _bm_dnp = c.parts | minus: c.fitted -%}
+      {%- assign _bm_mpn = c.unique | minus: c.no_mpn -%}
+      <div class="board-stack-stats board-bom-stats">
+        <div class="board-stat"><span class="board-stat-value">{{ c.parts }}</span><span class="board-stat-label">parts on the board</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ c.fitted }}</span><span class="board-stat-label">fitted{% if _bm_dnp > 0 %} · {{ _bm_dnp }} not fitted{% endif %}</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ c.unique }}</span><span class="board-stat-label">different parts (lines)</span></div>
+        <div class="board-stat"><span class="board-stat-value">{{ _bm_mpn }}<small> / {{ c.unique }}</small></span><span class="board-stat-label">lines with a part number</span></div>
+      </div>
+
+      {%- if c.kinds.size > 0 %}
+      <div class="board-bom-mix" aria-hidden="true">
+        {%- for k in c.kinds %}
+        <span class="board-kind-{{ k.id }}" data-kind="{{ k.id }}" style="flex-grow: {{ k.parts }};" title="{{ k.label }}: {{ k.parts }} parts"></span>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+
+      <div class="board-bom-tools">
+        <div class="board-chips" role="group" aria-label="Show one kind of part">
+          <button type="button" class="board-chip" data-kind="" aria-pressed="true">All <span class="board-chip-count">{{ c.parts }}</span></button>
+          {%- for k in c.kinds %}
+          <button type="button" class="board-chip board-kind-{{ k.id }}" data-kind="{{ k.id }}" aria-pressed="false"><span class="board-chip-dot" aria-hidden="true"></span>{{ k.label }} <span class="board-chip-count">{{ k.parts }}</span></button>
+          {%- endfor %}
+        </div>
+        <span class="board-panel-tools">
+          <span class="board-search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" class="board-filter" placeholder="Search parts…" aria-label="Search the components list">
+          </span>
+          <a class="board-csv" href="{{ c.csv | relative_url }}" download><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</a>
+        </span>
+      </div>
+
+      <div class="board-scroll board-bom-scroll" tabindex="0" aria-label="Components list, scrolls">
+      <div class="board-bom" role="table" aria-label="Components">
+        <div role="rowgroup" class="board-bom-head">
+          <div class="board-bom-row" role="row">
+            <span role="columnheader">Qty</span><span role="columnheader">Reference</span><span role="columnheader">Value / description</span><span role="columnheader">Part number</span><span role="columnheader">Package</span>
+          </div>
+        </div>
+        {%- comment -%} Data from an older script has no kinds: one group then. {%- endcomment -%}
+        {%- if c.kinds.size > 0 -%}{%- assign _bm_groups = c.kinds -%}{%- else -%}{%- assign _bm_groups = "other" | split: "," -%}{%- endif -%}
+        {%- for k in _bm_groups %}
+        {%- if k.id -%}
+          {%- assign _bm_rows = c.rows | where: "kind", k.id -%}
+          {%- assign _bm_id = k.id -%}{%- assign _bm_label = k.label -%}{%- assign _bm_parts = k.parts -%}{%- assign _bm_lines = k.lines -%}
+        {%- else -%}
+          {%- assign _bm_rows = c.rows -%}
+          {%- assign _bm_id = "other" -%}{%- assign _bm_label = "All parts" -%}{%- assign _bm_parts = c.parts -%}{%- assign _bm_lines = c.unique -%}
+        {%- endif %}
+        <div role="rowgroup" class="board-bom-group board-kind-{{ _bm_id }}" data-kind="{{ _bm_id }}">
+          <div class="board-bom-group-head" role="row">
+            <span role="cell" aria-colspan="5"><span class="board-chip-dot" aria-hidden="true"></span><span class="board-bom-group-name">{{ _bm_label }}</span> <span class="board-bom-group-count">{{ _bm_parts }} part{% if _bm_parts != 1 %}s{% endif %} · {{ _bm_lines }} line{% if _bm_lines != 1 %}s{% endif %}</span></span>
+          </div>
+          {%- for r in _bm_rows %}
+          <div class="board-bom-row board-bom-part{% if r.dnp %} board-dnp{% endif %}" role="row">
+            <span class="board-bom-qty" role="cell"><b>{{ r.qty }}</b><span class="visually-hidden"> pieces</span></span>
+            <span class="board-refs" role="cell">{{ r.refs }}</span>
+            <span class="board-bom-value" role="cell">
+              <strong>{{ r.value }}</strong>
+              {%- if r.description != "" %}<span class="board-sub">{{ r.description }}</span>{% endif -%}
+            </span>
+            <span class="board-bom-mpn" role="cell">
+              {%- if r.mpn != "" -%}
+                {%- if r.datasheet != "" -%}<a href="{{ r.datasheet }}" target="_blank" rel="noopener" title="Datasheet">{{ r.mpn }} <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{%- else -%}<span class="board-mpn">{{ r.mpn }}</span>{%- endif -%}
+              {%- elsif r.datasheet != "" -%}<a href="{{ r.datasheet }}" target="_blank" rel="noopener">datasheet <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+              {%- else -%}<span class="board-none" title="No part number in the schematic yet">no part number</span>{%- endif -%}
+              {%- if r.manufacturer != "" %}<span class="board-sub">{{ r.manufacturer }}</span>{% endif -%}
+              {%- if r.dnp %} <span class="board-tag">do not fit</span>{% endif -%}
+            </span>
+            <span class="board-pkg" role="cell" title="{{ r.footprint }}"><span class="board-pkg-chip">{{ r.package }}</span></span>
+          </div>
+          {%- endfor %}
+        </div>
+        {%- endfor %}
+      </div>
+      </div>
+      <p class="board-empty" hidden>No parts match. <button type="button" class="board-clear">Show all parts</button></p>
+      <p class="board-bom-note"><span class="board-bom-shown">{{ c.unique }} of {{ c.unique }} lines</span> · from the part numbers in the schematics</p>
+    </section>
+
+  </div>
+
+  <p class="board-source">Made from <a href="{{ b.github }}" target="_blank" rel="noopener">{{ b.title }} on GitHub</a> (commit {{ b.commit }}).</p>
+</div>
+{%- endif -%}

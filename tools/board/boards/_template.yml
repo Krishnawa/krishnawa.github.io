@@ -1,0 +1,52 @@
+# Board page settings: copy this file to a new name, for example
+#     tools/board/boards/beeiron-v2.yml
+# fill it in, then run
+#     tools/board/make-board.sh beeiron-v2
+# The file name (without .yml) is the board's short name.
+# docs/board-pages.md explains every line.
+
+title: MY BOARD
+description: >-
+  One or two sentences: what the board is and what is on it.
+
+features:                         # short facts, shown as a list
+  - Main chip
+  - Power
+  - Connectors
+
+repo: Krishnawa/MY-REPO           # GitHub owner/name
+branch: main
+local_repo: ~/git/MY-REPO         # your clone of that repo on this PC
+kicad_dir: Kicad/MY BOARD         # folder of the .kicad_pro, inside the repo
+project: MY BOARD                 # .kicad_pro file name without .kicad_pro
+revision: A
+
+# Pictures: photo-like, made by Blender (recommended) ...
+renders: blender
+render_samples: 256               # 128 quick, 256 good, 512 smoothest
+model3d: true                     # adds the "3D" button you can turn with the mouse
+# render_exposure: 0              # leave out: brightness is set by itself
+# ... or let KiCad draw them (quicker, less realistic):
+# renders: kicad
+# render_quality: basic           # basic (clean, fast) or high (shadows)
+# ... or use your own PNGs (paths inside kicad_dir):
+# renders:
+#   top: Render_photos/TOP.png
+#   bottom: Render_photos/BOTTOM.png
+
+downloads:                        # paths inside kicad_dir; delete any you don't have
+  - label: Production files
+    file: production/MY_BOARD.zip
+    icon: fas fa-file-zipper
+  - label: Assembly drawing
+    file: plots/MY BOARD__Assembly.pdf
+    icon: fas fa-file-pdf
+
+block_diagrams:                   # paths from the top of the repo; [] for none
+  - title: Block diagram
+    file: Block diagrams/MY BOARD.svg
+
+post:
+  date: 2027-01-01 20:00:00 +0530
+  categories: [Hardware, Boards]
+  tags: [kicad]
