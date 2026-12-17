@@ -1,5 +1,5 @@
 /*
- * Glue between Chirpy and KiCanvas (https://kicanvas.org ).
+ * Glue between Chirpy and KiCanvas (https://urldefense.com/v3/__https://kicanvas.org__;!!HKOSU0g!HU1_QTLD8ETAwWUCzZZfyKIODERTXdNEkbxfKy5XzvMFyW0cs2u2I_h-KPwto_E_lDhadtkEVcPC-gO91m-Gm7U-RGQfGJTdBWA$  ).
  *
  * 1. Picks the KiCanvas drawing palette to match the site:
  *    light mode -> "kicad" (KiCad's own light schematic colours)
@@ -8,6 +8,7 @@
  *    reads it once when its script starts, so this file must load first.
  *    In dark mode the drawing uses Krishnawa's own KiCad colour theme
  *    (DARK_COLORS below, copied from My-Colour-Scheme/Kicad/Krishnawa.json).
+ *    In light mode it uses LIGHT_COLORS, a matching light set for the blog.
  * 2. Adds a light/dark button to every viewer. It follows the site's
  *    light/dark mode until the reader presses it.
  * 3. Shows "Loading…" or an error message until the drawing is ready.
@@ -23,32 +24,66 @@
      KiCanvas only draws the parts listed here; the rest of that file
      (cursor, pin_name, pin_number, shadow, ...) has nothing to colour in it. */
   var DARK_COLORS = {
-    background: 'rgb(29, 36, 39)',
-    wire: 'rgb(174, 213, 255)',
-    bus: 'rgb(114, 143, 255)',
-    junction: 'rgb(0, 150, 0)',
-    component_outline: 'rgb(115, 160, 255)',
-    component_body: 'rgb(19, 27, 47)',
-    pin: 'rgb(142, 174, 255)',
-    reference: 'rgb(0, 255, 255)',
-    value: 'rgb(0, 255, 255)',
-    fields: 'rgb(132, 0, 132)',
-    label_local: 'rgb(252, 252, 252)',
-    label_global: 'rgb(74, 132, 91)',
-    label_hier: 'rgb(114, 86, 0)',
-    no_connect: 'rgb(238, 225, 122)',
-    note: 'rgb(194, 188, 188)',
-    sheet: 'rgb(132, 0, 0)',
-    sheet_background: 'rgba(255, 255, 255, 0.000)',
-    sheet_name: 'rgb(0, 255, 255)',
-    sheet_filename: 'rgb(114, 86, 0)',
-    sheet_fields: 'rgb(132, 0, 132)',
-    erc_error: 'rgba(230, 9, 13, 0.800)',
-    grid: 'rgb(56, 51, 255)',
-    grid_axes: 'rgb(0, 0, 132)',
-    worksheet: 'rgb(8, 114, 132)',
-    netclass_flag: 'rgb(252, 252, 252)', /* not in KiCad's file: uses your local label colour */
-    rule_area: 'rgb(115, 160, 255)' /* not in KiCad's file: uses your component outline colour */
+    background: 'rgb(29, 36, 39)', /* drawing background */
+    wire: 'rgb(174, 213, 255)', /* wires */
+    bus: 'rgb(114, 143, 255)', /* buses */
+    junction: 'rgb(0, 150, 0)', /* junction dots */
+    component_outline: 'rgb(115, 160, 255)', /* symbol outlines */
+    component_body: 'rgb(19, 27, 47)', /* symbol fill */
+    pin: 'rgb(142, 174, 255)', /* pins, pin names and pin numbers */
+    reference: 'rgb(0, 255, 255)', /* reference text (R1, C5, U2) */
+    value: 'rgb(0, 255, 255)', /* value text (10k, 100nF) */
+    fields: 'rgb(132, 0, 132)', /* other symbol text (footprint etc.) */
+    label_local: 'rgb(252, 252, 252)', /* local net labels */
+    label_global: 'rgb(74, 132, 91)', /* global labels */
+    label_hier: 'rgb(114, 86, 0)', /* hierarchical labels */
+    no_connect: 'rgb(238, 225, 122)', /* no-connect crosses */
+    note: 'rgb(194, 188, 188)', /* notes and drawn text */
+    sheet: 'rgb(132, 0, 0)', /* sheet borders */
+    sheet_background: 'rgba(255, 255, 255, 0.000)', /* sheet fill (transparent) */
+    sheet_name: 'rgb(0, 255, 255)', /* sheet names */
+    sheet_filename: 'rgb(114, 86, 0)', /* sheet file names */
+    sheet_fields: 'rgb(132, 0, 132)', /* other sheet text */
+    erc_error: 'rgba(230, 9, 13, 0.800)', /* ERC error marks */
+    grid: 'rgb(56, 51, 255)', /* grid */
+    grid_axes: 'rgb(0, 0, 132)', /* grid axes */
+    worksheet: 'rgb(8, 114, 132)', /* page border and title block */
+    netclass_flag: 'rgb(252, 252, 252)', /* net class flags */
+    rule_area: 'rgb(115, 160, 255)' /* rule areas */
+  };
+
+  /* Schematic colours for light mode: a light partner to DARK_COLORS that
+     matches the blog's white pages (blue wires like the blog's links, dark
+     text, same colour families as the dark set).
+     To change one: edit the three numbers in rgb(red, green, blue), each
+     0 to 255, keep the quotes and the comma, then upload this file again. */
+  var LIGHT_COLORS = {
+    background: 'rgb(247, 249, 251)', /* drawing background */
+    wire: 'rgb(0, 86, 178)', /* wires */
+    bus: 'rgb(48, 63, 159)', /* buses */
+    junction: 'rgb(0, 128, 0)', /* junction dots */
+    component_outline: 'rgb(52, 52, 60)', /* symbol outlines */
+    component_body: 'rgb(232, 240, 252)', /* symbol fill */
+    pin: 'rgb(70, 100, 170)', /* pins, pin names and pin numbers */
+    reference: 'rgb(0, 120, 135)', /* reference text (R1, C5, U2) */
+    value: 'rgb(0, 120, 135)', /* value text (10k, 100nF) */
+    fields: 'rgb(132, 0, 132)', /* other symbol text (footprint etc.) */
+    label_local: 'rgb(30, 30, 36)', /* local net labels */
+    label_global: 'rgb(46, 110, 64)', /* global labels */
+    label_hier: 'rgb(140, 95, 0)', /* hierarchical labels */
+    no_connect: 'rgb(185, 100, 0)', /* no-connect crosses */
+    note: 'rgb(90, 90, 100)', /* notes and drawn text */
+    sheet: 'rgb(150, 20, 20)', /* sheet borders */
+    sheet_background: 'rgba(255, 255, 255, 0.000)', /* sheet fill (transparent) */
+    sheet_name: 'rgb(0, 120, 135)', /* sheet names */
+    sheet_filename: 'rgb(140, 95, 0)', /* sheet file names */
+    sheet_fields: 'rgb(132, 0, 132)', /* other sheet text */
+    erc_error: 'rgba(220, 20, 30, 0.800)', /* ERC error marks */
+    grid: 'rgb(190, 200, 215)', /* grid */
+    grid_axes: 'rgb(0, 0, 132)', /* grid axes */
+    worksheet: 'rgb(110, 125, 145)', /* page border and title block */
+    netclass_flag: 'rgb(30, 30, 36)', /* net class flags */
+    rule_area: 'rgb(52, 52, 60)' /* rule areas */
   };
 
   function siteMode() {
@@ -137,8 +172,8 @@
     return null;
   }
 
-  /* KiCanvas' dark palette with the schematic colours replaced by DARK_COLORS. */
-  function darkTheme(base) {
+  /* A KiCanvas palette with its schematic colours replaced by ours. */
+  function customTheme(base, colors, name) {
     var Color = base.schematic.background.constructor;
     if (!Color || typeof Color.from_css !== 'function') {
       return base;
@@ -148,15 +183,15 @@
     for (key in base.schematic) {
       schematic[key] = base.schematic[key];
     }
-    for (key in DARK_COLORS) {
-      schematic[key] = Color.from_css(DARK_COLORS[key]);
+    for (key in colors) {
+      schematic[key] = Color.from_css(colors[key]);
     }
     var theme = {};
     for (key in base) {
       theme[key] = base[key];
     }
-    theme.name = 'krishnawa';
-    theme.friendly_name = 'Krishnawa';
+    theme.name = name;
+    theme.friendly_name = name;
     theme.schematic = schematic;
     return theme;
   }
@@ -173,12 +208,14 @@
     }
     /* load() re-reads localStorage, save() tells every viewer to repaint */
     prefs.load();
-    if (mode === 'dark') {
-      try {
-        prefs.theme = darkTheme(prefs.theme);
-      } catch (e) {
-        /* keep KiCanvas' own dark palette */
+    try {
+      if (mode === 'dark') {
+        prefs.theme = customTheme(prefs.theme, DARK_COLORS, 'krishnawa-dark');
+      } else {
+        prefs.theme = customTheme(prefs.theme, LIGHT_COLORS, 'krishnawa-light');
       }
+    } catch (e) {
+      /* keep KiCanvas' own palette */
     }
     prefs.save();
   }
@@ -187,7 +224,7 @@
   writePref(viewerMode());
 
   /* As soon as KiCanvas is ready, and before any file has loaded, put in
-     the dark colours. */
+     our colours. */
   if (window.customElements && window.customElements.whenDefined) {
     window.customElements.whenDefined('kc-schematic-viewer').then(apply);
   }
