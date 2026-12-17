@@ -23,31 +23,35 @@
   --kc-overlay: rgba(247, 249, 251, 0.72);
 }
 
-/* ---------- Tokens: dark ---------- */
+/* ---------- Tokens: dark ----------
+   Matched to the blog's dark mode (_sass/themes/_dark.scss), which takes its
+   colours from your KiCad theme. Chirpy 7.6 marks the mode with
+   data-bs-theme; older Chirpy used data-mode, so both are listed. */
 .kicanvas-frame[data-kc-mode='dark'],
+html[data-bs-theme='dark'] .kicanvas-frame:not([data-kc-mode]),
 html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
-  --kc-canvas: #1d2427; /* matches the background of your KiCad colour theme */
-  --kc-surface: #1e1e1e;
-  --kc-surface-2: #2a2a2e;
-  --kc-fg: #d3d3d3;
-  --kc-muted: #868686;
-  --kc-accent: #8ab4f8;
-  --kc-accent-fg: #131218;
-  --kc-border: #2c2d2d;
-  --kc-overlay: rgba(29, 36, 39, 0.72);
+  --kc-canvas: #1d2427; /* drawing background; same as the page [background] */
+  --kc-surface: #131b2f; /* viewer side panels [component_body] */
+  --kc-surface-2: #1b2540; /* panel titles, hovered rows [component_body, lighter] */
+  --kc-fg: #d1d6d6; /* viewer text [aux_items] */
+  --kc-muted: #8f9a9e; /* grey text, "Loading..." [from background] */
+  --kc-accent: #73a0ff; /* active buttons [component_outline] */
+  --kc-accent-fg: #131b2f; /* text on active buttons [component_body] */
+  --kc-border: #2c373c; /* lines inside the viewer [from background] */
+  --kc-overlay: rgba(29, 36, 39, 0.72); /* veil while loading [background] */
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-mode]) .kicanvas-frame:not([data-kc-mode]) {
-    --kc-canvas: #1d2427;
-    --kc-surface: #1e1e1e;
-    --kc-surface-2: #2a2a2e;
-    --kc-fg: #d3d3d3;
-    --kc-muted: #868686;
-    --kc-accent: #8ab4f8;
-    --kc-accent-fg: #131218;
-    --kc-border: #2c2d2d;
-    --kc-overlay: rgba(29, 36, 39, 0.72);
+  html:not([data-bs-theme]):not([data-mode]) .kicanvas-frame:not([data-kc-mode]) {
+    --kc-canvas: #1d2427; /* drawing background; same as the page [background] */
+    --kc-surface: #131b2f; /* viewer side panels [component_body] */
+    --kc-surface-2: #1b2540; /* panel titles, hovered rows [component_body, lighter] */
+    --kc-fg: #d1d6d6; /* viewer text [aux_items] */
+    --kc-muted: #8f9a9e; /* grey text, "Loading..." [from background] */
+    --kc-accent: #73a0ff; /* active buttons [component_outline] */
+    --kc-accent-fg: #131b2f; /* text on active buttons [component_body] */
+    --kc-border: #2c373c; /* lines inside the viewer [from background] */
+    --kc-overlay: rgba(29, 36, 39, 0.72); /* veil while loading [background] */
   }
 }
 
