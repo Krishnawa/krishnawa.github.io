@@ -19,7 +19,7 @@
   --kc-muted: #8a8a8a;
   --kc-accent: #0056b2;
   --kc-accent-fg: #ffffff;
-  --kc-border: #e3e5e8;
+  --kc-border: #eceef0; /* light grey lines inside the viewer and under its title bar */
   --kc-overlay: rgba(247, 249, 251, 0.72);
 }
 
@@ -31,12 +31,12 @@
 html[data-bs-theme='dark'] .kicanvas-frame:not([data-kc-mode]),
 html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
   --kc-canvas: #1d2427; /* drawing background; same as the page [background] */
-  --kc-surface: #131b2f; /* viewer side panels [component_body] */
-  --kc-surface-2: #1b2540; /* panel titles, hovered rows [component_body, lighter] */
+  --kc-surface: #171d20; /* viewer side panels [your #171d20] */
+  --kc-surface-2: #222a2d; /* panel titles, hovered rows [your #171d20, lighter] */
   --kc-fg: #d1d6d6; /* viewer text [aux_items] */
   --kc-muted: #8f9a9e; /* grey text, "Loading..." [from background] */
   --kc-accent: #73a0ff; /* active buttons [component_outline] */
-  --kc-accent-fg: #131b2f; /* text on active buttons [component_body] */
+  --kc-accent-fg: #171d20; /* text on active buttons [your #171d20] */
   --kc-border: #2c373c; /* lines inside the viewer [from background] */
   --kc-overlay: rgba(29, 36, 39, 0.72); /* veil while loading [background] */
 }
@@ -44,12 +44,12 @@ html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
 @media (prefers-color-scheme: dark) {
   html:not([data-bs-theme]):not([data-mode]) .kicanvas-frame:not([data-kc-mode]) {
     --kc-canvas: #1d2427; /* drawing background; same as the page [background] */
-    --kc-surface: #131b2f; /* viewer side panels [component_body] */
-    --kc-surface-2: #1b2540; /* panel titles, hovered rows [component_body, lighter] */
+    --kc-surface: #171d20; /* viewer side panels [your #171d20] */
+    --kc-surface-2: #222a2d; /* panel titles, hovered rows [your #171d20, lighter] */
     --kc-fg: #d1d6d6; /* viewer text [aux_items] */
     --kc-muted: #8f9a9e; /* grey text, "Loading..." [from background] */
     --kc-accent: #73a0ff; /* active buttons [component_outline] */
-    --kc-accent-fg: #131b2f; /* text on active buttons [component_body] */
+    --kc-accent-fg: #171d20; /* text on active buttons [your #171d20] */
     --kc-border: #2c373c; /* lines inside the viewer [from background] */
     --kc-overlay: rgba(29, 36, 39, 0.72); /* veil while loading [background] */
   }
@@ -71,7 +71,7 @@ html[data-mode='dark'] .kicanvas-frame:not([data-kc-mode]) {
   align-items: center;
   gap: 0.75rem;
   padding: 0.45rem 0.6rem 0.45rem 1rem;
-  border-bottom: 1px solid var(--main-border-color, #e3e5e8);
+  border-bottom: 1px solid var(--kc-border);
   font-size: 0.85rem;
   color: var(--text-muted-color, #757575);
 }

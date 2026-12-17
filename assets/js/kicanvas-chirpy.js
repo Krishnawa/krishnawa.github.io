@@ -1,5 +1,5 @@
 /*
- * Glue between Chirpy and KiCanvas (https://urldefense.com/v3/__https://kicanvas.org__;!!HKOSU0g!COf7ehkCCWrN-5WRpDNmOHGFSLL7nYxWIx7yJI9EbMQqFC2vSlusSGNhUtLsCJDigC1N0PG-fJD71nkyWfMRSVn9Mg5bEijKwgw$  ).
+ * Glue between Chirpy and KiCanvas (https://kicanvas.org ).
  *
  * 1. Picks the KiCanvas drawing palette to match the site:
  *    light mode -> "kicad" (KiCad's own light schematic colours)
@@ -29,7 +29,7 @@
     bus: 'rgb(114, 143, 255)', /* buses */
     junction: 'rgb(0, 150, 0)', /* junction dots */
     component_outline: 'rgb(115, 160, 255)', /* symbol outlines */
-    component_body: 'rgb(19, 27, 47)', /* symbol fill */
+    component_body: 'rgb(23, 29, 32)', /* symbol fill (#171d20; Krishnawa.json has rgb(19, 27, 47)) */
     pin: 'rgb(142, 174, 255)', /* pins, pin names and pin numbers */
     reference: 'rgb(0, 255, 255)', /* reference text (R1, C5, U2) */
     value: 'rgb(0, 255, 255)', /* value text (10k, 100nF) */
