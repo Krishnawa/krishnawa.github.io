@@ -1,0 +1,371 @@
+# Made by tools/board/make_board.py from Krishnawa/Falcon-Indicator@9241e78. Do not edit by hand:
+# change tools/board/boards/DRL-Control.yml and run the script again.
+title: DRL Control
+description: To Controll DRL of bike with respect to the Left and Right Indicator
+features:
+- Universel fit
+- Programmable
+revision: A
+branch: main
+commit: 9241e78
+updated: '2026-12-18'
+github: https://github.com/Krishnawa/Falcon-Indicator/tree/main/DRL%20control
+pictures:
+  top:
+    src: /assets/boards/DRL-Control/top.webp
+    width: 1800
+    height: 4059
+  bottom:
+    src: /assets/boards/DRL-Control/bottom.webp
+    width: 1800
+    height: 4059
+model: /assets/boards/DRL-Control/model.glb
+downloads:
+- label: Production files
+  url: https://github.com/Krishnawa/Falcon-Indicator/raw/main/DRL%20control/release/DRL_control_RevA_2026-12-18_00892e4-dirty.zip
+  file: DRL_control_RevA_2026-12-18_00892e4-dirty.zip
+  size: 8.3 MB
+  icon: fas fa-file-zipper
+- label: Assembly drawing
+  url: https://github.com/Krishnawa/Falcon-Indicator/raw/main/DRL%20control/release/DRL_control_RevA_2026-12-18_00892e4-dirty/02_Plots/Assembly/DRL_control-Assembly-top.pdf
+  file: DRL_control-Assembly-top.pdf
+  size: 137.2 KB
+  icon: fas fa-file-pdf
+components:
+  parts: 45
+  fitted: 45
+  unique: 20
+  no_mpn: 19
+  kinds:
+  - id: ic
+    label: ICs & modules
+    lines: 3
+    parts: 4
+  - id: transistor
+    label: Transistors
+    lines: 1
+    parts: 2
+  - id: diode
+    label: Diodes & LEDs
+    lines: 2
+    parts: 8
+  - id: inductor
+    label: Inductors & ferrites
+    lines: 1
+    parts: 1
+  - id: capacitor
+    label: Capacitors
+    lines: 4
+    parts: 9
+  - id: resistor
+    label: Resistors
+    lines: 7
+    parts: 14
+  - id: connector
+    label: Connectors
+    lines: 1
+    parts: 5
+  - id: other
+    label: Other parts
+    lines: 1
+    parts: 2
+  csv: /assets/boards/DRL-Control/components.csv
+  rows:
+  - qty: 2
+    refs: U1, U2
+    value: EL8171S1(TU)-G
+    mpn: ''
+    manufacturer: ''
+    package: DIP-4 W8.89mm SMDSocket LongPads
+    footprint: DIP-4_W8.89mm_SMDSocket_LongPads
+    description: DC Optocoupler, Vce 35V, DIP-4
+    datasheet: https://www.everlight.com/file/ProductFile/EL817.pdf
+    dnp: false
+    sheets: Top level
+    kind: ic
+  - qty: 1
+    refs: U3
+    value: TPP302080-T6TR
+    mpn: ''
+    manufacturer: ''
+    package: SOT-23-6 Handsoldering
+    footprint: SOT-23-6_Handsoldering
+    description: Buck Switching Regulator IC Positive Adjustable 0.6V 1 Output 2A SOT-23-6 Thin, TSOT-23-6
+    datasheet: https://prod-parts-data.s3.amazonaws.com/TPP302080-T6TR/datasheet/1_DatasheetTPP30208.pdf
+    dnp: false
+    sheets: Top level
+    kind: ic
+  - qty: 1
+    refs: U4
+    value: ATTINY13A-SSU
+    mpn: ''
+    manufacturer: ''
+    package: SOIC-8
+    footprint: SOIC-8_3.9x4.9mm_P1.27mm
+    description: 20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (150 mil)
+    datasheet: https://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf
+    dnp: false
+    sheets: Top level
+    kind: ic
+  - qty: 2
+    refs: Q1, Q2
+    value: AO3400A
+    mpn: ''
+    manufacturer: ''
+    package: SOT-23
+    footprint: SOT-23
+    description: 30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23
+    datasheet: https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf
+    dnp: false
+    sheets: Top level
+    kind: transistor
+  - qty: 5
+    refs: D1, D2, D6, D7, D8
+    value: SMA5J18A-E3/61
+    mpn: ''
+    manufacturer: ''
+    package: D SMA
+    footprint: D_SMA
+    description: ESD Suppressors / TVS Diodes 500W 18V Unidirect
+    datasheet: https://prod-parts-data.s3.amazonaws.com/SMA5J18A-E3/61/datasheet/1_SMA5J18A-E3-61-Vishay-datasheet-20880645.pdf
+    dnp: false
+    sheets: Top level
+    kind: diode
+  - qty: 3
+    refs: D3, D4, D5
+    value: SS14
+    mpn: ''
+    manufacturer: ''
+    package: D SMA
+    footprint: D_SMA
+    description: 40V 1A Schottky Diode, SMA
+    datasheet: https://www.vishay.com/docs/88746/ss12.pdf
+    dnp: false
+    sheets: Top level
+    kind: diode
+  - qty: 1
+    refs: L1
+    value: SDCL1V3015-150M-R
+    mpn: SDCL1V3015-150M-R
+    manufacturer: Eaton
+    package: SDCL1V3015150MR
+    footprint: SDCL1V3015150MR
+    description: Fixed Inductors SDCL1V3015, 15.0nH, 0.7A, 2 PADS, SMT
+    datasheet: https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-sdcl1v30-semi-shielded-smt-power-inductor-data-sheet-elx1031-en.pdf
+    dnp: false
+    sheets: Top level
+    kind: inductor
+  - qty: 1
+    refs: C1
+    value: 100uF
+    mpn: ''
+    manufacturer: ''
+    package: CP Elec 6.3x7.7
+    footprint: CP_Elec_6.3x7.7
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: capacitor
+  - qty: 5
+    refs: C2, C4, C5, C6, C9
+    value: 100nF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric_Pad1.08x0.95mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: capacitor
+  - qty: 1
+    refs: C3
+    value: 15nF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric_Pad1.08x0.95mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: capacitor
+  - qty: 2
+    refs: C7, C8
+    value: 22uF
+    mpn: ''
+    manufacturer: ''
+    package: CP Elec 5x3
+    footprint: CP_Elec_5x3
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: capacitor
+  - qty: 2
+    refs: R1, R2
+    value: 1K
+    mpn: ''
+    manufacturer: ''
+    package: 0805
+    footprint: R_0805_2012Metric_Pad1.20x1.40mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 4
+    refs: R3, R4, R7, R9
+    value: 22K
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: R_0603_1608Metric_Pad0.98x0.95mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 3
+    refs: R5, R13, R14
+    value: 510K
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: R_0603_1608Metric_Pad0.98x0.95mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 1
+    refs: R6
+    value: 49.9R
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: R_0603_1608Metric_Pad0.98x0.95mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 1
+    refs: R8
+    value: 3K
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: R_0603_1608Metric_Pad0.98x0.95mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 1
+    refs: R10
+    value: '0'
+    mpn: ''
+    manufacturer: ''
+    package: 0805
+    footprint: R_0805_2012Metric_Pad1.20x1.40mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 2
+    refs: R11, R12
+    value: 100R
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: R_0603_1608Metric_Pad0.98x0.95mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: resistor
+  - qty: 5
+    refs: J1, J2, J3, J5, J6
+    value: TB007-508-02BE
+    mpn: ''
+    manufacturer: ''
+    package: TerminalBlock CUI TB007-508-02 1x02
+    footprint: TerminalBlock_CUI_TB007-508-02_1x02_P5.08mm_Horizontal
+    description: Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: connector
+  - qty: 2
+    refs: F1, F2
+    value: MF-MSMF110/16
+    mpn: ''
+    manufacturer: ''
+    package: Fuse 1812
+    footprint: Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder
+    description: Resettable fuse, polymeric positive temperature coefficient
+    datasheet: ''
+    dnp: false
+    sheets: Top level
+    kind: other
+stackup:
+  copper_layers: 2
+  thickness: 1.6
+  finish: None
+  layers:
+  - name: F.SilkS
+    type: Top Silk Screen
+    kind: silk
+    material: ''
+    thickness: null
+    epsilon_r: null
+    color: ''
+  - name: F.Mask
+    type: Top Solder Mask
+    kind: mask
+    material: ''
+    thickness: 0.01
+    epsilon_r: null
+    color: ''
+  - name: F.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: dielectric 1
+    type: core
+    kind: dielectric
+    material: FR4
+    thickness: 1.51
+    epsilon_r: 4.5
+    color: ''
+  - name: B.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: B.Mask
+    type: Bottom Solder Mask
+    kind: mask
+    material: ''
+    thickness: 0.01
+    epsilon_r: null
+    color: ''
+  - name: B.SilkS
+    type: Bottom Silk Screen
+    kind: silk
+    material: ''
+    thickness: null
+    epsilon_r: null
+    color: ''
+block_diagrams: []
+schematic:
+- https://github.com/Krishnawa/Falcon-Indicator/blob/main/DRL%20control/DRL%20control.kicad_sch
+pcb: https://github.com/Krishnawa/Falcon-Indicator/blob/main/DRL%20control/DRL%20control.kicad_pcb

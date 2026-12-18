@@ -1,0 +1,59 @@
+# Board page settings for BEEWATCH MK2.
+#
+# This is the only file you edit by hand for this board. Then run:
+#     tools/board/make-board.sh beewatch-mk2
+# and the script fills in everything else (components, stackup, pictures,
+# the post). See docs/board-pages.md for what every line means.
+
+title: DRL Control
+description: >-
+  To Controll DRL of bike with respect to the Left and Right Indicator
+
+# Short facts shown under the description. Write them by hand.
+features:
+  - Universel fit
+  - Programmable
+
+
+# Where the KiCad project is on GitHub.
+repo: Krishnawa/Falcon-Indicator          # owner/name
+branch: main                      # the page always shows what is on this branch
+local_repo: ~/git/Falcon-Indicator        # your copy on this PC (the script reads GitHub's
+                                  # version through it, not your unsaved changes)
+kicad_dir: DRL control     # folder of the .kicad_pro, inside the repo
+project: DRL control            # .kicad_pro file name, without .kicad_pro
+revision: A
+
+# Board pictures:
+#   blender  photo-like pictures made with Blender, plus a 3D view you can
+#            turn with the mouse (needs Blender; about a minute on the GPU)
+#   kicad    KiCad's own 3D viewer (quick, plainer)
+#   or your own PNGs:
+#     renders:
+#       top: Render_photos/TOP.png
+#       bottom: Render_photos/BOTTOM.png
+renders: blender
+render_samples: 256               # more = smoother and slower
+model3d: true                     # the interactive 3D view
+
+# Download buttons. Paths inside kicad_dir.
+downloads:
+  - label: Production files
+    file: release/DRL_control_RevA_2026-12-18_00892e4-dirty.zip
+    icon: fas fa-file-zipper
+  - label: Assembly drawing
+    file: release/DRL_control_RevA_2026-12-18_00892e4-dirty/02_Plots/Assembly/DRL_control-Assembly-top.pdf
+    icon: fas fa-file-pdf
+
+# Block diagram pictures (SVG or PNG). Paths from the top of the repo.
+block_diagrams: []
+# (none yet: the files in the Falcon-Indicator repo under "Block diagrams/"
+#  are copies of BEEWATCH MK2's. Add DRL Control's own here when ready:
+#    - title: Power architecture
+#      file: Block diagrams/Power architecture.svg)
+
+# The blog post. The script makes it once; after that it is yours to edit.
+post:
+  date: 2026-12-17 20:00:00 +0530
+  categories: [Hardware, Boards]
+  tags: [kicad, drl, motorcycle, attiny13, led-driver]

@@ -1,0 +1,21 @@
+Qty,References,Value,Part number,Manufacturer,Package,Footprint,Description,Datasheet,Do not fit,Schematic sheet
+2,"U1, U2",EL8171S1(TU)-G,,,DIP-4 W8.89mm SMDSocket LongPads,DIP-4_W8.89mm_SMDSocket_LongPads,"DC Optocoupler, Vce 35V, DIP-4",https://www.everlight.com/file/ProductFile/EL817.pdf,,Top level
+1,U3,TPP302080-T6TR,,,SOT-23-6 Handsoldering,SOT-23-6_Handsoldering,"Buck Switching Regulator IC Positive Adjustable 0.6V 1 Output 2A SOT-23-6 Thin, TSOT-23-6",https://prod-parts-data.s3.amazonaws.com/TPP302080-T6TR/datasheet/1_DatasheetTPP30208.pdf,,Top level
+1,U4,ATTINY13A-SSU,,,SOIC-8,SOIC-8_3.9x4.9mm_P1.27mm,"20MHz, 1kB Flash, 64B SRAM, 64B EEPROM, debugWIRE, SOIC-8 (150 mil)",https://ww1.microchip.com/downloads/en/DeviceDoc/doc8126.pdf,,Top level
+2,"Q1, Q2",AO3400A,,,SOT-23,SOT-23,"30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23",https://www.aosmd.com/pdfs/datasheet/AO3400A.pdf,,Top level
+5,"D1, D2, D6, D7, D8",SMA5J18A-E3/61,,,D SMA,D_SMA,ESD Suppressors / TVS Diodes 500W 18V Unidirect,https://prod-parts-data.s3.amazonaws.com/SMA5J18A-E3/61/datasheet/1_SMA5J18A-E3-61-Vishay-datasheet-20880645.pdf,,Top level
+3,"D3, D4, D5",SS14,,,D SMA,D_SMA,"40V 1A Schottky Diode, SMA",https://www.vishay.com/docs/88746/ss12.pdf,,Top level
+1,L1,SDCL1V3015-150M-R,SDCL1V3015-150M-R,Eaton,SDCL1V3015150MR,SDCL1V3015150MR,"Fixed Inductors SDCL1V3015, 15.0nH, 0.7A, 2 PADS, SMT",https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-sdcl1v30-semi-shielded-smt-power-inductor-data-sheet-elx1031-en.pdf,,Top level
+1,C1,100uF,,,CP Elec 6.3x7.7,CP_Elec_6.3x7.7,"Unpolarized capacitor, small symbol",,,Top level
+5,"C2, C4, C5, C6, C9",100nF,,,0603,C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,"Unpolarized capacitor, small symbol",,,Top level
+1,C3,15nF,,,0603,C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,"Unpolarized capacitor, small symbol",,,Top level
+2,"C7, C8",22uF,,,CP Elec 5x3,CP_Elec_5x3,"Unpolarized capacitor, small symbol",,,Top level
+2,"R1, R2",1K,,,0805,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,"Resistor, small symbol",,,Top level
+4,"R3, R4, R7, R9",22K,,,0603,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,"Resistor, small symbol",,,Top level
+3,"R5, R13, R14",510K,,,0603,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,"Resistor, small symbol",,,Top level
+1,R6,49.9R,,,0603,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,"Resistor, small symbol",,,Top level
+1,R8,3K,,,0603,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,"Resistor, small symbol",,,Top level
+1,R10,0,,,0805,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,"Resistor, small symbol",,,Top level
+2,"R11, R12",100R,,,0603,R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,"Resistor, small symbol",,,Top level
+5,"J1, J2, J3, J5, J6",TB007-508-02BE,,,TerminalBlock CUI TB007-508-02 1x02,TerminalBlock_CUI_TB007-508-02_1x02_P5.08mm_Horizontal,"Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)",,,Top level
+2,"F1, F2",MF-MSMF110/16,,,Fuse 1812,Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder,"Resettable fuse, polymeric positive temperature coefficient",,,Top level

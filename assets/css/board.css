@@ -166,6 +166,9 @@ article:has(.board-page) > header .post-meta > div:has(> .preview-img) {
 
 .board-view img {
   max-width: 100%;
+  /* a board taller than it is wide would otherwise fill the whole screen */
+  max-height: min(70vh, 40rem);
+  width: auto;
   height: auto;
   margin: 0 auto;
   background: none !important; /* no grey box behind the transparent render */

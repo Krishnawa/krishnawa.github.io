@@ -304,10 +304,16 @@ cam_data.type = "ORTHO"
 cam = bpy.data.objects.new("cam", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
-aspect = size.x / size.y
+# Frame the whole board with a 2% margin on every side. Blender applies
+# ortho_scale to the LONGER side of the picture, so it must be the longer of
+# the two board sides: a board taller than it is wide was cut off when this
+# used the width only. The picture is always WIDTH pixels wide.
+view_w = size.x * 1.04
+view_h = size.y * 1.04
 scene.render.resolution_x = WIDTH
-scene.render.resolution_y = int(WIDTH / aspect * 1.0) + 2
-cam_data.ortho_scale = size.x * 1.04
+scene.render.resolution_y = max(2, round(WIDTH * view_h / view_w))
+cam_data.sensor_fit = "AUTO"
+cam_data.ortho_scale = max(view_w, view_h)
 cam_data.clip_start = 0.001
 cam_data.clip_end = 10
 

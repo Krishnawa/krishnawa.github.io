@@ -277,4 +277,5 @@ git push
 | Schematic/PCB tab says "couldn't be loaded" | Repo is private, or the file isn't pushed yet |
 | Block diagram text looks different | SVG text uses fonts from your PC (Ubuntu Mono). In Inkscape: *Path → Object to Path* on the text before saving, or export a PNG instead |
 | Components list has no chips, one "All parts" group | The data was made by an older script: run `make-board.sh` again |
+| Board picture looks zoomed in or cut off | Fixed on 2026-12-18 in `blender_render.py` (boards taller than wide were cut off). Run the script again for that board |
 | Page didn't change | Run the script again and refresh the browser with Ctrl+Shift+R |
