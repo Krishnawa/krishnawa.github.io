@@ -19,6 +19,26 @@
   margin-left: 0 !important;
 }
 
+/* Keep the file name in the middle of the bar. Chirpy centres it between the
+   three dots and the copy button; the extra download button pushed it onto the
+   dots, so on screens wide enough to show the dots it is centred on the bar. */
+@media (min-width: 576px) {
+  .code-header:has(.code-download) {
+    position: relative;
+  }
+
+  .code-header:has(.code-download) > span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 12rem); /* room for the dots and the two buttons */
+    margin-left: 0 !important;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
 /* the blocks themselves: only the chosen one shows when there are tabs */
 .code-tabs {
   margin: 1rem 0 1.5rem;
