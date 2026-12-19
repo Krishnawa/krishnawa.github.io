@@ -10,6 +10,11 @@ On top of plain Chirpy this blog has its own tools for KiCad hardware:
 - **board pages** made from a KiCad project in one command: Blender photo renders, a 3D model,
   schematic with sheet tabs, PCB view, 3D exploded stackup and a components list (BOM)
 - a **dark mode** in the colours of Krishnawa's own KiCad theme
+- **code blocks** with a download button and file tabs, and code pulled straight from a GitHub
+  folder ([`docs/code-blocks.md`](docs/code-blocks.md))
+
+**Just want to use the tools?** Start with [`docs/HOW-TO-USE-THE-TOOLS.md`](docs/HOW-TO-USE-THE-TOOLS.md):
+every tool and option on one page, with copy-and-paste examples.
 
 This README is the full rebuild guide: if the PC is reinstalled, follow it from the top and
 everything comes back. The deep, line-by-line guide for board pages is
@@ -65,7 +70,9 @@ everything comes back. The deep, line-by-line guide for board pages is
 │   ├── run.sh                  Local preview server
 │   ├── test.sh                 Production build + link check (same as CI)
 │   └── board/                  The board page tools (section 7 and 10)
+├── docs/HOW-TO-USE-THE-TOOLS.md  Every tool and option on one page (start here)
 ├── docs/board-pages.md         Detailed board page guide
+├── docs/code-blocks.md         Code blocks: download button, file tabs, code from GitHub
 ├── .github/workflows/pages-deploy.yml   Build and deploy to GitHub Pages
 ├── Gemfile                     Ruby gems: jekyll-theme-chirpy ~> 7.2, html-proofer
 ├── .ruby-version               3.4.8 (local); CI uses Ruby 3.3
@@ -332,7 +339,7 @@ A board page shows one KiCad board the way Antmicro's open hardware portal does.
 
 | Board | Settings | Post |
 |---|---|---|
-| BEEWATCH MK2 | `tools/board/boards/beewatch-mk2.yml` | `_posts/2026-12-17-BEEWATCH-MK2-Board.md` |
+| BEEWATCH MK2 | `tools/board/boards/BEEWATCH-MK-Part-2.yml` | `_posts/2026-12-17-BEEWATCH-MK2-Part-2.md` |
 | DRL Control | `tools/board/boards/DRL-Control.yml` | `_posts/2026-12-17-DRL-Control-Board.md` |
 
 What the page has:
