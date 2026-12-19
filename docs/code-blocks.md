@@ -1,69 +1,59 @@
-# Code blocks with download buttons and file tabs
+# Code blocks: download button and file tabs
 
-Show code from real files in a post. Each block has the file name, a
-**download** button and Chirpy's copy button in its header. Point it at a
-folder with several files and a row of **file tabs** appears under the code,
-one tab per file (like KiCad's sheet tabs on the board pages).
+You paste code straight into the post's `.md` file. Nothing else to set up:
+`_includes/metadata-hook.html` loads the script and styles on every page.
 
-## 1. Put the files in `assets/code/`
+## One code block
 
-Make one folder per project or example:
+Paste the code between three backticks, with the language after the first
+ones. The line under the block gives the file name. Every code block gets a
+**download** button next to the copy button, and it downloads with this name:
 
+````markdown
+```cpp
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
 ```
-assets/code/
-└── example-gps/
-    ├── example-gps.ino
-    ├── gps.cpp
-    └── gps.h
+{: file="blink.ino" }
+````
+
+Without the `{: file="..." }` line the block still gets a download button.
+The file is then named from the language, like `code.cpp` or `code.py`.
+
+## Several files with tabs under the code
+
+Wrap the blocks in `<div class="code-tabs" markdown="1">` and `</div>`. Leave
+an empty line after the opening line and before the closing one. You get one
+box, with a tab per file under the code:
+
+````markdown
+<div class="code-tabs" markdown="1">
+
+```cpp
+#include "gps.h"
+void setup() { gps.begin(115200); }
 ```
+{: file="main.ino" }
 
-Jekyll copies these to the site, so the download buttons point at the real
-files. The language for the colours comes from the file extension
-(`.ino` and `.h` are shown as C++).
-
-## 2. Add one line to the post
-
-In any post under `_posts/`, where the code should appear:
-
-```liquid
-{% include code.html folder="assets/code/example-gps" %}
+```cpp
+#pragma once
+class Gps { public: void begin(uint32_t baud); };
 ```
+{: file="gps.h" }
 
-More ways to use it:
+</div>
+````
 
-```liquid
-<!-- a heading above the block -->
-{% include code.html folder="assets/code/example-gps" title="GPS test firmware" %}
+The `{: file="..." }` names show on the tabs, so give each block one here.
 
-<!-- only some files, in this order -->
-{% include code.html folder="assets/code/example-gps" files="gps.h, gps.cpp" %}
-
-<!-- one file: no tabs -->
-{% include code.html file="assets/code/example-gps/gps.h" %}
-
-<!-- a "Download all" button, if you also put a zip of the folder in assets/code/ -->
-{% include code.html folder="assets/code/example-gps" zip="assets/code/example-gps.zip" %}
-```
-
-| Option   | What it does |
-|----------|--------------|
-| `folder` | Every file in the folder, one tab each, sorted by name |
-| `files`  | With `folder`: only these files, in this order, comma separated |
-| `file`   | One file, no tabs |
-| `title`  | Text shown above the block |
-| `zip`    | A `.zip` to link from a **Download all** button |
-
-`_drafts/2026-12-19-Code-Blocks-Example.md` shows all of these. See it with
-`bundle exec jekyll serve --drafts`.
+`_drafts/2026-12-19-Code-Blocks-Example.md` has both kinds. See it with
+`bundle exec jekyll serve --drafts`. Drafts are not published.
 
 ## Where things live
 
 | File | What it does |
 |------|--------------|
-| `_includes/code.html` | The markup: blocks and tabs |
-| `_plugins/code-files.rb` | Reads the files and picks the language |
-| `assets/js/code-files.js` | Adds the download buttons and switches tabs |
+| `_includes/metadata-hook.html` | Loads the two files below on every page (a Chirpy hook) |
+| `assets/js/code-files.js` | Adds the download buttons and builds the tabs |
 | `assets/css/code-files.css` | Looks; follows the blog's light and dark mode |
-
-The plugin runs because the site is built by GitHub Actions
-(`.github/workflows/pages-deploy.yml`), not by GitHub's built-in Pages build.

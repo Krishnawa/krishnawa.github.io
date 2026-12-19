@@ -1,67 +1,38 @@
-/* Code blocks from _includes/code.html. Colours come from the Chirpy theme,
-   so light and dark mode follow the blog. */
-
-.code-files {
-  margin: 1rem 0 1.5rem;
-}
-
-.code-files-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-}
-
-.code-files-title {
-  font-weight: 600;
-  color: var(--heading-color);
-}
-
-.code-files-zip,
-.code-download {
-  color: var(--text-muted-color);
-  text-decoration: none !important;
-  border-bottom: 0 !important;
-}
-
-.code-files-zip:hover,
-.code-download:hover {
-  color: var(--link-color);
-}
+/* Code blocks in posts: download button and file tabs (assets/js/code-files.js).
+   Colours come from the Chirpy theme, so light and dark mode follow the blog. */
 
 /* the download button sits just left of Chirpy's copy button */
-.code-files .code-header {
-  gap: 0.25rem;
-}
-
-.code-files .code-header .code-download {
+.code-header .code-download {
   margin-left: auto;
   padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted-color);
   line-height: 2.25rem;
 }
 
-.code-files .code-header .code-download + button {
+.code-header .code-download:hover {
+  color: var(--link-color);
+}
+
+.code-header .code-download + button {
   margin-left: 0 !important;
 }
 
 /* the blocks themselves: only the chosen one shows when there are tabs */
-.code-files .code-file > div[class^='language-'] {
-  margin-bottom: 0;
+.code-tabs {
+  margin: 1rem 0 1.5rem;
 }
 
-.code-files.has-tabs .code-file {
+.code-tabs.has-tabs > div[class*='language-'] {
   display: none;
-}
-
-.code-files.has-tabs .code-file.is-active {
-  display: block;
-}
-
-.code-files.has-tabs .code-file > div[class^='language-'] {
+  margin-bottom: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+}
+
+.code-tabs.has-tabs > div[class*='language-'].is-active {
+  display: block;
 }
 
 /* the file tabs under the code */
@@ -117,8 +88,4 @@
 .code-file-tab:focus-visible {
   outline: 2px solid var(--link-color);
   outline-offset: -3px;
-}
-
-.code-files-missing {
-  color: var(--text-muted-color);
 }
