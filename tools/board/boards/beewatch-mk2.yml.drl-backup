@@ -5,29 +5,23 @@
 # and the script fills in everything else (components, stackup, pictures,
 # the post). See docs/board-pages.md for what every line means.
 
-title: BEEWATCH MK2
+title: DRL Control
 description: >-
-  A round GPS smartwatch built around the ESP32-S3. It has a 1.28" round
-  240×240 display, a Reyax RYS8830 GNSS module, a 6-axis motion sensor,
-  a buzzer, two buttons and a USB-C port for charging and programming.
-  The main board and the display board are made as one panel.
+  To Controll DRL of bike with respect to the Left and Right Indicator
 
 # Short facts shown under the description. Write them by hand.
 features:
-  - ESP32-S3FH4R2 (Wi-Fi, Bluetooth LE, 4 MB flash, 2 MB PSRAM)
-  - Reyax RYS8830 GNSS receiver, UART
-  - 1.28" round 240×240 TFT display (GC9A01), SPI
-  - MPU-6050 accelerometer and gyroscope, I²C
-  - 3.7 V Li-Po battery with MCP73832 USB-C charger
-  - 3.3 V LDO, 1.8 V LDO and 0.92 V buck for the GNSS core
+  - Universel fit
+  - Programmable
+
 
 # Where the KiCad project is on GitHub.
-repo: Krishnawa/BEEWATCH          # owner/name
+repo: Krishnawa/Falcon-Indicator          # owner/name
 branch: main                      # the page always shows what is on this branch
-local_repo: ~/git/BEEWATCH        # your copy on this PC (the script reads GitHub's
+local_repo: ~/git/Falcon-Indicator        # your copy on this PC (the script reads GitHub's
                                   # version through it, not your unsaved changes)
-kicad_dir: Kicad/BEEWATCH MK2     # folder of the .kicad_pro, inside the repo
-project: BEEWATCH MK2             # .kicad_pro file name, without .kicad_pro
+kicad_dir: DRL control     # folder of the .kicad_pro, inside the repo
+project: DRL control            # .kicad_pro file name, without .kicad_pro
 revision: A
 
 # Board pictures:
@@ -45,7 +39,7 @@ model3d: true                     # the interactive 3D view
 # Download buttons. Paths inside kicad_dir.
 downloads:
   - label: Production files
-    file: production/BEEWATCH_MK2_A.zip
+    file: production/DRL_control_A.zip
     icon: fas fa-file-zipper
   - label: Assembly drawing
     file: plots/BEEWATCH MK2__Assembly.pdf

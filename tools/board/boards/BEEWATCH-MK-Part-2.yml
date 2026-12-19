@@ -1,0 +1,65 @@
+# Board page settings for BEEWATCH MK2.
+#
+# This is the only file you edit by hand for this board. Then run:
+#     tools/board/make-board.sh beewatch-mk2
+# and the script fills in everything else (components, stackup, pictures,
+# the post). See docs/board-pages.md for what every line means.
+
+title: BEEWATCH MK Part-2
+description: >-
+  A round GPS smartwatch built around the ESP32-S3. It has a 1.28" round
+  240×240 display, a Reyax RYS8830 GNSS module, a 6-axis motion sensor,
+  a buzzer, two buttons and a USB-C port for charging and programming.
+  The main board and the display board are made as one panel.
+
+# Short facts shown under the description. Write them by hand.
+features:
+  - ESP32-S3FH4R2 (Wi-Fi, Bluetooth LE, 4 MB flash, 2 MB PSRAM)
+  - Reyax RYS8830 GNSS receiver, UART
+  - 1.28" round 240×240 TFT display (GC9A01), SPI
+  - MPU-6050 accelerometer and gyroscope, I²C
+  - 3.7 V Li-Po battery with MCP73832 USB-C charger
+  - 3.3 V LDO, 1.8 V LDO and 0.92 V buck for the GNSS core
+
+# Where the KiCad project is on GitHub.
+repo: Krishnawa/BEEWATCH          # owner/name
+branch: main                      # the page always shows what is on this branch
+local_repo: ~/git/BEEWATCH        # your copy on this PC (the script reads GitHub's
+                                  # version through it, not your unsaved changes)
+kicad_dir: Kicad/BEEWATCH MK2     # folder of the .kicad_pro, inside the repo
+project: BEEWATCH MK2             # .kicad_pro file name, without .kicad_pro
+revision: A
+
+# Board pictures:
+#   blender  photo-like pictures made with Blender, plus a 3D view you can
+#            turn with the mouse (needs Blender; about a minute on the GPU)
+#   kicad    KiCad's own 3D viewer (quick, plainer)
+#   or your own PNGs:
+#     renders:
+#       top: Render_photos/TOP.png
+#       bottom: Render_photos/BOTTOM.png
+renders: blender
+render_samples: 256               # more = smoother and slower
+model3d: true                     # the interactive 3D view
+
+# Download buttons. Paths inside kicad_dir.
+downloads:
+  - label: Production files
+    file: production/BEEWATCH_MK2_A.zip
+    icon: fas fa-file-zipper
+  - label: Assembly drawing
+    file: plots/BEEWATCH MK2__Assembly.pdf
+    icon: fas fa-file-pdf
+
+# Block diagram pictures (SVG or PNG). Paths from the top of the repo.
+block_diagrams:
+  - title: Power architecture
+    file: Block diagrams/Power architecture.svg
+  - title: Peripheral architecture
+    file: Block diagrams/Peripheral architecture.svg
+
+# The blog post. The script makes it once; after that it is yours to edit.
+post:
+  date: 2026-12-17 20:00:00 +0530
+  categories: [Hardware, Boards]
+  tags: [beewatch, kicad, esp32, gps]

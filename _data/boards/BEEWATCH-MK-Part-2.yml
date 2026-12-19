@@ -1,0 +1,851 @@
+# Made by tools/board/make_board.py from Krishnawa/BEEWATCH@da9bcf9. Do not edit by hand:
+# change tools/board/boards/BEEWATCH-MK-Part-2.yml and run the script again.
+title: BEEWATCH MK2
+description: A round GPS smartwatch built around the ESP32-S3. It has a 1.28" round 240×240 display, a Reyax RYS8830 GNSS module, a 6-axis motion sensor, a buzzer, two buttons and a USB-C port for charging and programming. The main board and the display board are made as one panel.
+features:
+- ESP32-S3FH4R2 (Wi-Fi, Bluetooth LE, 4 MB flash, 2 MB PSRAM)
+- Reyax RYS8830 GNSS receiver, UART
+- 1.28" round 240×240 TFT display (GC9A01), SPI
+- MPU-6050 accelerometer and gyroscope, I²C
+- 3.7 V Li-Po battery with MCP73832 USB-C charger
+- 3.3 V LDO, 1.8 V LDO and 0.92 V buck for the GNSS core
+revision: A
+branch: main
+commit: da9bcf9
+updated: '2026-12-15'
+github: https://github.com/Krishnawa/BEEWATCH/tree/main/Kicad/BEEWATCH%20MK2
+pictures:
+  top:
+    src: /assets/boards/BEEWATCH-MK-Part-2/top.webp
+    width: 1800
+    height: 1057
+  bottom:
+    src: /assets/boards/BEEWATCH-MK-Part-2/bottom.webp
+    width: 1800
+    height: 1057
+model: /assets/boards/BEEWATCH-MK-Part-2/model.glb
+downloads:
+- label: Production files
+  url: https://github.com/Krishnawa/BEEWATCH/raw/main/Kicad/BEEWATCH%20MK2/production/BEEWATCH_MK2_A.zip
+  file: BEEWATCH_MK2_A.zip
+  size: 489.8 KB
+  icon: fas fa-file-zipper
+- label: Assembly drawing
+  url: https://github.com/Krishnawa/BEEWATCH/raw/main/Kicad/BEEWATCH%20MK2/plots/BEEWATCH%20MK2__Assembly.pdf
+  file: BEEWATCH MK2__Assembly.pdf
+  size: 1.0 MB
+  icon: fas fa-file-pdf
+components:
+  parts: 120
+  fitted: 119
+  unique: 56
+  no_mpn: 24
+  kinds:
+  - id: ic
+    label: ICs & modules
+    lines: 7
+    parts: 7
+  - id: transistor
+    label: Transistors
+    lines: 3
+    parts: 9
+  - id: diode
+    label: Diodes & LEDs
+    lines: 2
+    parts: 4
+  - id: crystal
+    label: Crystals
+    lines: 2
+    parts: 2
+  - id: inductor
+    label: Inductors & ferrites
+    lines: 3
+    parts: 3
+  - id: capacitor
+    label: Capacitors
+    lines: 16
+    parts: 31
+  - id: resistor
+    label: Resistors
+    lines: 15
+    parts: 53
+  - id: connector
+    label: Connectors
+    lines: 2
+    parts: 3
+  - id: other
+    label: Other parts
+    lines: 6
+    parts: 8
+  csv: /assets/boards/BEEWATCH-MK-Part-2/components.csv
+  rows:
+  - qty: 1
+    refs: U1
+    value: ESP32-S3FH4R2
+    mpn: ESP32-S3FH4R2
+    manufacturer: ''
+    package: QFN-56-1EP
+    footprint: QFN-56-1EP_7x7mm_P0.4mm_EP4x4mm
+    description: Microcontroller, Wi-Fi 802.11b/g/n, Bluetooth, 32bit
+    datasheet: https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf
+    dnp: false
+    sheets: ESP32
+    kind: ic
+  - qty: 1
+    refs: U2
+    value: LTC3549EDCB#TRMPBF
+    mpn: LTC3549EDCB#TRMPBF
+    manufacturer: ''
+    package: SON50P300X200X80-7N-D
+    footprint: SON50P300X200X80-7N-D
+    description: ''
+    datasheet: https://www.analog.com/media/en/technical-documentation/data-sheets/3549f.pdf
+    dnp: false
+    sheets: RYS8830
+    kind: ic
+  - qty: 1
+    refs: U3
+    value: MPU-6050
+    mpn: MPU-6050
+    manufacturer: ''
+    package: InvenSense QFN-24
+    footprint: InvenSense_QFN-24_4x4mm_P0.5mm
+    description: InvenSense 6-Axis Motion Sensor, Gyroscope, Accelerometer, I2C
+    datasheet: https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf
+    dnp: false
+    sheets: ACCELEROMETER
+    kind: ic
+  - qty: 1
+    refs: U4
+    value: MCP73832-2-OT
+    mpn: MCP73832T-2ACI/OT
+    manufacturer: ''
+    package: SOT-23-5
+    footprint: SOT-23-5
+    description: Single cell, Li-Ion/Li-Po charge management controller, 4.20V, Open-Drain Status Output, in SOT23-5 package
+    datasheet: https://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf
+    dnp: false
+    sheets: Battery&BMS
+    kind: ic
+  - qty: 1
+    refs: U5
+    value: ME6217C33M5G
+    mpn: ME6217C33M5G
+    manufacturer: ''
+    package: SOT-23-5
+    footprint: SOT-23-5
+    description: ''
+    datasheet: https://www.lcsc.com/datasheet/lcsc_datasheet_1912111437_MICRONE-Nanjing-Micro-One-Elec-ME6217C33M5G_C427602.pdf
+    dnp: false
+    sheets: Battery&BMS
+    kind: ic
+  - qty: 1
+    refs: U7
+    value: RYS8830
+    mpn: RYS8830
+    manufacturer: ''
+    package: RYS8830
+    footprint: RYS8830
+    description: ''
+    datasheet: https://reyax.com//upload/products_download/download_file/RYS8830.pdf
+    dnp: false
+    sheets: RYS8830
+    kind: ic
+  - qty: 1
+    refs: U8
+    value: S-1206B18-M3T1G
+    mpn: S-1206B18-M3T1G
+    manufacturer: ''
+    package: SOT-23-3
+    footprint: SOT-23-3
+    description: ''
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: ic
+  - qty: 4
+    refs: Q1, Q2, Q4, Q9
+    value: DMG6968U
+    mpn: DMG6968U
+    manufacturer: ''
+    package: SOT-23
+    footprint: SOT-23
+    description: 4.2A Id, 20V Vds, N-Channel MOSFET, SOT-23
+    datasheet: https://www.diodes.com/assets/Datasheets/DMG2302U.pdf
+    dnp: false
+    sheets: Display, RYS8830, ESP32, Battery&BMS
+    kind: transistor
+  - qty: 2
+    refs: Q3, Q8
+    value: DMP1045U-7
+    mpn: DMP1045U-7
+    manufacturer: ''
+    package: SOT-23-3
+    footprint: SOT-23-3
+    description: ''
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830, Battery&BMS
+    kind: transistor
+  - qty: 3
+    refs: Q5, Q6, Q7
+    value: BSS138
+    mpn: BSS138
+    manufacturer: ''
+    package: SOT-23
+    footprint: SOT-23
+    description: 50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23
+    datasheet: https://www.onsemi.com/pub/Collateral/BSS138-D.PDF
+    dnp: false
+    sheets: RYS8830
+    kind: transistor
+  - qty: 1
+    refs: D1
+    value: WS2812B-0807
+    mpn: WS2812B-0807
+    manufacturer: ''
+    package: XL-0807RGBC-WS2812B
+    footprint: XL-0807RGBC-WS2812B
+    description: ''
+    datasheet: ''
+    dnp: false
+    sheets: Display board
+    kind: diode
+  - qty: 3
+    refs: D2, D3, D4
+    value: ZLLS410TA
+    mpn: ZLLS410TA
+    manufacturer: ''
+    package: D SOD-323F
+    footprint: D_SOD-323F
+    description: Schottky diode
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830, ESP32, Battery&BMS
+    kind: diode
+  - qty: 1
+    refs: Y1
+    value: 40MHz
+    mpn: ''
+    manufacturer: ''
+    package: Crystal SMD 2016-4Pin
+    footprint: Crystal_SMD_2016-4Pin_2.0x1.6mm
+    description: ''
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: crystal
+  - qty: 1
+    refs: Y2
+    value: 32.768KHz
+    mpn: ABS07-32.768KHZ-T
+    manufacturer: ''
+    package: Crystal SMD EuroQuartz EQ161-2Pin
+    footprint: Crystal_SMD_EuroQuartz_EQ161-2Pin_3.2x1.5mm
+    description: Two pin crystal
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: crystal
+  - qty: 1
+    refs: L1
+    value: 2nH
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: L_0402_1005Metric
+    description: Inductor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: inductor
+  - qty: 1
+    refs: L2
+    value: 5.6nH
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: L_0402_1005Metric
+    description: Inductor
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: inductor
+  - qty: 1
+    refs: L3
+    value: 3.3uH
+    mpn: NRH2410T3R3MN
+    manufacturer: ''
+    package: L Cenker CKCS3012
+    footprint: L_Cenker_CKCS3012
+    description: Inductor
+    datasheet: https://www.mouser.in/datasheet/2/396/wound04_e-1290968.pdf
+    dnp: false
+    sheets: RYS8830
+    kind: inductor
+  - qty: 2
+    refs: C1, C2
+    value: 14pF
+    mpn: ''
+    manufacturer: ''
+    package: '0201'
+    footprint: C_0201_0603Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 2
+    refs: C3, C4
+    value: 12pF
+    mpn: ''
+    manufacturer: ''
+    package: '0201'
+    footprint: C_0201_0603Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 2
+    refs: C5, C8
+    value: 1uF
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 1
+    refs: C6
+    value: 10nF
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 2
+    refs: C7, C22
+    value: 10uF
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32, Battery&BMS
+    kind: capacitor
+  - qty: 4
+    refs: C9, C10, C11, C23
+    value: 0.1uF
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32, Battery&BMS
+    kind: capacitor
+  - qty: 1
+    refs: C12
+    value: 0R
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 1
+    refs: C13
+    value: 4.7nF
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: C_0402_1005Metric_Pad0.74x0.62mm_HandSolder
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: capacitor
+  - qty: 1
+    refs: C14
+    value: 10nF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ACCELEROMETER
+    kind: capacitor
+  - qty: 2
+    refs: C15, C17
+    value: 0.1uF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ACCELEROMETER
+    kind: capacitor
+  - qty: 1
+    refs: C16
+    value: 2.2nF
+    mpn: 06031C222JAT4A
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ACCELEROMETER
+    kind: capacitor
+  - qty: 1
+    refs: C18
+    value: 0.1u
+    mpn: KAM15AR71C104KM
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Display
+    kind: capacitor
+  - qty: 1
+    refs: C19
+    value: 1uF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: capacitor
+  - qty: 8
+    refs: C20, C21, C25, C26, C27, C29, C30, C31
+    value: 4.7uF
+    mpn: KGM15BR50J475MT
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830, Battery&BMS
+    kind: capacitor
+  - qty: 1
+    refs: C24
+    value: 10uF
+    mpn: ''
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: capacitor
+  - qty: 1
+    refs: C28
+    value: 220pF
+    mpn: 02013D221KAT2A
+    manufacturer: ''
+    package: '0603'
+    footprint: C_0603_1608Metric
+    description: Unpolarized capacitor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830
+    kind: capacitor
+  - qty: 2
+    refs: R1, R2
+    value: 5K1
+    mpn: RT0402BRD075K1L
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: resistor
+  - qty: 15
+    refs: R3, R5, R17, R24, R31, R32, R33, R34, R35, R36, R37, R44, R45, R47, R50
+    value: 10K
+    mpn: RT0402BRD0710KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Display, RYS8830, ESP32, Battery&BMS
+    kind: resistor
+  - qty: 2
+    refs: R4, R23
+    value: 5M
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: resistor
+  - qty: 2
+    refs: R6, R40
+    value: 1K
+    mpn: RT0402BRD071KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Display board, ESP32
+    kind: resistor
+  - qty: 3
+    refs: R7, R8, R19
+    value: '22'
+    mpn: RT0402BRD0722RL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Display, ESP32
+    kind: resistor
+  - qty: 2
+    refs: R9, R46
+    value: '100'
+    mpn: RT0402BRD07100RL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32, Battery&BMS
+    kind: resistor
+  - qty: 1
+    refs: R10
+    value: 47K
+    mpn: RT0402BRD0747KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: resistor
+  - qty: 4
+    refs: R11, R12, R15, R16
+    value: 4.7K
+    mpn: RT0402BRD074K7L
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: ACCELEROMETER
+    kind: resistor
+  - qty: 14
+    refs: R13, R14, R29, R30, R38, R39, R41, R42, R43, R48, R49, R51, R52, R53
+    value: '0'
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830, ACCELEROMETER, ESP32, Battery&BMS
+    kind: resistor
+  - qty: 2
+    refs: R18, R25
+    value: 1M
+    mpn: RT0402BRD071ML
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Display, RYS8830
+    kind: resistor
+  - qty: 1
+    refs: R20
+    value: 22K
+    mpn: RT0402BRD0722KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: resistor
+  - qty: 2
+    refs: R21, R22
+    value: '220'
+    mpn: RT0402BRD07200RL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: resistor
+  - qty: 1
+    refs: R26
+    value: 100K
+    mpn: RT0402BRD07100KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830
+    kind: resistor
+  - qty: 1
+    refs: R27
+    value: 51K
+    mpn: RT0402BRD0751KL
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: false
+    sheets: RYS8830
+    kind: resistor
+  - qty: 1
+    refs: R28
+    value: '0'
+    mpn: ''
+    manufacturer: ''
+    package: '0402'
+    footprint: R_0402_1005Metric_Pad0.72x0.64mm_HandSolder
+    description: Resistor, small symbol
+    datasheet: ''
+    dnp: true
+    sheets: RYS8830
+    kind: resistor
+  - qty: 1
+    refs: J1
+    value: USB_C_Receptacle_USB2.0_16P
+    mpn: ''
+    manufacturer: ''
+    package: USB C Receptacle XKB U262-16XN-4BVC11
+    footprint: USB_C_Receptacle_XKB_U262-16XN-4BVC11
+    description: USB 2.0-only 16P Type-C Receptacle connector
+    datasheet: https://www.usb.org/sites/default/files/documents/usb_type-c.zip
+    dnp: false
+    sheets: ESP32
+    kind: connector
+  - qty: 2
+    refs: J3, J4
+    value: Conn_02x06_Odd_Even
+    mpn: ''
+    manufacturer: ''
+    package: PinHeader 2x06
+    footprint: PinHeader_2x06_P1.27mm_Vertical_SMD
+    description: Generic connector, double row, 02x06, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)
+    datasheet: ''
+    dnp: false
+    sheets: Display board, Display
+    kind: connector
+  - qty: 1
+    refs: AE1
+    value: CA-C03
+    mpn: ''
+    manufacturer: ''
+    package: ESP32 ZERO ANT
+    footprint: ESP32_ZERO_ANT
+    description: Ceramic chip antenna with pin for PCB trace
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: other
+  - qty: 1
+    refs: BT1
+    value: 3.7V 400mAh
+    mpn: ''
+    manufacturer: ''
+    package: WLY902025
+    footprint: WLY902025
+    description: Single-cell battery
+    datasheet: ''
+    dnp: false
+    sheets: Battery&BMS
+    kind: other
+  - qty: 1
+    refs: BZ1
+    value: Buzzer
+    mpn: ''
+    manufacturer: ''
+    package: CL9032A-CLDZ-SMD Passive Buzzer
+    footprint: CL9032A-CLDZ-SMD Passive Buzzer
+    description: Buzzer, polarized
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: other
+  - qty: 1
+    refs: DS1
+    value: GC9A01
+    mpn: GC9A01
+    manufacturer: ''
+    package: GC9A01 BOTTOM
+    footprint: GC9A01_BOTTOM
+    description: ''
+    datasheet: ''
+    dnp: false
+    sheets: Display board
+    kind: other
+  - qty: 2
+    refs: SW1, SW2
+    value: TK-074-4
+    mpn: TK-074-4
+    manufacturer: ''
+    package: Tact Switch-TK-074-4 Pin SMD
+    footprint: Tact Switch-TK-074-4 Pin SMD
+    description: ''
+    datasheet: https://robu.in/product/tact-switch-tk-074-4-pin-smd/
+    dnp: false
+    sheets: ESP32
+    kind: other
+  - qty: 2
+    refs: TP1, TP2
+    value: TestPoint
+    mpn: ''
+    manufacturer: ''
+    package: TestPoint
+    footprint: TestPoint_Pad_D1.0mm
+    description: test point
+    datasheet: ''
+    dnp: false
+    sheets: ESP32
+    kind: other
+stackup:
+  copper_layers: 4
+  thickness: 1.6
+  finish: ENIG
+  layers:
+  - name: F.SilkS
+    type: Top Silk Screen
+    kind: silk
+    material: ''
+    thickness: null
+    epsilon_r: null
+    color: ''
+  - name: F.Mask
+    type: Top Solder Mask
+    kind: mask
+    material: ''
+    thickness: 0.01
+    epsilon_r: null
+    color: ''
+  - name: F.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: dielectric 1
+    type: prepreg
+    kind: dielectric
+    material: FR4
+    thickness: 0.1
+    epsilon_r: 4.5
+    color: ''
+  - name: In1.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: dielectric 2
+    type: core
+    kind: dielectric
+    material: FR4
+    thickness: 1.24
+    epsilon_r: 4.5
+    color: ''
+  - name: In2.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: dielectric 3
+    type: prepreg
+    kind: dielectric
+    material: FR4
+    thickness: 0.1
+    epsilon_r: 4.5
+    color: ''
+  - name: B.Cu
+    type: copper
+    kind: copper
+    material: Copper
+    thickness: 0.035
+    epsilon_r: null
+    color: ''
+  - name: B.Mask
+    type: Bottom Solder Mask
+    kind: mask
+    material: ''
+    thickness: 0.01
+    epsilon_r: null
+    color: ''
+  - name: B.SilkS
+    type: Bottom Silk Screen
+    kind: silk
+    material: ''
+    thickness: null
+    epsilon_r: null
+    color: ''
+block_diagrams:
+- title: Power architecture
+  src: /assets/boards/BEEWATCH-MK-Part-2/block-1.svg
+  source: https://github.com/Krishnawa/BEEWATCH/blob/main/Block%20diagrams/Power%20architecture.svg
+- title: Peripheral architecture
+  src: /assets/boards/BEEWATCH-MK-Part-2/block-2.svg
+  source: https://github.com/Krishnawa/BEEWATCH/blob/main/Block%20diagrams/Peripheral%20architecture.svg
+schematic:
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/BEEWATCH%20MK2.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Display_board.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Display.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/RYS8830.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/GPS.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/ESP32.kicad_sch
+- https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Battery&BMS.kicad_sch
+pcb: https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/BEEWATCH%20MK2.kicad_pcb
