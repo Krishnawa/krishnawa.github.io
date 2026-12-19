@@ -1,0 +1,57 @@
+{%- comment -%}
+  A code block with a download button. Give it a folder and every file in
+  the folder gets a tab under the code; give it one file and there are no tabs.
+
+  Put the files under assets/code/, then in a post:
+
+      {% include code.html folder="assets/code/beewatch-gps" %}
+      {% include code.html folder="assets/code/beewatch-gps" files="main.cpp, gps.h" %}
+      {% include code.html file="assets/code/blink/blink.ino" %}
+
+  Options:
+    folder  a folder: one tab per file, in name order
+    files   with folder: only these files, in this order (comma separated)
+    file    one file: no tabs
+    title   text above the block, e.g. title="GPS test firmware"
+    zip     link to a .zip of the folder for a "Download all" button
+
+  Reading the files: _plugins/code-files.rb. Styles: assets/css/code-files.css.
+  Tabs and download buttons: assets/js/code-files.js. Explained in docs/code-blocks.md.
+{%- endcomment -%}
+{%- assign _cf_src = include.folder | default: include.file -%}
+{%- assign _cf = _cf_src | code_files: include.files -%}
+{%- if _cf.size == 0 -%}
+<p class="code-files-missing">No code found at <code>{{ _cf_src }}</code>.</p>
+{%- else -%}
+<link rel="stylesheet" href="{{ '/assets/css/code-files.css' | relative_url }}">
+<script defer src="{{ '/assets/js/code-files.js' | relative_url }}"></script>
+
+<div class="code-files{% if _cf.size > 1 %} has-tabs{% endif %}" markdown="1">
+{%- if include.title or include.zip %}
+<div class="code-files-bar">
+{%- if include.title %}<span class="code-files-title"><i class="far fa-folder-open" aria-hidden="true"></i> {{ include.title }}</span>{% endif %}
+{%- if include.zip %}<a class="code-files-zip" href="{{ include.zip | relative_url }}" download><i class="fas fa-file-zipper" aria-hidden="true"></i> Download all</a>{% endif %}
+</div>
+{%- endif %}
+{% for f in _cf %}
+{%- assign _fence = "~~~~" -%}
+{%- if f.text contains "~~~~" %}{% assign _fence = "~~~~~~~~~~" %}{% endif %}
+<div class="code-file{% if forloop.first %} is-active{% endif %}" data-name="{{ f.name | escape }}" data-url="{{ f.path | relative_url }}" markdown="1">
+
+{{ _fence }}{{ f.lang }}
+{{ f.text }}
+{{ _fence }}
+{: file="{{ f.name | escape }}" }
+
+</div>
+{% endfor %}
+{%- if _cf.size > 1 %}
+<div class="code-file-tabs" role="tablist" aria-label="Files">
+{%- for f in _cf %}
+<button type="button" role="tab" class="code-file-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-name="{{ f.name | escape }}"><i class="far fa-file-code" aria-hidden="true"></i> {{ f.name }}</button>
+{%- endfor %}
+</div>
+{%- endif %}
+</div>
+
+{% endif -%}
