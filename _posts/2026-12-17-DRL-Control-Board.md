@@ -146,7 +146,7 @@ This is useful for ensuring that the DRL does not immediately turn back on betwe
 
 The firmware is available in the repository under:
 
-`make the code block here`
+{% include github-code.html url="https://github.com/Krishnawa/Falcon-Indicator/tree/main/Code/Hayabusa_Indicator" %}
 
 Note that this firmware example and the current Rev A DRL controller PCB are separate repository assets; the firmware should be checked against the final PCB pin assignments before programming the production board.
 
