@@ -13,16 +13,17 @@ If you want the deep detail behind a tool, each section links to it:
 ## Contents
 
 1. [Quick menu: "I want to…"](#1-quick-menu-i-want-to)
-2. [Write a post](#2-write-a-post)
-3. [Code blocks: download button, file name, file tabs](#3-code-blocks)
-4. [Code straight from a GitHub folder](#4-code-straight-from-a-github-folder)
-5. [KiCad schematic or PCB in a post (KiCanvas)](#5-kicad-schematic-or-pcb-in-a-post-kicanvas)
-6. [Board pages (board project template)](#6-board-pages-board-project-template)
-7. [Changing colours](#7-changing-colours)
-8. [Commands: preview, test, publish](#8-commands-preview-test-publish)
-9. [Which files to edit, which to leave alone](#9-which-files-to-edit-which-to-leave-alone)
-10. [When something goes wrong](#10-when-something-goes-wrong)
-11. [What the README covers](#11-what-the-readme-covers)
+2. [What each folder is for](#2-what-each-folder-is-for)
+3. [Write a post](#3-write-a-post)
+4. [Code blocks: download button, file name, file tabs](#4-code-blocks)
+5. [Code straight from a GitHub folder](#5-code-straight-from-a-github-folder)
+6. [KiCad schematic or PCB in a post (KiCanvas)](#6-kicad-schematic-or-pcb-in-a-post-kicanvas)
+7. [Board pages (board project template)](#7-board-pages-board-project-template)
+8. [Changing colours](#8-changing-colours)
+9. [Commands: preview, test, publish](#9-commands-preview-test-publish)
+10. [Which files to edit, which to leave alone](#10-which-files-to-edit-which-to-leave-alone)
+11. [When something goes wrong](#11-when-something-goes-wrong)
+12. [What the README covers](#12-what-the-readme-covers)
 
 ---
 
@@ -30,22 +31,73 @@ If you want the deep detail behind a tool, each section links to it:
 
 | I want to… | Do this | Section |
 |---|---|---|
-| Write a new post | Make `_posts/YYYY-MM-DD-My-Title.md` with front matter | [2](#2-write-a-post) |
-| Show code with a download button | Fenced block + `{: file="name.ext" }` under it | [3.1](#31-one-code-block) |
-| Show several files as tabs | Wrap the blocks in `<div class="code-tabs" markdown="1">` … `</div>` | [3.2](#32-several-files-as-tabs) |
-| Show code that lives in another GitHub repo | `{% include github-code.html url="…" %}` | [4](#4-code-straight-from-a-github-folder) |
-| Show a live schematic or PCB | `{% include kicanvas.html src="…" %}` | [5](#5-kicad-schematic-or-pcb-in-a-post-kicanvas) |
-| Make a full page for a KiCad board | Copy `_template.yml`, fill it in, run `make-board.sh` | [6](#6-board-pages-board-project-template) |
-| Refresh a board page after a KiCad change | Push the hardware repo, run `tools/board/make-board.sh <board> --serve` | [6.3](#63-after-you-change-the-board-in-kicad) |
-| Change dark mode colours | Edit `_sass/kicad-dark.scss` | [7.1](#71-blog-dark-mode) |
-| Change schematic / PCB viewer colours | Edit `assets/js/kicanvas-chirpy.js` | [7.2](#72-schematic-and-pcb-viewer-colours) |
-| See the blog on my PC | `bash tools/run.sh` → <http://127.0.0.1:4000> | [8](#8-commands-preview-test-publish) |
-| Check nothing is broken before pushing | `bash tools/test.sh` | [8](#8-commands-preview-test-publish) |
-| Publish | `git add -A && git commit -m "…" && git push` | [8](#8-commands-preview-test-publish) |
+| Know what a folder is for | See the folder table | [2](#2-what-each-folder-is-for) |
+| Write a new post | Make `_posts/YYYY-MM-DD-My-Title.md` with front matter | [3](#3-write-a-post) |
+| Show code with a download button | Fenced block + `{: file="name.ext" }` under it | [4.1](#41-one-code-block) |
+| Show several files as tabs | Wrap the blocks in `<div class="code-tabs" markdown="1">` … `</div>` | [4.2](#42-several-files-as-tabs) |
+| Show code that lives in another GitHub repo | `{% include github-code.html url="…" %}` | [5](#5-code-straight-from-a-github-folder) |
+| Show a live schematic or PCB | `{% include kicanvas.html src="…" %}` | [6](#6-kicad-schematic-or-pcb-in-a-post-kicanvas) |
+| Make a full page for a KiCad board | Copy `_template.yml`, fill it in, run `make-board.sh` | [7](#7-board-pages-board-project-template) |
+| Refresh a board page after a KiCad change | Push the hardware repo, run `tools/board/make-board.sh <board> --serve` | [7.3](#73-after-you-change-the-board-in-kicad) |
+| Change dark mode colours | Edit `_sass/kicad-dark.scss` | [8.1](#81-blog-dark-mode) |
+| Change schematic / PCB viewer colours | Edit `assets/js/kicanvas-chirpy.js` | [8.2](#82-schematic-and-pcb-viewer-colours) |
+| See the blog on my PC | `bash tools/run.sh` → <http://127.0.0.1:4000> | [9](#9-commands-preview-test-publish) |
+| Check nothing is broken before pushing | `bash tools/test.sh` | [9](#9-commands-preview-test-publish) |
+| Publish | `git add -A && git commit -m "…" && git push` | [9](#9-commands-preview-test-publish) |
 
 ---
 
-## 2. Write a post
+## 2. What each folder is for
+
+The blog is built by [Jekyll](https://jekyllrb.com/) with the
+[Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) theme. Chirpy is installed as a Ruby
+gem, so its own layouts are **not** in this repo: only the folders below are ours. Folders whose
+name starts with `_` are special to Jekyll; they are read during the build and are not copied to
+the site as they are.
+
+### Folders
+
+| Folder | What it is for | Do you touch it? |
+|---|---|---|
+| `_posts/` | Your published blog posts, one Markdown file each (`YYYY-MM-DD-Title.md`). `_posts/Dev/` holds old drafts whose names start with `_`, so Jekyll skips them | **Yes**, every post |
+| `_drafts/` | Posts not ready yet. Never published; seen only with `bundle exec jekyll s --drafts`. Also holds the example posts for code blocks and GitHub code | Yes |
+| `_tabs/` | The sidebar pages: `about.md` (About), `archives.md`, `categories.md`, `tags.md` | `about.md` only |
+| `_data/` | Data files the pages read. `contact.yml` = sidebar contact icons, `share.yml` = share buttons under posts, `boards/` = board page data written by the board script | `contact.yml`, `share.yml` yes; `boards/` **no** |
+| `_includes/` | Reusable blocks you put in a post with `{% include … %}`: `board.html` (board page), `kicanvas.html` (schematic/PCB viewer), `github-code.html` (code from GitHub). `metadata-hook.html` adds the code block tools to every page | Only to change how a tool looks |
+| `_plugins/` | Ruby code that runs during the build: `github-code.rb` fetches code from GitHub, `posts-lastmod-hook.rb` sets "last updated" from git | Rarely |
+| `_sass/` | Stylesheet parts. `kicad-dark.scss` = the dark mode colours | To change colours |
+| `assets/` | Everything the browser downloads as it is (see below) | Yes, mostly `img/` |
+| `assets/img/` | Post pictures (one sub-folder per post, e.g. `BEEIRON/`, `EMI_EMC/`), the avatar `bw_dp.png`, `favicons/` | **Yes**, add your pictures |
+| `assets/css/` | Styles: `jekyll-theme-chirpy.scss` (site entry, loads dark mode), `board.css`, `kicanvas.css`, `code-files.css` | To change the look |
+| `assets/js/` | Scripts: `board.js` (board page tabs, 3D, BOM), `kicanvas.js` (the viewer itself, don't edit), `kicanvas-chirpy.js` (viewer colours, sheet tabs), `code-files.js` (download buttons, file tabs) | To change behaviour or viewer colours |
+| `assets/boards/` | One folder per board: renders `top.webp`/`bottom.webp`, `model.glb`, block diagrams, `components.csv`. Written by the board script | **No** |
+| `assets/lib/` | A git submodule with Chirpy's libraries, only used if `self_host` is switched on. Not needed normally | No |
+| `docs/` | Guides for you: this file, `board-pages.md`, `code-blocks.md`. Not part of the website | To add notes |
+| `tools/` | Scripts you run on your PC: `run.sh` (preview), `test.sh` (build + link check) | Run them |
+| `tools/board/` | The board page maker: `make-board.sh` (the command), `make_board.py` (reads KiCad), `blender_render.py` (renders), `add-desktop-button.sh`, and `boards/` with one settings file per board plus `_template.yml` | **Yes**, `boards/*.yml` |
+| `.github/workflows/` | `pages-deploy.yml`: the GitHub Actions job that builds and publishes the site on every push to `main` | **No** |
+| `.devcontainer/` | Lets VS Code open the repo in a ready-made Jekyll Docker container. Optional | No |
+| `.vscode/` | VS Code settings, recommended extensions and the tasks (Ctrl+Shift+B = preview) | No |
+| `_site/`, `.jekyll-cache/` | Made by the build on your PC (not in git). Safe to delete; they come back | No |
+
+### Files at the top
+
+| File | What it is for |
+|---|---|
+| `_config.yml` | Site settings: title, description, social links, comments (giscus), time zone, light/dark mode, which folders are left out of the site. Restart the preview after changing it |
+| `index.html` | The home page (the list of posts). Just points at Chirpy's layout |
+| `README.md` | The full rebuild guide (section 12 summarises it) |
+| `Gemfile` | The Ruby gems the blog needs: Chirpy 7.2 and html-proofer |
+| `.ruby-version` | Ruby version for your PC (3.4.8). The server uses 3.3 |
+| `package.json` | Left over from the theme; nothing uses it |
+| `.gitmodules` | Points `assets/lib` at Chirpy's static assets repo |
+| `.nojekyll` | Tells GitHub Pages not to run its own Jekyll on the raw files |
+| `.editorconfig`, `.gitattributes`, `.gitignore` | Editor spacing, line endings, and which files git ignores |
+| `LICENSE` | MIT licence (from Chirpy) |
+
+---
+
+## 3. Write a post
 
 Make a file in `_posts/` named `YYYY-MM-DD-Title-with-dashes.md`:
 
@@ -88,13 +140,13 @@ Good to know:
 
 ---
 
-## 3. Code blocks
+## 4. Code blocks
 
 Nothing to switch on: every page loads the code tools by itself
 (`_includes/metadata-hook.html` loads `assets/js/code-files.js` and `assets/css/code-files.css`).
 They follow the blog's light and dark mode.
 
-### 3.1 One code block
+### 4.1 One code block
 
 Three backticks, the language, the code, three backticks. The line **right under** the block
 gives the file name:
@@ -118,7 +170,7 @@ Without the `{: file="…" }` line the block still gets a download button. The f
 after the language: `code.cpp`, `code.py`, `code.sh`, and so on. If the language is not known,
 it is `code.txt`.
 
-### 3.2 Several files as tabs
+### 4.2 Several files as tabs
 
 Wrap the blocks in `<div class="code-tabs" markdown="1">` and `</div>`. Two rules:
 
@@ -146,15 +198,15 @@ class Gps { public: void begin(uint32_t baud); };
 You get one box with a tab per file **under** the code. Click a tab to switch files; each file
 keeps its own download button.
 
-### 3.3 Every option for code blocks
+### 4.3 Every option for code blocks
 
 | What | How |
 |---|---|
 | Language (colours) | After the first three backticks: `cpp`, `c`, `python`, `bash`, `yaml`, `json`, `javascript`, `html`, `css`, `verilog`, `vhdl`, `rust`, `go`, `matlab`, `cmake`, `toml`, `ini`, `xml`, `sql`, `lua`, `powershell`, `console`, `plaintext`… |
 | File name and download name | `{: file="name.ext" }` on the line under the block |
 | No line numbers | `{: .nolineno }` under the block (Chirpy). With a file name too: `{: file="x.ino" .nolineno }` |
-| Several files in one box with tabs | `<div class="code-tabs" markdown="1">` … `</div>` (section 3.2) |
-| Code from GitHub instead of pasting | Section 4 |
+| Several files in one box with tabs | `<div class="code-tabs" markdown="1">` … `</div>` (section 4.2) |
+| Code from GitHub instead of pasting | Section 5 |
 | Short code inside a sentence | One backtick each side: `` `digitalWrite()` `` |
 | Show three backticks inside a block | Use four backticks around it (as in this file) |
 
@@ -162,7 +214,7 @@ Live examples of both kinds: `_drafts/2026-12-19-Code-Blocks-Example.md`.
 
 ---
 
-## 4. Code straight from a GitHub folder
+## 5. Code straight from a GitHub folder
 
 Instead of pasting code, point at a folder (or one file) on GitHub. Copy the link from the
 browser's address bar:
@@ -205,7 +257,7 @@ Live example: `_drafts/2026-12-19-GitHub-Code-Example.md`.
 
 ---
 
-## 5. KiCad schematic or PCB in a post (KiCanvas)
+## 6. KiCad schematic or PCB in a post (KiCanvas)
 
 A live, zoomable KiCad file from a **public** GitHub repo:
 
@@ -244,7 +296,7 @@ Good to know:
 
 ---
 
-## 6. Board pages (board project template)
+## 7. Board pages (board project template)
 
 A board page is a post that shows one KiCad board with: photo-like Blender renders
 (**Top / Bottom / 3D**), **See on GitHub** and download buttons, and tabs for **Block diagram**,
@@ -258,7 +310,7 @@ Boards today:
 | BEEWATCH MK2 | `tools/board/boards/BEEWATCH-MK-Part-2.yml` | `_posts/2026-12-17-BEEWATCH-MK2-Part-2.md` |
 | DRL Control | `tools/board/boards/DRL-Control.yml` | `_posts/2026-12-17-DRL-Control-Board.md` |
 
-### 6.1 Make a page for a new board
+### 7.1 Make a page for a new board
 
 1. Copy the template. The new file name (without `.yml`) is the board's short name:
 
@@ -267,7 +319,7 @@ Boards today:
    cp tools/board/boards/_template.yml tools/board/boards/my-board.yml
    ```
 
-2. Fill it in (every line is in 6.2).
+2. Fill it in (every line is in 7.2).
 3. Make sure the hardware repo is **public**, **pushed**, and cloned on this PC at `local_repo`.
 4. Run:
 
@@ -278,9 +330,9 @@ Boards today:
    The first run also **creates the post** in `_posts/` with `board: my-board` and
    `{% include board.html %}`. Later runs never touch the post, so write your own text under
    the include line.
-5. Check the preview at <http://127.0.0.1:4000>, then publish (section 8).
+5. Check the preview at <http://127.0.0.1:4000>, then publish (section 9).
 
-### 6.2 The template, line by line
+### 7.2 The template, line by line
 
 ```yaml
 title: MY BOARD                   # board name in the post title
@@ -329,7 +381,7 @@ post:                             # used only on the first run, to make the post
 
 Paths may have spaces: write them as they are, no quotes, no `%20`.
 
-### 6.3 After you change the board in KiCad
+### 7.3 After you change the board in KiCad
 
 1. Save in KiCad, then **commit and push the hardware repo**. The page is built only from what
    is on GitHub.
@@ -350,7 +402,7 @@ Paths may have spaces: write them as they are, no quotes, no `%20`.
    git push
    ```
 
-### 6.4 Every option of `make-board.sh`
+### 7.4 Every option of `make-board.sh`
 
 | Command | What it does |
 |---|---|
@@ -361,7 +413,7 @@ Paths may have spaces: write them as they are, no quotes, no `%20`.
 | `… --offline` | Skips fetching from GitHub; uses the last copy in your clone |
 | `… -h` | Help |
 
-### 6.5 What to do in KiCad so the page comes out right
+### 7.5 What to do in KiCad so the page comes out right
 
 - **Components list** comes from the schematic symbol fields: `MPN` (or
   `Manufacturer_Part_Number`), `Manufacturer`, `Value`, `Description`, `Datasheet`, footprint.
@@ -373,12 +425,12 @@ Paths may have spaces: write them as they are, no quotes, no `%20`.
   `${KIPRJMOD}/…` paths. Missing ones are listed in the terminal and left out of the picture.
 - Any part larger than 15 % of the board is treated as a display and its top becomes glass.
 
-### 6.6 Linking to one tab
+### 7.6 Linking to one tab
 
 Add `?tab=` to the post address: `block-diagram`, `schematic`, `pcb`, `stackup`, `bom`.
 Example: `/posts/BEEWATCH-MK2-Part-2/?tab=stackup`.
 
-### 6.7 Showing a board inside another post
+### 7.7 Showing a board inside another post
 
 ```liquid
 {% include board.html board="DRL-Control" %}
@@ -387,16 +439,16 @@ Example: `/posts/BEEWATCH-MK2-Part-2/?tab=stackup`.
 `board=` is the board's short name. Without it, the include uses `board:` from the post's front
 matter.
 
-### 6.8 Don't edit by hand
+### 7.8 Don't edit by hand
 
 `_data/boards/<board>.yml` and everything in `assets/boards/<board>/` are rewritten on every run.
 Change the settings file or the KiCad project instead.
 
 ---
 
-## 7. Changing colours
+## 8. Changing colours
 
-### 7.1 Blog dark mode
+### 8.1 Blog dark mode
 
 File: `_sass/kicad-dark.scss`. Dark mode uses the colours of Krishnawa's KiCad theme
 (`My-Colour-Scheme/Kicad/Krishnawa.json`). Every line says what it colours and which KiCad
@@ -416,7 +468,7 @@ To change one: edit the value, keep the `;`, save. The preview updates by itself
 `theme_mode:` in `_config.yml` is empty, so the site follows the reader's system setting and has
 the light/dark switch. Set `theme_mode: dark` or `light` to force one.
 
-### 7.2 Schematic and PCB viewer colours
+### 8.2 Schematic and PCB viewer colours
 
 File: `assets/js/kicanvas-chirpy.js`. Four colour sets, each a list of `rgb(…)` values:
 
@@ -430,24 +482,24 @@ File: `assets/js/kicanvas-chirpy.js`. Four colour sets, each a list of `rgb(…)
 Edit the `rgb(...)` of the item you want. The frame around the viewer is styled in
 `assets/css/kicanvas.css`.
 
-### 7.3 Board page colours
+### 8.3 Board page colours
 
 File: `assets/css/board.css`. The part-kind colours (ICs, resistors, capacitors…) and the stackup
 layer colours are set there; everything else follows the theme. To add a new kind of part, add it
 to `PART_KINDS` in `tools/board/make_board.py` and give it a colour in `board.css`.
 
-### 7.4 Code block colours
+### 8.4 Code block colours
 
 File: `assets/css/code-files.css` (download button and file tabs). The code's own syntax colours
 come from Chirpy.
 
-### 7.5 Your own CSS for the whole site
+### 8.5 Your own CSS for the whole site
 
 Add it at the end of `assets/css/jekyll-theme-chirpy.scss`.
 
 ---
 
-## 8. Commands: preview, test, publish
+## 9. Commands: preview, test, publish
 
 | Command | What it does |
 |---|---|
@@ -482,7 +534,7 @@ image stops the deploy, so run `bash tools/test.sh` first.
 
 ---
 
-## 9. Which files to edit, which to leave alone
+## 10. Which files to edit, which to leave alone
 
 | File | Edit it? |
 |---|---|
@@ -501,7 +553,7 @@ image stops the deploy, so run `bash tools/test.sh` first.
 
 ---
 
-## 10. When something goes wrong
+## 11. When something goes wrong
 
 | Problem | Fix |
 |---|---|
@@ -525,7 +577,7 @@ More: README section 12 and `docs/board-pages.md` section 8.
 
 ---
 
-## 11. What the README covers
+## 12. What the README covers
 
 [`README.md`](../README.md) is the full rebuild guide: follow it from the top on a fresh PC and
 everything comes back.
