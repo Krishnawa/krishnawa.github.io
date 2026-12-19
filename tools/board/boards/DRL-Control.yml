@@ -39,10 +39,10 @@ model3d: true                     # the interactive 3D view
 # Download buttons. Paths inside kicad_dir.
 downloads:
   - label: Production files
-    file: release/DRL_control_RevA_2026-12-18_00892e4-dirty.zip
+    file: release/DRL_control_RevA_2026-12-19_v1.1.1.zip
     icon: fas fa-file-zipper
   - label: Assembly drawing
-    file: release/DRL_control_RevA_2026-12-18_00892e4-dirty/02_Plots/Assembly/DRL_control-Assembly-top.pdf
+    file: release/DRL_control_RevA_2026-12-19_v1.1.1/02_Plots/Assembly/DRL_control-Assembly-top.pdf
     icon: fas fa-file-pdf
 
 # Block diagram pictures (SVG or PNG). Paths from the top of the repo.
