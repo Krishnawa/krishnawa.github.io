@@ -16,3 +16,18 @@
 @use 'kicad-dark';
 
 /* append your custom style below */
+
+/* Older / Newer post buttons: light blue instead of the theme's strong blue */
+.post-navigation .btn.btn-outline-primary:not(.disabled) {
+  &:hover,
+  &:focus-visible,
+  &:active {
+    background-color: #d6ebff;
+    border-color: #a9d3ff;
+    color: #0b3d6e;
+
+    &::before {
+      color: #3f6a91;
+    }
+  }
+}
