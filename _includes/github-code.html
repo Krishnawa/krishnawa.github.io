@@ -1,0 +1,36 @@
+{%- comment -%}
+  Shows code from a GitHub folder or file, with a download button on each
+  file and, for a folder with several files, tabs under the code.
+
+  In a post, paste the GitHub link of the folder (or of one file):
+
+      {% include github-code.html url="https://github.com/Krishnawa/Falcon-Indicator/tree/main/Code/Hayabusa_Indicator" %}
+
+  Options:
+    url    the GitHub link (copy it from the browser's address bar)
+    files  only these files, in this order, e.g. files="main.ino, config.h"
+
+  The code is fetched when the site builds (_plugins/github-code.rb), so
+  after changing the code on GitHub, rebuild the blog to show the new code.
+  Tabs and download buttons: assets/js/code-files.js. See docs/code-blocks.md.
+{%- endcomment -%}
+{%- assign _gh = include.url | github_code: include.files -%}
+{%- if _gh.size == 0 %}
+<p class="code-files-missing">See the code on <a href="{{ include.url }}">GitHub</a>.</p>
+{%- else %}
+
+<div class="code-tabs" markdown="1">
+{% for f in _gh %}
+{%- assign _fence = "~~~~" -%}
+{%- if f.text contains "~~~~" %}{% assign _fence = "~~~~~~~~~~" %}{% endif %}
+
+{{ _fence }}{{ f.lang }}
+{{ f.text }}
+{{ _fence }}
+{: file="{{ f.name | escape }}" }
+{% endfor %}
+
+</div>
+
+<p class="code-source"><a href="{{ include.url }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> See this code on GitHub</a></p>
+{% endif -%}

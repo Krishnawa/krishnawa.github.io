@@ -57,3 +57,30 @@ The `{: file="..." }` names show on the tabs, so give each block one here.
 | `_includes/metadata-hook.html` | Loads the two files below on every page (a Chirpy hook) |
 | `assets/js/code-files.js` | Adds the download buttons and builds the tabs |
 | `assets/css/code-files.css` | Looks; follows the blog's light and dark mode |
+
+## Code straight from a GitHub folder
+
+Instead of pasting, put the GitHub link of a folder (or of one file) in the
+post. Copy the link from the browser's address bar:
+
+```liquid
+{% include github-code.html url="https://github.com/Krishnawa/Falcon-Indicator/tree/main/Code/Hayabusa_Indicator" %}
+```
+
+Every file in that folder shows with a download button, with a tab per file
+when there is more than one, and a **See this code on GitHub** link under it.
+Sub-folders and binary files (like `.hex`) are left out. To show only some
+files, in your order, add `files="main.ino, config.h"`.
+
+The code is fetched from GitHub **when the blog is built**. After you change
+the code in the other repository, rebuild the blog to show the new code:
+GitHub → this repository → **Actions** → **Build and Deploy** → **Run workflow**.
+
+| File | What it does |
+|------|--------------|
+| `_includes/github-code.html` | The markup |
+| `_plugins/github-code.rb` | Fetches the files from GitHub during the build |
+
+The deploy workflow passes `GITHUB_TOKEN` to the build so GitHub doesn't
+rate-limit it. If GitHub can't be reached, the post shows a link to the
+folder instead of the code.

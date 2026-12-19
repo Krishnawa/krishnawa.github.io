@@ -49,6 +49,8 @@ jobs:
         run: bundle exec jekyll b -d "_site${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: "production"
+          # lets _plugins/github-code.rb read code from GitHub without hitting the rate limit
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Test site
         run: |
