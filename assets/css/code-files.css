@@ -1,0 +1,91 @@
+/* Code blocks in posts: download button and file tabs (assets/js/code-files.js).
+   Colours come from the Chirpy theme, so light and dark mode follow the blog. */
+
+/* the download button sits just left of Chirpy's copy button */
+.code-header .code-download {
+  margin-left: auto;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted-color);
+  line-height: 2.25rem;
+}
+
+.code-header .code-download:hover {
+  color: var(--link-color);
+}
+
+.code-header .code-download + button {
+  margin-left: 0 !important;
+}
+
+/* the blocks themselves: only the chosen one shows when there are tabs */
+.code-tabs {
+  margin: 1rem 0 1.5rem;
+}
+
+.code-tabs.has-tabs > div[class*='language-'] {
+  display: none;
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.code-tabs.has-tabs > div[class*='language-'].is-active {
+  display: block;
+}
+
+/* the file tabs under the code */
+.code-file-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--highlight-bg-color);
+  border-top: 1px solid var(--main-border-color);
+  border-radius: 0 0 6px 6px;
+  font-size: 0.8rem;
+}
+
+.code-file-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-right: 1px solid var(--main-border-color);
+  background: transparent;
+  color: var(--text-muted-color);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.code-file-tab::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--link-color);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.code-file-tab:hover {
+  color: var(--text-color);
+}
+
+.code-file-tab[aria-selected='true'] {
+  color: var(--text-color);
+  font-weight: 600;
+  background: var(--main-bg);
+}
+
+.code-file-tab[aria-selected='true']::before {
+  transform: scaleX(1);
+}
+
+.code-file-tab:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: -3px;
+}
