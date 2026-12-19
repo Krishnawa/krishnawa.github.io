@@ -1,0 +1,97 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <defs>
+    <style>
+      text {
+        font-family: Arial, Helvetica, sans-serif;
+        fill: #263445;
+      }
+      .axis {
+        stroke: #263445;
+        stroke-width: 2;
+        fill: none;
+      }
+      .voltage {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .annotation {
+        font-size: 16px;
+      }
+      .legend {
+        font-size: 17px;
+        font-weight: 600;
+      }
+    </style>
+  </defs>
+
+  <rect width="1000" height="560" fill="#ffffff"></rect>
+
+  <!-- Axes -->
+  <path class="axis" d="M 115 55 V 440 H 930"></path>
+  <path class="axis" d="M 105 68 L 115 50 L 125 68"></path>
+  <path class="axis" d="M 915 430 L 935 440 L 915 450"></path>
+
+  <!-- Axis labels -->
+  <text x="45" y="42" font-size="20" font-weight="bold">Voltage</text>
+  <text x="936" y="448" font-size="20" font-weight="bold">Time</text>
+
+  <!-- Voltage reference labels -->
+  <text x="45" y="108" class="voltage">101 V</text>
+  <text x="55" y="270" class="voltage">35 V</text>
+  <text x="55" y="352" class="voltage">14 V</text>
+
+  <!-- Reference guide lines -->
+  <path d="M 115 100 H 925" stroke="#dce2e8" stroke-width="1" stroke-dasharray="5 6"></path>
+  <path d="M 115 263 H 925" stroke="#dce2e8" stroke-width="1" stroke-dasharray="5 6"></path>
+  <path d="M 115 345 H 925" stroke="#dce2e8" stroke-width="1" stroke-dasharray="5 6"></path>
+
+  <!-- Test A: Unsuppressed voltage -->
+  <path d="
+    M 115 345
+    C 145 320, 175 205, 225 135
+    C 250 100, 280 100, 310 100
+    C 345 100, 365 125, 395 155
+    C 425 185, 445 190, 475 205
+    C 510 225, 535 245, 570 255
+    C 610 265, 650 270, 700 270
+  " fill="none" stroke="#dc5548" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+
+  <!-- Test B: Clamped voltage -->
+  <path d="
+    M 115 345
+    C 155 320, 180 285, 215 265
+    C 255 250, 295 260, 335 263
+    L 700 263
+  " fill="none" stroke="#2585c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+
+  <!-- Normal charging voltage -->
+  <path d="
+    M 700 263
+    C 725 285, 740 315, 770 333
+    C 800 345, 850 345, 920 345
+  " fill="none" stroke="#269b70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+
+  <!-- Time markers -->
+  <path d="M 115 440 V 450 M 700 440 V 450" stroke="#263445" stroke-width="2"></path>
+
+  <text x="115" y="478" font-size="17" text-anchor="middle">0</text>
+  <text x="700" y="478" font-size="17" text-anchor="middle">40–400 ms</text>
+
+  <!-- Test labels -->
+  <text x="510" y="78" class="legend" fill="#dc5548">
+    Test A (unsuppressed)
+  </text>
+
+  <text x="510" y="235" class="legend" fill="#2585c7">
+    Test B (clamped by the charging system)
+  </text>
+
+  <text x="765" y="375" class="legend" fill="#269b70">
+    Normal charging voltage
+  </text>
+
+  <!-- Time marker -->
+  <path d="M 700 100 V 440" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="5 6"></path>
+
+</svg>
