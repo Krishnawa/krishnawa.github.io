@@ -24,12 +24,6 @@ image:
 {% include board.html %}
 
 <!-- Write anything else about the board below this line. -->
----
-title: "Falcon Indicator – Designing a Motorcycle DRL Controller"
-date: 2026-12-19
-categories: [Electronics, Embedded Systems, PCB Design]
-tags: [KiCad, DRL Controller, Motorcycle Electronics, ATTiny13A, PCB Design, Hardware Engineering]
----
 
 # Falcon Indicator – Designing a Motorcycle DRL Controller
 
@@ -160,17 +154,6 @@ In this design, the surge current through D6 also has to pass through D5 (SS14, 
 
 What the current design does well is the **suppressed load dump** case on a healthy bike. The 35 V level is within the buck's 36 V absolute maximum, and the 100 µF input capacitor and the TVS soak up the leading edge. But it's at the edge of the ratings, not comfortably inside them.
 
-#### Improvements for the next revision
-
-| Improvement                                                                                                    | Why                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| A TVS made for load dump, such as the Vishay **SM8S** series (e.g. SM8S24A, 6600 W)                            | Rated by the manufacturer for ISO 16750-2 load dump. A 24 V stand-off also survives a 24 V jump start |
-| A resettable or blade fuse at the input, before the TVS                                                        | If the TVS fails short, the fuse opens instead of the wiring overheating                              |
-| A larger series diode (e.g. a 3 A SS34 or an SMC-size Schottky), or an ideal-diode / reverse-protection MOSFET | Survives the surge current, with a lower voltage drop                                                 |
-| A surge stopper IC (e.g. LTC4380 or similar) in front of the buck                                              | Disconnects or limits the input during the whole surge, so the 5 V rail rides through a load dump     |
-| A higher-voltage buck (40–60 V input)                                                                          | More margin between the clamp voltage and the regulator's maximum                                     |
-
-For a small add-on board like this one, the simplest big upgrade is: **input fuse → series diode → SM8S-class TVS → buck**.
 
 #### Why a buck converter is the right choice
 
@@ -356,21 +339,6 @@ The repository is organised into the following sections:
 
 The Rev A release package includes the schematic, fabrication and assembly documentation, 3D models, Gerbers, BOM, and manufacturing reports.
 
-## What's Next?
-
-Rev A is the current PCB design milestone. The next important step is to validate the actual hardware.
-
-My next steps include:
-
-- Manufacturing the PCB.
-- Assembling the components.
-- Verifying the power supply and protection stages.
-- Testing the indicator input interface.
-- Checking independent left and right DRL operation.
-- Validating the controller under real motorcycle electrical conditions.
-- Reviewing the thermal performance and reliability of the output stage.
-
-I also want to evaluate the behaviour under different operating conditions rather than relying only on bench testing.
 
 ## Conclusion
 

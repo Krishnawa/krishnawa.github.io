@@ -11,8 +11,10 @@ description: >-
 
 # Short facts shown under the description. Write them by hand.
 features:
-  - Universel fit
-  - Programmable
+  - Universal fit
+  - Small in size
+  - Designed for Hayabusa 
+  - Input and Output is protected with automotive standards
 
 
 # Where the KiCad project is on GitHub.
