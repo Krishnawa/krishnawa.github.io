@@ -1,0 +1,150 @@
+/* Read-aloud player under the post title (assets/js/read-aloud.js).
+   Colours come from the Chirpy theme, so light and dark mode follow the blog. */
+
+.tts-player {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--main-border-color);
+  border-radius: 0.75rem;
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+
+.tts-player button {
+  border: 0;
+  background: none;
+  color: var(--text-muted-color);
+  cursor: pointer;
+}
+
+.tts-player button:hover,
+.tts-player button:focus-visible {
+  color: var(--link-color);
+}
+
+.tts-player .tts-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--link-color);
+  color: var(--main-bg);
+  font-size: 1rem;
+}
+
+.tts-player .tts-play:hover,
+.tts-player .tts-play:focus-visible {
+  color: var(--main-bg);
+  filter: brightness(1.1);
+}
+
+.tts-player .tts-play .fa-play {
+  margin-left: 0.15rem; /* the triangle looks centred this way */
+}
+
+.tts-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tts-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.tts-title {
+  font-weight: 600;
+}
+
+.tts-time {
+  color: var(--text-muted-color);
+  white-space: nowrap;
+}
+
+.tts-bar {
+  position: relative;
+  height: 0.35rem;
+  margin-top: 0.35rem;
+  border-radius: 1rem;
+  background: var(--main-border-color);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.tts-fill {
+  width: 0;
+  height: 100%;
+  background: var(--link-color);
+  transition: width 0.3s ease;
+}
+
+.tts-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.tts-tools button {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.85rem;
+}
+
+.tts-tools .tts-rate {
+  min-width: 2.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tts-voice {
+  max-width: 9rem;
+  margin-left: 0.25rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--main-border-color);
+  border-radius: 0.4rem;
+  background: var(--main-bg);
+  color: var(--text-muted-color);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 575px) {
+  .tts-player {
+    flex-wrap: wrap;
+  }
+
+  .tts-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tts-voice {
+    max-width: none;
+    flex: 1;
+  }
+}
+
+/* What is being read. */
+::highlight(tts-sentence) {
+  background-color: rgba(255, 200, 0, 0.22);
+}
+
+::highlight(tts-word) {
+  background-color: rgba(255, 170, 0, 0.6);
+  color: inherit;
+}
+
+/* Browsers without the CSS highlight API get boxes behind the sentence. */
+.tts-overlay > div {
+  position: absolute;
+  z-index: 0;
+  border-radius: 2px;
+  background: rgba(255, 200, 0, 0.22);
+  pointer-events: none;
+}

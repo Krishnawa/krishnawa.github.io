@@ -3,3 +3,10 @@
      blocks wrapped in <div class="code-tabs" markdown="1">. See docs/code-blocks.md. -->
 <link rel="stylesheet" href="{{ '/assets/css/code-files.css' | relative_url }}">
 <script defer src="{{ '/assets/js/code-files.js' | relative_url }}"></script>
+
+{% if page.layout == 'post' and page.read_aloud != false %}
+  <!-- Read aloud: a text-to-speech player under the title of every post.
+       Turn it off for one post with `read_aloud: false`. See section 13 of docs/HOW-TO-USE-THE-TOOLS.md. -->
+  <link rel="stylesheet" href="{{ '/assets/css/read-aloud.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/read-aloud.js' | relative_url }}"></script>
+{% endif %}
