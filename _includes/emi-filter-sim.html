@@ -1,0 +1,21 @@
+{%- comment -%}
+  Interactive EMI filter simulator:
+  DC input - CISPR 25 LISN - cable - CMC (X, Y caps) - pi filter - switching load.
+
+  Usage, in a post:
+      {% include emi-filter-sim.html %}
+
+  Circuit maths (runs in a Web Worker): assets/js/emi-filter-engine.js
+  Page, plots and checks: assets/js/emi-filter-sim.js
+  Styles: assets/css/emi-filter-sim.css
+  Explained in docs/emi-filter-sim.md. Checked against ngspice with
+  tools/emi-filter/check.js.
+{%- endcomment -%}
+<link rel="stylesheet" href="{{ '/assets/css/emi-filter-sim.css' | relative_url }}">
+<script defer src="{{ '/assets/js/emi-filter-engine.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/emi-filter-sim.js' | relative_url }}"></script>
+
+<div class="emi-sim" data-emi-sim>
+  <noscript><p>The simulator needs JavaScript.</p></noscript>
+  <p class="emi-note">Loading the simulator…</p>
+</div>
