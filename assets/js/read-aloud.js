@@ -280,7 +280,8 @@
         '<button type="button" class="tts-next" aria-label="Next sentence">' + icon('forward-step') + '</button>' +
         '<button type="button" class="tts-rate" aria-label="Reading speed">1×</button>' +
         '<select class="tts-voice" aria-label="Voice"></select>' +
-      '</div>';
+      '</div>' +
+      '<p class="tts-msg" role="status" hidden></p>';
 
     anchor.insertAdjacentElement('afterend', el);
 
@@ -292,11 +293,14 @@
     var bar = el.querySelector('.tts-bar');
     var fill = el.querySelector('.tts-fill');
     var timeEl = el.querySelector('.tts-time');
+    var msg = el.querySelector('.tts-msg');
 
     var index = 0;        // the sentence being read, or next to read
     var playing = false;
     var gen = 0;          // bumps on every stop, so late events from old utterances are ignored
-    var current = null;   // keeps the utterance alive (Chrome drops events of collected ones)
+    var current = null;
+    var heard = false;    // has any sentence actually started speaking since play was pressed?
+    var watchdog = 0;   // keeps the utterance alive (Chrome drops events of collected ones)
     var voices = [];
     var rate = parseFloat(load('rate', '1')) || 1;
 
@@ -363,35 +367,106 @@
         var b = Math.min(a + len, item.text.length);
         paint(range, makeRange(item.block, item.start + a, item.start + b));
       };
+      var started = false;
+      u.onstart = function () {
+        if (myGen !== gen) return;
+        started = true;
+        heard = true;
+        clearTimeout(watchdog);
+        say('');
+      };
       u.onend = function () {
         if (myGen !== gen) return;
+        clearTimeout(watchdog);
+        // Ended without ever starting, and nothing has played yet: there is no
+        // working speech engine (common on Linux), so don't race through the post.
+        if (!started && !heard) { fail('silent'); return; }
         index++;
         speak();
       };
       u.onerror = function (e) {
         if (myGen !== gen || e.error === 'interrupted' || e.error === 'canceled') return;
+        clearTimeout(watchdog);
+        if (!heard || e.error === 'not-allowed' || e.error === 'synthesis-unavailable' || e.error === 'audio-hardware') {
+          fail(e.error || 'silent');
+          return;
+        }
         index++;
         speak();
       };
       current = u;
+      clearTimeout(watchdog);
+      watchdog = setTimeout(function () {
+        if (myGen === gen && playing && !started) fail('silent');
+      }, heard ? 12000 : 8000);
+      if (synth.paused) synth.resume(); // Chrome can be stuck "paused" after sleep
       synth.speak(u);
+    }
+
+    /* ---------- when speech doesn't work ---------- */
+
+    var isLinux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+    var isEdge = /Edg\//.test(navigator.userAgent);
+
+    function say(html) {
+      msg.innerHTML = html;
+      msg.hidden = !html;
+    }
+
+    function help() {
+      if (isLinux && !isEdge) {
+        return 'On Linux the browser needs a speech engine: run ' +
+          '<code>sudo apt install speech-dispatcher espeak-ng</code> and restart the browser. ' +
+          'For natural voices, open this page in <strong>Microsoft Edge</strong>.';
+      }
+      if (isLinux) return 'Check that Edge can reach the internet: its natural voices are online.';
+      return 'Try Microsoft Edge, Chrome or Safari.';
+    }
+
+    function fail(why) {
+      stop(false);
+      var text;
+      if (why === 'novoices') text = 'This browser has no text-to-speech voices, so it can\'t read the post aloud.';
+      else if (why === 'not-allowed') text = 'The browser blocked speech. Press play again.';
+      else if (why === 'silent') text = 'The browser didn\'t start speaking. Check that the sound isn\'t muted.';
+      else text = 'The browser couldn\'t speak (' + String(why).replace(/[^\w-]/g, '') + ').';
+      say(text + (why === 'not-allowed' ? '' : ' ' + help()));
+    }
+
+    // Voices load in the background; give them a moment before deciding there are none.
+    function whenVoices(done) {
+      if (synth.getVoices().length) { done(true); return; }
+      var waited = 0;
+      (function poll() {
+        if (synth.getVoices().length) { fillVoices(); done(true); return; }
+        if ((waited += 250) >= 2000) { done(false); return; }
+        setTimeout(poll, 250);
+      })();
     }
 
     function play() {
       if (!voices.length) fillVoices();
       if (index >= items.length) index = 0;
       playing = true;
+      heard = false;
       gen++;
+      var myGen = gen;
+      say('');
       synth.cancel();
-      // Chrome can drop an utterance queued in the same tick as cancel().
-      setTimeout(speak, 60);
       update();
+      whenVoices(function (ok) {
+        if (myGen !== gen) return;
+        if (!ok) { fail('novoices'); return; }
+        // Chrome can drop an utterance queued in the same tick as cancel().
+        setTimeout(function () { if (myGen === gen) speak(); }, 60);
+      });
     }
 
     // Pausing cancels speech and resumes from the start of the sentence: the
     // browsers' own pause()/resume() is unreliable with online voices and on Android.
     function stop(finished) {
       playing = false;
+      clearTimeout(watchdog);
       gen++;
       synth.cancel();
       current = null;

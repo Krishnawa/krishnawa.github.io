@@ -669,7 +669,21 @@ read_aloud: false
 ```
 {: file="_posts/2026-12-20-My-Post.md" }
 
-### 13.4 Files
+### 13.4 No sound?
+
+If the browser can't speak, the player says so in a line under its controls instead of doing
+nothing. The usual causes:
+
+| What the player says | Why, and the fix |
+|---|---|
+| "This browser has no text-to-speech voices" | Common on **Linux**: Chrome, Chromium and Firefox speak through *speech-dispatcher*, which often isn't installed. Run `sudo apt install speech-dispatcher espeak-ng`, then close and reopen the browser. Snap builds of Firefox/Chromium on Ubuntu may still have no voices; the `.deb` builds or Edge work |
+| "The browser didn't start speaking" | A speech engine is listed but makes no sound: check the system volume and that the tab isn't muted, then press play again. On Linux, run `spd-say hello` in a terminal: if that is silent too, speech-dispatcher isn't working |
+| "The browser couldn't speak (…)" | The speech engine reported an error. Reload the page; if it keeps happening, try another browser |
+
+For the most natural voices on Linux, use **Microsoft Edge** for Linux: its "Online (Natural)"
+voices come from the internet, so they need no setup (eSpeak voices sound robotic).
+
+### 13.5 Files
 
 | File | What it is |
 |---|---|
