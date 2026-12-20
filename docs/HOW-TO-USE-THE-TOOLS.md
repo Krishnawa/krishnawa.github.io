@@ -24,6 +24,7 @@ If you want the deep detail behind a tool, each section links to it:
 10. [Which files to edit, which to leave alone](#10-which-files-to-edit-which-to-leave-alone)
 11. [When something goes wrong](#11-when-something-goes-wrong)
 12. [What the README covers](#12-what-the-readme-covers)
+13. [Read aloud: listen to a post](#13-read-aloud-listen-to-a-post)
 
 ---
 
@@ -44,6 +45,8 @@ If you want the deep detail behind a tool, each section links to it:
 | See the blog on my PC | `bash tools/run.sh` → <http://127.0.0.1:4000> | [9](#9-commands-preview-test-publish) |
 | Check nothing is broken before pushing | `bash tools/test.sh` | [9](#9-commands-preview-test-publish) |
 | Publish | `git add -A && git commit -m "…" && git push` | [9](#9-commands-preview-test-publish) |
+| Let readers listen to a post | Nothing: every post has the player. Turn it off with `read_aloud: false` | [13](#13-read-aloud-listen-to-a-post) |
+| Stop part of a post being read aloud | Wrap it in `<div class="tts-skip" markdown="1">` … `</div>` | [13.2](#132-what-is-read-and-what-is-skipped) |
 
 ---
 
@@ -63,13 +66,13 @@ the site as they are.
 | `_drafts/` | Posts not ready yet. Never published; seen only with `bundle exec jekyll s --drafts`. Also holds the example posts for code blocks and GitHub code | Yes |
 | `_tabs/` | The sidebar pages: `about.md` (About), `archives.md`, `categories.md`, `tags.md` | `about.md` only |
 | `_data/` | Data files the pages read. `contact.yml` = sidebar contact icons, `share.yml` = share buttons under posts, `boards/` = board page data written by the board script | `contact.yml`, `share.yml` yes; `boards/` **no** |
-| `_includes/` | Reusable blocks you put in a post with `{% include … %}`: `board.html` (board page), `kicanvas.html` (schematic/PCB viewer), `github-code.html` (code from GitHub). `metadata-hook.html` adds the code block tools to every page | Only to change how a tool looks |
+| `_includes/` | Reusable blocks you put in a post with `{% include … %}`: `board.html` (board page), `kicanvas.html` (schematic/PCB viewer), `github-code.html` (code from GitHub). `metadata-hook.html` adds the code block tools to every page and the read-aloud player to every post | Only to change how a tool looks |
 | `_plugins/` | Ruby code that runs during the build: `github-code.rb` fetches code from GitHub, `posts-lastmod-hook.rb` sets "last updated" from git | Rarely |
 | `_sass/` | Stylesheet parts. `kicad-dark.scss` = the dark mode colours | To change colours |
 | `assets/` | Everything the browser downloads as it is (see below) | Yes, mostly `img/` |
 | `assets/img/` | Post pictures (one sub-folder per post, e.g. `BEEIRON/`, `EMI_EMC/`), the avatar `bw_dp.png`, `favicons/` | **Yes**, add your pictures |
 | `assets/css/` | Styles: `jekyll-theme-chirpy.scss` (site entry, loads dark mode), `board.css`, `kicanvas.css`, `code-files.css` | To change the look |
-| `assets/js/` | Scripts: `board.js` (board page tabs, 3D, BOM), `kicanvas.js` (the viewer itself, don't edit), `kicanvas-chirpy.js` (viewer colours, sheet tabs), `code-files.js` (download buttons, file tabs) | To change behaviour or viewer colours |
+| `assets/js/` | Scripts: `board.js` (board page tabs, 3D, BOM), `kicanvas.js` (the viewer itself, don't edit), `kicanvas-chirpy.js` (viewer colours, sheet tabs), `code-files.js` (download buttons, file tabs), `read-aloud.js` (the listen player on posts) | To change behaviour or viewer colours |
 | `assets/boards/` | One folder per board: renders `top.webp`/`bottom.webp`, `model.glb`, block diagrams, `components.csv`. Written by the board script | **No** |
 | `assets/lib/` | A git submodule with Chirpy's libraries, only used if `self_host` is switched on. Not needed normally | No |
 | `docs/` | Guides for you: this file, `board-pages.md`, `code-blocks.md`. Not part of the website | To add notes |
@@ -545,6 +548,7 @@ image stops the deploy, so run `bash tools/test.sh` first.
 | `_sass/kicad-dark.scss` | To change dark mode colours |
 | `assets/js/kicanvas-chirpy.js`, `assets/css/kicanvas.css` | To change viewer colours |
 | `assets/css/code-files.css`, `assets/js/code-files.js` | To change code block look / behaviour |
+| `assets/css/read-aloud.css`, `assets/js/read-aloud.js` | To change the read-aloud player's look / what it reads |
 | `_includes/board.html`, `assets/css/board.css`, `assets/js/board.js` | To change the board page design |
 | `tools/board/make_board.py`, `tools/board/blender_render.py` | To change what is read from KiCad, or the render look |
 | `_data/boards/*`, `assets/boards/*` | **No**: rewritten by the board script |
@@ -597,3 +601,93 @@ everything comes back.
 | 11. Every file you might edit | Edit / don't edit list |
 | 12. Troubleshooting | Common problems and fixes |
 | 13. History | What was built and when |
+
+---
+
+## 13. Read aloud: listen to a post
+
+Every post has a **Listen to this post** player under its title and description. It reads the
+post out loud with a natural-sounding voice and highlights the sentence being read (and the
+word, when the voice supports it). Nothing to set up and nothing to pay: it uses the voices
+built into the reader's browser.
+
+### 13.1 The player
+
+| Control | What it does |
+|---|---|
+| ▶ / ⏸ | Play and pause. Play again carries on from the start of the sentence it stopped in |
+| Bar | Shows how far it has read. Click anywhere on it to jump there (← and → keys move one sentence) |
+| ⏮ ⏭ | Previous / next sentence |
+| `1×` | Speed: 1×, 1.25×, 1.5×, 1.75×, 0.75× (remembered for next time) |
+| Voice list | Every English voice on the device, best first (remembered for next time) |
+
+The page scrolls to follow the reading, but it stops following for a few seconds while the
+reader scrolls by themselves.
+
+**Which voice you get.** The player picks the most natural voice the device has:
+
+| Browser | Voice it picks |
+|---|---|
+| Edge (Windows, Mac, Android) | Microsoft "Online (Natural)" voices: the most natural, and they highlight each word |
+| Chrome (desktop) | "Google US English" / "Google UK English" (sentence highlight only: Google voices don't report words) |
+| Safari, iPhone, iPad, Mac | Apple voices, "Premium" or "Enhanced" ones first. Download one in *Settings → Accessibility → Spoken Content → Voices* for a better sound |
+| Android Chrome | The phone's Google voice |
+| Firefox | The voices of the operating system |
+
+So the voice is different from one device to another. If a browser has no speech support at
+all, the player simply doesn't appear.
+
+### 13.2 What is read and what is skipped
+
+Only the post's own text is read: paragraphs, headings, lists and quotes, in order.
+
+These are **skipped**: the title, description and post info (date, author, picture), code
+blocks and their file names, file tabs, code from GitHub, KiCad viewers, board pages, the EMI
+simulator, tables, maths, image captions, footnotes, and everything outside the post (sidebar,
+table of contents, tags, share buttons, comments, footer).
+
+To skip anything else, wrap it in `tts-skip`:
+
+```markdown
+<div class="tts-skip" markdown="1">
+
+This paragraph is shown but never read aloud.
+
+</div>
+```
+{: file="_posts/2026-12-20-My-Post.md" }
+
+### 13.3 Turn it off for one post
+
+Add `read_aloud: false` to the post's front matter:
+
+```yaml
+---
+title: My post
+read_aloud: false
+---
+```
+{: file="_posts/2026-12-20-My-Post.md" }
+
+### 13.4 No sound?
+
+If the browser can't speak, the player says so in a line under its controls instead of doing
+nothing. The usual causes:
+
+| What the player says | Why, and the fix |
+|---|---|
+| "This browser has no text-to-speech voices" | Common on **Linux**: Chrome, Chromium and Firefox speak through *speech-dispatcher*, which often isn't installed. Run `sudo apt install speech-dispatcher espeak-ng`, then close and reopen the browser. Snap builds of Firefox/Chromium on Ubuntu may still have no voices; the `.deb` builds or Edge work |
+| "The browser didn't start speaking" | A speech engine is listed but makes no sound: check the system volume and that the tab isn't muted, then press play again. On Linux, run `spd-say hello` in a terminal: if that is silent too, speech-dispatcher isn't working |
+| "The browser couldn't speak (…)" | The speech engine reported an error. Reload the page; if it keeps happening, try another browser |
+
+For the most natural voices on Linux, use **Microsoft Edge** for Linux: its "Online (Natural)"
+voices come from the internet, so they need no setup (eSpeak voices sound robotic).
+
+### 13.5 Files
+
+| File | What it is |
+|---|---|
+| `_includes/metadata-hook.html` | Loads the two files below on posts only (not on the home page or tabs) |
+| `assets/js/read-aloud.js` | The player. The `SKIP` list at the top says what is never read; the voice ranking is in `voiceScore()` |
+| `assets/css/read-aloud.css` | How the player and the highlight look. The highlight colours are the two `::highlight(...)` rules at the end |
+
