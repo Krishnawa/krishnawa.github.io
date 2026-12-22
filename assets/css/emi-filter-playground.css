@@ -68,13 +68,21 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play .key {display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;margin:4px 0 10px}
 .emi-play .gr svg text.dl {fill:var(--card);font-weight:600;font-size:11px}
 .emi-play hr {border:0;border-top:1px solid var(--line);margin:18px 0}
-/* The schematic is always horizontal: full width, lessons below it.
-   On a narrow screen it keeps a readable size and scrolls sideways. */
+/* The schematic is always horizontal, full width, lessons below it.
+   It always fits the window; on a narrow screen the labels and dots grow
+   (in drawing units) so they stay readable when the drawing shrinks. */
 .emi-play #ep-stage {grid-template-columns:minmax(0,1fr)}
 .emi-play #ep-les .g {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:6px}
 .emi-play #ep-les button {margin:0;padding:8px 10px}
-.emi-play .schw {overflow-x:auto;-webkit-overflow-scrolling:touch}
-.emi-play .schw #ep-sch {min-width:680px}
+.emi-play .schw {overflow:hidden}
+@media (max-width:760px) {
+  .emi-play #ep-sch text {font-size:17px}
+  .emi-play #ep-sch circle {r:6px}
+}
+@media (max-width:440px) {
+  .emi-play #ep-sch text {font-size:19px}
+  .emi-play #ep-sch circle {r:7px}
+}
 /* Designs A-E switched off */
 .emi-play.nocmp .ds {display:none}
 .emi-play .cls {display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:0}

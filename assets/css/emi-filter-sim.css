@@ -89,15 +89,21 @@ html[data-mode='dark'] .emi-sim {
   border-radius: var(--emi-radius);
   background: var(--emi-surface);
   padding: 0.25rem;
-  overflow-x: auto;
+  overflow: hidden;
 }
-.emi-svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.emi-svg { display: block; width: 100%; height: auto; }
 .emi-svg line, .emi-svg path { stroke: var(--emi-text); stroke-width: 1.6; }
 .emi-svg .rail { stroke-width: 2; }
 .emi-svg .pl { stroke-width: 2.4; }
 .emi-svg text { fill: var(--emi-text); font-size: 12px; font-family: inherit; }
 .emi-svg .lbl { font-size: 12px; font-weight: 600; }
 .emi-svg .sm { font-size: 10px; fill: var(--emi-muted); }
+/* The schematic always fits the window: on a phone the text grows in drawing
+   units so it stays readable after the drawing is scaled down. */
+@media (max-width: 760px) {
+  .emi-svg text, .emi-svg .lbl { font-size: 20px; }
+  .emi-svg .sm { font-size: 16px; }
+}
 .emi-svg .bx { font-size: 11px; font-weight: 600; text-anchor: middle; }
 .emi-svg .rl { font-size: 15px; font-weight: 700; }
 .emi-svg .ft { font-size: 11px; font-weight: 600; fill: var(--emi-muted); letter-spacing: 0.02em; }
@@ -351,3 +357,8 @@ html.emi-noscroll, html.emi-noscroll body { overflow: hidden; }
   .emi-chip.on .emi-chip-dot { background: Highlight; }
   .emi-badge { border-color: CanvasText; }
 }
+
+/* schematic help */
+.emi-schhelp { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--emi-muted); }
+.emi-schhelp summary { cursor: pointer; color: var(--emi-text); min-height: 32px; }
+.emi-schhelp p { margin: 0.3rem 0 0.4rem; }

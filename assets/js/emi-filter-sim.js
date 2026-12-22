@@ -432,6 +432,10 @@
     // schematic + enable chips
     this.sch = el('div', { class: 'emi-sch', 'aria-label': 'Schematic. Click a part to edit it.' });
     r.appendChild(this.sch);
+    r.appendChild(el('details', { class: 'emi-schhelp' }, [
+      el('summary', { text: 'What is RX 50 Ω?' }),
+      el('p', { html: 'RX is the EMI receiver (or spectrum analyser). In a CISPR 25 test each supply wire goes through an artificial network (AN, also called a LISN) to the ground plane. The network gives the wire a fixed impedance of 50 Ω ∥ 5 µH, and the receiver’s 50 Ω input sits on its measurement port. The noise is the voltage across that 50 Ω, in dBµV, and that is what every spectrum and CISPR 25 plot here shows. RX+ is the positive wire, RX− the return.' })
+    ]));
     this.chips = el('div', { class: 'emi-chips', role: 'group', 'aria-label': 'Enable or disable parts' });
     r.appendChild(this.chips);
 
