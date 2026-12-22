@@ -1,0 +1,209 @@
+/*
+ * Block diagrams (_includes/block-diagram.html): colours and sizes.
+ *
+ * The greys come from Chirpy's own colours, so the diagram follows the
+ * blog's light and dark mode. --bd-on is the colour of a lit path.
+ */
+.block-diagram {
+  --bd-on: #0b6b3a;
+  --bd-on-fill: #d9f2e3;
+  --bd-on-text: #ffffff;
+  --bd-line: #85898d;
+  --bd-page: var(--main-bg, #ffffff);
+  --bd-box: var(--card-bg, #f6f8fa);
+  --bd-text: var(--text-color, #34343c);
+  --bd-soft: var(--text-muted-color, #6c6c6c);
+  margin: 1.5rem 0;
+  color: var(--bd-text);
+  background: var(--bd-page);
+}
+
+/* Dark mode: chosen with the blog's switch, or by the reader's computer */
+html[data-mode="dark"] .block-diagram {
+  --bd-on: #58d08f;
+  --bd-on-fill: #123524;
+  --bd-on-text: #10241a;
+  --bd-line: #75838a;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-mode]) .block-diagram {
+    --bd-on: #58d08f;
+    --bd-on-fill: #123524;
+    --bd-on-text: #10241a;
+    --bd-line: #75838a;
+  }
+}
+
+/* ---------- Title, buttons and the little display ---------- */
+.bd-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.bd-title {
+  font-size: 1.1rem;
+}
+.bd-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.bd-switches {
+  flex: 1 1 18rem;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+.bd-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bd-switch-name {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.block-diagram button {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--bd-line);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+.block-diagram button[hidden] {
+  display: none;
+}
+.block-diagram button:hover {
+  border-color: var(--bd-on);
+}
+.block-diagram button[aria-pressed="true"] {
+  background: var(--bd-on);
+  border-color: var(--bd-on);
+  color: var(--bd-on-text);
+}
+.block-diagram button:focus-visible {
+  outline: 3px solid var(--bd-on);
+  outline-offset: 2px;
+}
+.bd-screen {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 15rem;
+  min-height: 7rem;
+  padding: 0.8rem 1rem;
+  border: 6px solid #2c2e35;
+  border-radius: 10px;
+  background: #050708;
+  color: #d8f3ff;
+  font: 0.9rem/1.4 ui-monospace, Consolas, Menlo, monospace;
+  white-space: pre-line; /* each screen line starts on a new line */
+}
+
+/* ---------- The drawing ---------- */
+.bd-scroll {
+  overflow-x: auto;
+}
+.bd-scroll svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bd-scroll text {
+  fill: var(--bd-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bd-scroll .bd-note {
+  fill: var(--bd-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+.bd-label {
+  /* a rim in the page's colour keeps a label readable on top of a line */
+  stroke: var(--bd-page);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.bd-block {
+  cursor: pointer;
+}
+.bd-block rect {
+  fill: var(--bd-box);
+  stroke: var(--bd-line);
+}
+.bd-line path {
+  fill: none;
+  stroke: var(--bd-line);
+  stroke-width: 1.5;
+}
+.bd-line .bd-arrow {
+  fill: var(--bd-line);
+  stroke: none;
+}
+
+/* Lit up */
+.bd-block.bd-on rect {
+  fill: var(--bd-on-fill);
+  stroke: var(--bd-on);
+  stroke-width: 2.5;
+}
+.bd-line.bd-on path {
+  stroke: var(--bd-on);
+  stroke-width: 3;
+}
+.bd-line.bd-on .bd-arrow {
+  fill: var(--bd-on);
+  stroke: none;
+}
+.bd-scroll .bd-label.bd-on {
+  fill: var(--bd-on);
+}
+
+/* The block under the mouse, and the block that was clicked */
+.bd-block:hover rect,
+.bd-block:focus-visible rect,
+.bd-block[aria-pressed="true"] rect {
+  stroke: var(--bd-text);
+  stroke-width: 2.5;
+}
+.bd-block:focus {
+  outline: none;
+}
+
+/* ---------- Text under the drawing, and mistakes ---------- */
+.bd-info {
+  min-height: 5.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--main-border-color, #e3e5e8);
+  border-radius: 8px;
+}
+.bd-problems {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid #d9483b;
+  border-radius: 8px;
+}
+.bd-problems ul {
+  margin: 0.4rem 0 0;
+}
+
+.block-diagram:fullscreen {
+  margin: 0;
+  padding: 1.5rem;
+  overflow: auto;
+}
+.block-diagram:fullscreen .bd-scroll svg {
+  max-width: none;
+}

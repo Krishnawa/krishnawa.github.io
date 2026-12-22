@@ -5,8 +5,9 @@ option. Keep it open while you write a post.
 
 If you want the deep detail behind a tool, each section links to it:
 [`README.md`](../README.md) (full rebuild guide),
-[`docs/board-pages.md`](board-pages.md) (board pages, line by line) and
-[`docs/code-blocks.md`](code-blocks.md) (code blocks).
+[`docs/board-pages.md`](board-pages.md) (board pages, line by line),
+[`docs/code-blocks.md`](code-blocks.md) (code blocks) and
+[`docs/block-diagrams.md`](block-diagrams.md) (clickable block diagrams).
 
 ---
 
@@ -25,6 +26,7 @@ If you want the deep detail behind a tool, each section links to it:
 11. [When something goes wrong](#11-when-something-goes-wrong)
 12. [What the README covers](#12-what-the-readme-covers)
 13. [Read aloud: listen to a post](#13-read-aloud-listen-to-a-post)
+14. [Clickable block diagrams](#14-clickable-block-diagrams)
 
 ---
 
@@ -38,6 +40,7 @@ If you want the deep detail behind a tool, each section links to it:
 | Show several files as tabs | Wrap the blocks in `<div class="code-tabs" markdown="1">` … `</div>` | [4.2](#42-several-files-as-tabs) |
 | Show code that lives in another GitHub repo | `{% include github-code.html url="…" %}` | [5](#5-code-straight-from-a-github-folder) |
 | Show a live schematic or PCB | `{% include kicanvas.html src="…" %}` | [6](#6-kicad-schematic-or-pcb-in-a-post-kicanvas) |
+| Show a clickable block diagram | Copy a file in `_data/diagrams/`, then `{% include block-diagram.html name="…" %}` | [14](#14-clickable-block-diagrams) |
 | Make a full page for a KiCad board | Copy `_template.yml`, fill it in, run `make-board.sh` | [7](#7-board-pages-board-project-template) |
 | Refresh a board page after a KiCad change | Push the hardware repo, run `tools/board/make-board.sh <board> --serve` | [7.3](#73-after-you-change-the-board-in-kicad) |
 | Change dark mode colours | Edit `_sass/kicad-dark.scss` | [8.1](#81-blog-dark-mode) |
@@ -65,14 +68,14 @@ the site as they are.
 | `_posts/` | Your published blog posts, one Markdown file each (`YYYY-MM-DD-Title.md`). `_posts/Dev/` holds old drafts whose names start with `_`, so Jekyll skips them | **Yes**, every post |
 | `_drafts/` | Posts not ready yet. Never published; seen only with `bundle exec jekyll s --drafts`. Also holds the example posts for code blocks and GitHub code | Yes |
 | `_tabs/` | The sidebar pages: `about.md` (About), `archives.md`, `categories.md`, `tags.md` | `about.md` only |
-| `_data/` | Data files the pages read. `contact.yml` = sidebar contact icons, `share.yml` = share buttons under posts, `boards/` = board page data written by the board script | `contact.yml`, `share.yml` yes; `boards/` **no** |
-| `_includes/` | Reusable blocks you put in a post with `{% include … %}`: `board.html` (board page), `kicanvas.html` (schematic/PCB viewer), `github-code.html` (code from GitHub). `metadata-hook.html` adds the code block tools to every page and the read-aloud player to every post | Only to change how a tool looks |
+| `_data/` | Data files the pages read. `contact.yml` = sidebar contact icons, `share.yml` = share buttons under posts, `boards/` = board page data written by the board script, `diagrams/` = one file per clickable block diagram | `contact.yml`, `share.yml`, `diagrams/` yes; `boards/` **no** |
+| `_includes/` | Reusable blocks you put in a post with `{% include … %}`: `board.html` (board page), `kicanvas.html` (schematic/PCB viewer), `github-code.html` (code from GitHub), `block-diagram.html` (clickable block diagram). `metadata-hook.html` adds the code block tools to every page and the read-aloud player to every post | Only to change how a tool looks |
 | `_plugins/` | Ruby code that runs during the build: `github-code.rb` fetches code from GitHub, `posts-lastmod-hook.rb` sets "last updated" from git | Rarely |
 | `_sass/` | Stylesheet parts. `kicad-dark.scss` = the dark mode colours | To change colours |
 | `assets/` | Everything the browser downloads as it is (see below) | Yes, mostly `img/` |
 | `assets/img/` | Post pictures (one sub-folder per post, e.g. `BEEIRON/`, `EMI_EMC/`), the avatar `bw_dp.png`, `favicons/` | **Yes**, add your pictures |
 | `assets/css/` | Styles: `jekyll-theme-chirpy.scss` (site entry, loads dark mode), `board.css`, `kicanvas.css`, `code-files.css` | To change the look |
-| `assets/js/` | Scripts: `board.js` (board page tabs, 3D, BOM), `kicanvas.js` (the viewer itself, don't edit), `kicanvas-chirpy.js` (viewer colours, sheet tabs), `code-files.js` (download buttons, file tabs), `read-aloud.js` (the listen player on posts) | To change behaviour or viewer colours |
+| `assets/js/` | Scripts: `board.js` (board page tabs, 3D, BOM), `kicanvas.js` (the viewer itself, don't edit), `kicanvas-chirpy.js` (viewer colours, sheet tabs), `code-files.js` (download buttons, file tabs), `read-aloud.js` (the listen player on posts), `block-diagram.js` and `block-diagram-layout.js` (clickable block diagrams) | To change behaviour or viewer colours |
 | `assets/boards/` | One folder per board: renders `top.webp`/`bottom.webp`, `model.glb`, block diagrams, `components.csv`. Written by the board script | **No** |
 | `assets/lib/` | A git submodule with Chirpy's libraries, only used if `self_host` is switched on. Not needed normally | No |
 | `docs/` | Guides for you: this file, `board-pages.md`, `code-blocks.md`. Not part of the website | To add notes |
@@ -549,6 +552,8 @@ image stops the deploy, so run `bash tools/test.sh` first.
 | `assets/js/kicanvas-chirpy.js`, `assets/css/kicanvas.css` | To change viewer colours |
 | `assets/css/code-files.css`, `assets/js/code-files.js` | To change code block look / behaviour |
 | `assets/css/read-aloud.css`, `assets/js/read-aloud.js` | To change the read-aloud player's look / what it reads |
+| `_data/diagrams/*.yml` | **Yes**: one per block diagram |
+| `assets/css/block-diagram.css`, `assets/js/block-diagram.js`, `assets/js/block-diagram-layout.js` | To change how block diagrams look / behave |
 | `_includes/board.html`, `assets/css/board.css`, `assets/js/board.js` | To change the board page design |
 | `tools/board/make_board.py`, `tools/board/blender_render.py` | To change what is read from KiCad, or the render look |
 | `_data/boards/*`, `assets/boards/*` | **No**: rewritten by the board script |
@@ -643,7 +648,7 @@ Only the post's own text is read: paragraphs, headings, lists and quotes, in ord
 
 These are **skipped**: the title, description and post info (date, author, picture), code
 blocks and their file names, file tabs, code from GitHub, KiCad viewers, board pages, the EMI
-simulator, tables, maths, image captions, footnotes, and everything outside the post (sidebar,
+simulator, block diagrams, tables, maths, image captions, footnotes, and everything outside the post (sidebar,
 table of contents, tags, share buttons, comments, footer).
 
 To skip anything else, wrap it in `tts-skip`:
@@ -691,3 +696,22 @@ voices come from the internet, so they need no setup (eSpeak voices sound roboti
 | `assets/js/read-aloud.js` | The player. The `SKIP` list at the top says what is never read; the voice ranking is in `voiceScore()` |
 | `assets/css/read-aloud.css` | How the player and the highlight look. The highlight colours are the two `::highlight(...)` rules at the end |
 
+---
+
+## 14. Clickable block diagrams
+
+A block diagram with buttons above it. The reader picks a mode, and the boxes and lines it uses
+light up. Clicking a box shows what it does.
+
+1. Copy the example: `cp _data/diagrams/example-sensor-logger.yml _data/diagrams/my-project.yml`
+2. Change the boxes, lines and buttons in the copy.
+3. Put it in a post:
+
+   ```liquid
+   {% include block-diagram.html name="my-project" %}
+   ```
+
+A red box above the diagram tells you if something in the file needs fixing.
+
+Every setting is explained in [`docs/block-diagrams.md`](block-diagrams.md). Live example:
+`_drafts/2026-12-22-Block-Diagram-Example.md`.

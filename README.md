@@ -49,9 +49,11 @@ everything comes back. The deep, line-by-line guide for board pages is
 ├── _tabs/                      Sidebar pages: About, Archives, Categories, Tags
 ├── _data/
 │   ├── contact.yml, share.yml  Chirpy sidebar contact icons and share buttons
+│   ├── diagrams/<name>.yml     One settings file per clickable block diagram (yours to edit)
 │   └── boards/<board>.yml      Board page data, WRITTEN BY tools/board/make_board.py (don't edit)
 ├── _includes/
 │   ├── kicanvas.html           {% include kicanvas.html %}: schematic / PCB viewer
+│   ├── block-diagram.html      {% include block-diagram.html %}: clickable block diagram
 │   └── board.html              {% include board.html %}: a full board page
 ├── _plugins/posts-lastmod-hook.rb   Sets "last updated" on posts from git history
 ├── _sass/kicad-dark.scss       Dark mode colours (from the KiCad theme)
@@ -72,6 +74,7 @@ everything comes back. The deep, line-by-line guide for board pages is
 │   └── board/                  The board page tools (section 7 and 10)
 ├── docs/HOW-TO-USE-THE-TOOLS.md  Every tool and option on one page (start here)
 ├── docs/board-pages.md         Detailed board page guide
+├── docs/block-diagrams.md      Clickable block diagrams: every setting, and how the code works
 ├── docs/code-blocks.md         Code blocks: download button, file tabs, code from GitHub
 ├── .github/workflows/pages-deploy.yml   Build and deploy to GitHub Pages
 ├── Gemfile                     Ruby gems: jekyll-theme-chirpy ~> 7.2, html-proofer
@@ -569,6 +572,7 @@ More board-specific cases: [`docs/board-pages.md` §8](docs/board-pages.md#8-whe
 | 2026-12-17 | Board page system (`tools/board/`, `board.html`, `board.css`, `board.js`, `docs/board-pages.md`) and the **BEEWATCH MK2 board page**: Blender renders with automatic materials and exposure, 3D model, KiCanvas schematic with scrollable sheet tabs, PCB view following light/dark, 3D exploded stackup, enhanced BOM |
 | 2026-12-18 | **DRL Control** board page; tall boards framed fully in renders |
 | 2026-12-18 | 404 outage from a "Deploy from a branch" Pages build racing the Actions build. Fixed by setting Pages Source to **GitHub Actions** (section 5). This README rewritten as the full rebuild guide |
+| 2026-12-22 | Clickable block diagrams (`_data/diagrams/`, `block-diagram.html`, `docs/block-diagrams.md`) |
 
 Theme: [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) by Cotes Chung, MIT licence
 (see `LICENSE`). Viewer: [KiCanvas](https://kicanvas.org/).

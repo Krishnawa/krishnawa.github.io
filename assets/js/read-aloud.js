@@ -19,7 +19,7 @@
   /* Parts of a post that are not read. */
   var SKIP = [
     'pre', '.highlighter-rouge', '.code-tabs', '.code-header', '.code-source',
-    '.kicanvas-frame', '.kicanvas-bar', 'kicanvas-embed', '.board-page', '.emi-sim',
+    '.kicanvas-frame', '.kicanvas-bar', 'kicanvas-embed', '.board-page', '.emi-sim', '.block-diagram',
     'table', 'script', 'style', 'noscript', 'template', 'svg', 'math', 'mjx-container',
     '.MathJax', '.katex', 'iframe', 'video', 'audio', 'canvas', 'button', 'select',
     'input', 'textarea', 'sup.footnote', '.footnotes', 'figcaption', 'nav', 'aside', '#toc',
