@@ -30,9 +30,11 @@ root.innerHTML = `
 
 <div class="h2" role="heading" aria-level="3">Choose the component values</div>
 <div class="card"><div class="ds"><div class="row" id="ep-tabs" role="group" aria-label="Design to edit"></div>
-<label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label></div>
+<label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label>
+<div class="row dup"><label for="ep-copy">Copy into <select id="ep-copy"></select></label><button id="ep-dup">⧉ Duplicate and edit</button></div>
+<small class="m">Copies these values over the design you pick and opens the copy, so the original stays as it is.</small></div>
 <div id="ep-parts" class="flds"></div>
-<div class="row" style="margin-top:12px"><label for="ep-copy" class="m ds">Copy this design to <select id="ep-copy"></select></label><button id="ep-reset">Reset all designs</button></div></div>
+<div class="row" style="margin-top:12px"><button id="ep-reset">Reset all designs</button></div></div>
 
 <div class="ds"><div class="h2" role="heading" aria-level="3">Compare the designs</div>
 <div class="card"><div class="row" id="ep-show" role="group" aria-label="Designs to show"></div><div class="scr"><table id="ep-tab"></table></div>
@@ -129,7 +131,9 @@ function stopAuto(){sweep=null;touring=false;if(lesson>=0){lesson=-1;capt='Lesso
 $('tabs').innerHTML=[...LET].map((l,i)=>`<button data-i="${i}"><i class="sw" style="background:${col(i)}"></i>${l}</button>`).join('');$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
 $('show').innerHTML=[...LET].map((l,i)=>`<button data-i="${i}"></button>`).join('');$('show').onclick=e=>{const b=e.target.closest('button');if(b){const s=sets[+b.dataset.i];s.show=!s.show;update();save()}};
 $('name').oninput=e=>{if(ai>=0){sets[ai].name=e.target.value;capt='Design '+LET[ai]+': '+sets[ai].name;update();save()}};
-$('copy').innerHTML='<option value="">choose…</option>'+[...LET].map((l,i)=>`<option value="${i}">${l}</option>`).join('');$('copy').onchange=e=>{const i=e.target.value;e.target.value='';if(i==='')return;sets[i]={name:(ai>=0?sets[ai].name:capt).slice(0,24)+' copy',v:{...V},on:{...on},show:true};pick(+i)};
+$('copy').innerHTML=[...LET].map((l,i)=>`<option value="${i}">${l}</option>`).join('');
+// duplicate the values on screen into another slot and open the copy
+$('dup').onclick=()=>{const i=+$('copy').value;if(i===ai)return;sets[i]={name:(ai>=0?sets[ai].name:capt.replace(/^Design .: /,'')).slice(0,23)+' copy',v:{...V},on:{...on},show:true};pick(i)};
 $('reset').onclick=()=>{O={...O0,cls:O.cls};sets=SETS();auto();steps='';gm='all';pick(0)};
 $('auto').onclick=()=>{auto();update();save()};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){gm=b.dataset.g;update()}};
@@ -273,6 +277,7 @@ function update(){
   paint();const pr=(p,f)=>{for(const b of p.querySelectorAll('button'))b.setAttribute('aria-pressed',f(b.dataset))};
   root.querySelectorAll('.vw').forEach(v=>pr(v,q=>q.v==view));pr($('l1'),q=>+q.i==lesson);pr($('l2'),q=>+q.w+100==lesson);pr($('tabs'),q=>+q.i==ai);pr($('show'),q=>sets[q.i].show);pr($('mode'),q=>q.g==gm);
   [...$('show').children].forEach((b,i)=>{b.innerHTML=`<i class="sw" style="background:${col(i)}"></i>${LET[i]} ${esc(sets[i].name)}`});
+  {const c=$('copy');[...c.options].forEach((o,i)=>{o.textContent=LET[i]+(i===ai?' (this one)':' · '+sets[i].name);o.disabled=i===ai});if(document.activeElement!==c&&(+c.value===ai||c.dataset.ai!=ai)){c.value=(ai+1+5)%5;c.dataset.ai=ai}}
   if(document.activeElement!==$('name'))$('name').value=ai>=0?sets[ai].name:'Lesson circuit (pick A to E to edit a design)';$('name').disabled=ai<0;
   $('play').textContent=run?'Pause motion':'Play motion';$('play').setAttribute('aria-pressed',run);$('tour').textContent=touring?'Stop lessons':'▶ Play all lessons';
   $('ct').textContent=capt;$('cx').textContent=capf?capf():'';$('lf').textContent=eng(O.f,'Hz');if($('steps')._h!==steps){$('steps')._h=steps;$('steps').innerHTML=steps}
