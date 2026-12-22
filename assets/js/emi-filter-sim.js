@@ -863,8 +863,9 @@
     [['p', 'LISN + line'], ['n', 'LISN − line'], ['cm', 'Common mode part (V+ + V−)/2'], ['dm', 'Differential part (V+ − V−)/2']].forEach(function (o) { self.specView.appendChild(el('option', { value: o[0], text: o[1] })); });
     this.specView.addEventListener('change', function () { self.renderSpectrum(); });
     ctl.appendChild(el('label', { text: 'Signal ' }, [this.specView]));
+    ctl.appendChild(this.classPicker());
     pg.spectrum.appendChild(ctl);
-    var s1 = section(pg.spectrum, 'Spectrum at the LISN receiver port', 'Every switching harmonic, solved one by one in the full circuit (an exact FFT of the steady state). Grey: the same load with no CMC and no pi filter. Lines: CISPR 25 peak (solid) and average (dashed) limits.');
+    var s1 = section(pg.spectrum, 'Spectrum at the LISN receiver port', 'Every switching harmonic (n × fsw), solved one by one in the full circuit (an exact FFT of the steady state). Each stick is one harmonic; nothing exists between them. Grey: the same load with no CMC and no pi filter. Lines: CISPR 25 peak (solid) and average (dashed) limits of the class you pick. Hover a stick to read its harmonic and level.');
     this.pSpec = plot(s1, { ylabel: 'dBµV', yunit: 'dBµV', height: 330 });
     var s2 = section(pg.spectrum, 'Time domain at the LISN port (two switching periods)', null);
     this.pWave = plot(s2, { xlog: false, xunit: 's', xlabel: 'Time', ylabel: 'mV', height: 220 });
@@ -874,7 +875,7 @@
     this.cisprLine = el('select', { class: 'emi-select', 'aria-label': 'Line' });
     [['p', '+ line'], ['n', '− line']].forEach(function (o) { self.cisprLine.appendChild(el('option', { value: o[0], text: o[1] })); });
     this.cisprLine.addEventListener('change', function () { self.renderCispr(); });
-    c1.insertBefore(el('div', { class: 'emi-ctl' }, [el('label', { text: 'Line ' }, [this.cisprLine])]), c1.firstChild.nextSibling);
+    c1.insertBefore(el('div', { class: 'emi-ctl' }, [el('label', { text: 'Line ' }, [this.cisprLine]), this.classPicker()]), c1.firstChild.nextSibling);
     this.pCispr = plot(c1, { ylabel: 'dBµV', yunit: 'dBµV', height: 330 });
     this.cisprTable = el('div', { class: 'emi-table-wrap' });
     section(pg.cispr, 'Margin per band', null).appendChild(this.cisprTable);
@@ -932,6 +933,22 @@
     sp.appendChild(this.spiceText);
   };
 
+  // CISPR 25 class select, kept in step with the Test tab and every other copy.
+  App.prototype.classPicker = function () {
+    var self = this, sel = el('select', { class: 'emi-select emi-cls', 'aria-label': 'CISPR 25 class' });
+    E.PARAM_BY_ID['ts.cls'].options.forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: 'CISPR 25 ' + o[1] })); });
+    sel.value = String(this.P['ts.cls']);
+    sel.addEventListener('change', function () {
+      self.set('ts.cls', sel.value);
+      if (self.inputs['ts.cls']) self.inputs['ts.cls'].sel.value = sel.value;
+    });
+    return el('label', { text: 'Limits ' }, [sel]);
+  };
+  App.prototype.syncClass = function () {
+    var v = String(this.P['ts.cls']);
+    Array.prototype.forEach.call(this.root.querySelectorAll('.emi-cls'), function (s) { s.value = v; });
+  };
+
   /* ---------- AC rendering ---------- */
 
   App.prototype.limitSegs = function (which) {
@@ -947,6 +964,7 @@
   };
 
   App.prototype.renderAC = function () {
+    this.syncClass();
     this.renderSpectrum(); this.renderCispr(); this.renderAtten(); this.renderComp(); this.renderStab(); this.renderRipple(); this.renderDerived(); this.renderSpice(); this.renderCheck();
     this.setStatus();
   };
@@ -1013,7 +1031,7 @@
         cell(b.worst.pk, b.at.pk) + cell(b.worst.qp, b.at.qp) + cell(b.worst.av, b.at.av) + '<td>' + badge(b.status === 'none' ? 'none' : b.status) + '</td></tr>';
     });
     this.cisprTable.innerHTML = '<table class="emi-table"><thead><tr><th>Band</th><th>Range</th><th>RBW</th><th>Limit pk / QP / avg (dBµV)</th><th>Margin peak</th><th>Margin QP</th><th>Margin avg</th><th>Result</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
-      '<p class="emi-note">Class ' + esc(P['ts.cls']) + ', design margin ' + fix(P['ts.margin'], 3) + ' dB. “Marginal” passes the limit but not your margin. A band with no harmonic in it shows “no signal”.</p>';
+      '<p class="emi-note"><b>Margin</b> = limit − reading, in dB, at the worst harmonic in the band. +6 dB means the noise is half of what is allowed, +20 dB a tenth; 0 dB is on the limit and a negative margin fails. Class ' + esc(P['ts.cls']) + ', your design margin ' + fix(P['ts.margin'], 3) + ' dB: “Marginal” passes the limit but not your margin. A band with no harmonic in it shows “no signal”.</p>';
   };
 
   function badge(st) {
@@ -1281,7 +1299,7 @@
     tiles.push(['All checks', nf ? nf + ' fail, ' + nm + ' marginal' : nm ? nm + ' marginal' : 'all pass', nf ? 'fail' : nm ? 'marginal' : 'pass', 'check']);
     this.verdict.innerHTML = '';
     tiles.forEach(function (t) {
-      var b = el('button', { type: 'button', class: 'emi-tile', html: '<span class="emi-tile-k">' + esc(t[0]) + '</span><span class="emi-tile-v">' + esc(t[1]) + '</span>' + badge(t[2]) });
+      var b = el('button', { type: 'button', class: 'emi-tile', title: t[3] === 'cispr' ? 'Margin = limit − noise at the worst harmonic in a CISPR 25 band. Positive passes; 6 dB or more is a safe target.' : '', html: '<span class="emi-tile-k">' + esc(t[0]) + '</span><span class="emi-tile-v">' + esc(t[1]) + '</span>' + badge(t[2]) });
       b.addEventListener('click', function () { self.showTab(t[3]); self.scrollToPlots(); });
       self.verdict.appendChild(b);
     });

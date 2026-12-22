@@ -12,36 +12,38 @@ const root = document.querySelector('[data-emi-play]');
 if (!root) return;
 root.innerHTML = `
 <div id="ep-top"><div class="h2" role="heading" aria-level="2">EMI filter playground</div>
-<div class="row"><button id="ep-play">Pause motion</button><button id="ep-tour">▶ Play all lessons</button></div></div>
+<div class="row"><label class="cls" for="ep-cls">CISPR 25 <select id="ep-cls" aria-label="CISPR 25 class (average limit)"><option value="5">Class 5 (strictest)</option><option value="4">Class 4</option><option value="3">Class 3</option><option value="2">Class 2</option><option value="1">Class 1</option></select></label><button id="ep-cmp" aria-pressed="true">Designs A–E: on</button><button id="ep-play">Pause motion</button><button id="ep-tour">▶ Play all lessons</button></div></div>
 <div id="ep-stage"><section class="card">
 <div id="ep-res"><div><small class="dm">Between the wires</small><strong id="ep-rD"></strong></div><div><small class="cm">Through the case</small><strong id="ep-rC"></strong></div><div><small id="ep-mh"></small><strong id="ep-rM"></strong></div></div>
+<details class="mx"><summary>What is margin?</summary><p>Margin is how far the noise stays under the CISPR 25 limit: <b>margin = limit − noise</b>, both in dBµV, at the worst switching harmonic inside a protected radio band. <b>+6 dB</b> means the noise is half of what is allowed, <b>+20 dB</b> a tenth. <b>0 dB</b> sits right on the limit, and a <b>negative</b> margin fails the test. Aim for 6 dB or more, because a real measurement can differ from a model by a few dB.</p></details>
 <div class="row vw" role="group" aria-label="Which noise to show"></div>
-<svg id="ep-sch" role="group" aria-label="Animated filter schematic. Tap a part to remove it or put it back."></svg>
-<small>Tap a part to remove it or put it back. Bigger, livelier dots mean more noise current (log scale). Grey dots are the normal supply current.</small>
+<div class="schw"><svg id="ep-sch" role="group" aria-label="Animated filter schematic. Tap a part to remove it or put it back."></svg></div>
+<small>Tap a part to remove it or put it back. On a phone, swipe the circuit sideways. Bigger, livelier dots mean more noise current (log scale). Grey dots are the normal supply current.</small>
 <div id="ep-cap" aria-live="polite"><div class="h3" role="heading" aria-level="4" id="ep-ct"></div><p id="ep-cx"></p></div>
 </section><aside class="card" id="ep-les"><div class="h3" role="heading" aria-level="4">Lessons</div><div class="g" id="ep-l1"></div><div class="h3" role="heading" aria-level="4">Watch a value change</div><div class="g" id="ep-l2"></div></aside></div>
 
 <div class="h2" role="heading" aria-level="3">Auto design from your frequency</div>
-<div class="card"><p>Enter your converter. The tool picks standard values that bring the switching noise under the CISPR 25 Class 5 average limit, and saves them as design E.</p>
+<div class="card"><p>Enter your converter. The tool picks standard values that bring the switching noise under the CISPR 25 <span id="ep-clsn">Class 5</span> average limit (pick the class at the top), and <span id="ep-autoto">saves them as design E</span>.</p>
 <div id="ep-op" class="flds"></div>
 <div class="row" style="margin-top:12px"><button id="ep-auto" class="pri">Calculate my filter</button></div>
 <div id="ep-steps" aria-live="polite"></div></div>
 
 <div class="h2" role="heading" aria-level="3">Choose the component values</div>
-<div class="card"><div class="row" id="ep-tabs" role="group" aria-label="Design to edit"></div>
-<label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label>
+<div class="card"><div class="ds"><div class="row" id="ep-tabs" role="group" aria-label="Design to edit"></div>
+<label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label></div>
 <div id="ep-parts" class="flds"></div>
-<div class="row" style="margin-top:12px"><label for="ep-copy" class="m">Copy this design to <select id="ep-copy"></select></label><button id="ep-reset">Reset all designs</button></div></div>
+<div class="row" style="margin-top:12px"><label for="ep-copy" class="m ds">Copy this design to <select id="ep-copy"></select></label><button id="ep-reset">Reset all designs</button></div></div>
 
-<div class="h2" role="heading" aria-level="3">Compare the designs</div>
+<div class="ds"><div class="h2" role="heading" aria-level="3">Compare the designs</div>
 <div class="card"><div class="row" id="ep-show" role="group" aria-label="Designs to show"></div><div class="scr"><table id="ep-tab"></table></div>
-<small>Noise is checked at the input voltage shown in the graphs, stability at the lowest one. Attenuation and impedance: higher is better. Margin and stability gap: higher is better, and 6 dB or more is a good target.</small></div>
+<small>Noise is checked at the input voltage shown in the graphs, stability at the lowest one. Attenuation and impedance: higher is better. Margin (limit − noise) and stability gap: higher is better, and 6 dB or more is a good target. Below 0 dB fails.</small></div></div>
 
 <div class="h2" role="heading" aria-level="3">Graphs</div>
-<div class="row" style="margin-bottom:8px"><span class="row" id="ep-mode" role="group" aria-label="Designs in the graphs"><button data-g="all">All designs</button><button data-g="one">Selected design only</button></span></div>
+<div class="row ds" style="margin-bottom:8px"><span class="row" id="ep-mode" role="group" aria-label="Designs in the graphs"><button data-g="all">All designs</button><button data-g="one">Selected design only</button></span></div>
 <div class="row vw" role="group" aria-label="Which noise to show in the graphs" style="margin-bottom:8px"></div>
 <div id="ep-key" class="key"></div>
 <div class="gr" id="ep-gr"></div>
+<details class="card hl" id="ep-hl"><summary><b>List every harmonic</b> (selected design, levels in dBµV)</summary><div class="scr"><table><thead><tr><th>Harmonic</th><th>Frequency</th><th>Noise</th><th>Limit</th><th>Margin</th></tr></thead><tbody></tbody></table></div></details>
 
 <div class="h2" role="heading" aria-level="3">What attenuation means in numbers</div>
 <p>Attenuation tells you how many times smaller the noise gets. Decibels are just a short way to write that number.</p>
@@ -61,7 +63,7 @@ const times=d=>{const r=10**(d/20);return r<1?'×'+(1/r).toFixed(1):'÷'+(r>=100
 const parse=t=>{const m=String(t).trim().replace(',','.').match(/^([\d.]+)\s*(meg|[pnuµμmkM]?)/);if(!m||!(+m[1]>0))return NaN;return+m[1]*({p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,'μ':1e-6,m:1e-3,k:1e3,M:1e6,meg:1e6}[m[2]]||1)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),dB=v=>20*Math.log10(Math.max(v,1e-12)*1e6),sg=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1);
 // ---------- data ----------
-const O0={f:1e6,vlo:9,vhi:32,vin:32,vo:3.3,io:1,Cs:1e-11,tgt:6},ON={Lf:1,Cf:1,Cin:1,Cd:1,Cx:1,Lcm:1,Cy:1};
+const O0={f:1e6,vlo:9,vhi:32,vin:32,vo:3.3,io:1,Cs:1e-11,tgt:6,cls:5},ON={Lf:1,Cf:1,Cin:1,Cd:1,Cx:1,Lcm:1,Cy:1};
 const srf=l=>+(1e8/(l/1e-6)**.6).toPrecision(2);
 const BASE={Lf:1e-6,srf:1e8,Cf:1e-5,Cin:1e-5,Cd:2.2e-5,Rd:.3,Cx:2.2e-6,Lcm:1e-5,Cy:2.2e-7};
 const mk=(name,v={},on={})=>({name,v:{...BASE,...v},on:{...ON,...on},show:true});
@@ -74,9 +76,10 @@ const PARTS=[
 ['Cx','X capacitor (Cx)','F',1e-8,2e-5,[1e-7,2.2e-7,4.7e-7,1e-6,2.2e-6,4.7e-6,1e-5]],['Lcm','Common-mode choke (Lcm)','H',1e-6,1e-3,[1e-6,1.8e-6,4.7e-6,1e-5,2.2e-5,4.7e-5,1e-4,2.2e-4,4.7e-4]],
 ['Cy','Y capacitors (Cy), each','F',1e-9,1e-6,[1e-9,4.7e-9,1e-8,4.7e-8,1e-7,2.2e-7,4.7e-7]]];
 const OPS=[['f','Switching frequency','Hz',1e5,5e6,[1e5,2.5e5,4e5,5e5,1e6,1.5e6,2.1e6,3e6]],['vlo','Lowest input voltage','V',5,60,[5,9,12,13.5,24,32,48]],['vhi','Highest input voltage','V',5,60,[5,9,12,13.5,24,32,48]],['vo','Output voltage','V',.8,24,[1.2,1.8,3.3,5,12]],['io','Output current','A',.1,10,[.5,1,2,3,5]],['Cs','Stray capacitance, switch node to case','F',1e-12,1e-10,[5e-12,1e-11,2e-11,5e-11]],['tgt','Margin you want','dB',0,20,[3,6,10]],['vin','Input voltage shown in the graphs','V',5,60,[5,9,12,13.5,24,32,48]]];
-// Class 5 average limits, dBµV
-const LIM=[[1.5e5,3e5,50],[5.3e5,1.8e6,34],[5.9e6,6.2e6,33],[2.6e7,2.8e7,24]],band=f=>LIM.find(l=>f>=l[0]&&f<=l[1]);
-let O={...O0},sets=SETS(),ai=0,V=sets[0].v,on=sets[0].on,view='dm',gm='all',run=!calm,ph=.05,lesson=-1,sweep=null,touring=false,tourT=0,capt='',capf=null,steps='';
+// CISPR 25 average limits below 30 MHz, dBµV: [from, to, Class 5 level, step per class]
+const LIM5=[[1.5e5,3e5,50,10,'LW'],[5.3e5,1.8e6,34,8,'MW'],[5.9e6,6.2e6,33,6,'SW'],[2.6e7,2.8e7,24,6,'CB']];
+let LIM=[];const setLim=c=>{LIM=LIM5.map(l=>[l[0],l[1],l[2]+(5-c)*l[3],l[4]])},band=f=>LIM.find(l=>f>=l[0]&&f<=l[1]),lmw=()=>LIM[1][2];setLim(5);
+let cmp=true,O={...O0},sets=SETS(),ai=0,V=sets[0].v,on=sets[0].on,view='dm',gm='all',run=!calm,ph=.05,lesson=-1,sweep=null,touring=false,tourT=0,capt='',capf=null,steps='';
 // ---------- circuit model ----------
 const lisn=w=>par(C(50),C(0,w*5e-6)),cap=(c,w,esl=1e-9,esr=.005)=>C(esr,w*esl-1/(w*c)),OPEN=C(1e9),SHORT=C(1e-6);
 const coilZ=(l,w,fr,rp=5e3)=>{const cw=1/((2*PI*fr)**2*l);return par(par(add(C(0,w*l),C(.05)),C(0,-1/(w*cw))),C(rp))};
@@ -91,7 +94,7 @@ const amp=(o=O)=>vb(o);
 const D=()=>{const w=2*PI*O.f,h=Math.abs(har(O.io,1)),d=DM(w);return Object.fromEntries(Object.entries(d).map(([k,x])=>[k,ab(x)*h]))},K=()=>{const w=2*PI*O.f,h=Math.abs(har(amp(),1)),d=CM(w);return Object.fromEntries(Object.entries(d).map(([k,x])=>[k,ab(x)*h]))};
 // level at harmonic n for one design. kind: dm, cm or both (added, worst case)
 const level=(n,v,o,kind,op=O)=>{const w=2*PI*op.f*n;return(kind!='cm'?ab(DM(w,v,o).VL)*Math.abs(har(op.io,n,op)):0)+(kind!='dm'?ab(CM(w,v,o).VL)*Math.abs(har(amp(op),n,op)):0)};
-function margin(v,o,kind,op=O){let m=1e9,at=0;for(let n=1;n*op.f<=3e7;n++){const l=band(n*op.f);if(!l)continue;const q=l[2]-dB(level(n,v,o,kind,op));if(q<m){m=q;at=n*op.f}}return at?{m,at,ok:1}:{m:34-dB(level(1,v,o,kind,op)),at:op.f,ok:0}}
+function margin(v,o,kind,op=O){let m=1e9,at=0;for(let n=1;n*op.f<=3e7;n++){const l=band(n*op.f);if(!l)continue;const q=l[2]-dB(level(n,v,o,kind,op));if(q<m){m=q;at=n*op.f}}return at?{m,at,ok:1}:{m:lmw()-dB(level(1,v,o,kind,op)),at:op.f,ok:0}}
 const zconv=(op=O)=>vb(op)**2*.85/(op.vo*op.io);
 const lg=(a,b,n)=>Array.from({length:n+1},(_,i)=>a*(b/a)**(i/n));
 const low=()=>({...O,vin:Math.min(O.vlo,O.vhi,O.vin)});
@@ -109,7 +112,7 @@ function auto(){
   let ok=false;for(const y of[1e-7,2.2e-7,4.7e-7]){v.Cy=y;for(const l of PARTS[7][5]){v.Lcm=l;if(worst('both').m>=M){ok=true;break}}if(ok)break}
   const m=worst('both'),s=stab(v,o,op),fc=1/(2*PI*Math.sqrt(v.Lf*v.Cf*.56));
   sets[4]={name:'Auto design '+eng(op.f,'Hz'),v,o,on:o,show:true};
-  steps=`<ol><li><b>Input capacitor:</b> ${eng(v.Cin,'F')}, so the ripple at the converter stays near ${eng(rip,'V')}.</li><li><b>Noise to remove at ${eng(op.f,'Hz')}:</b> about ${N.toFixed(0)} dBµV before the filter.</li><li><b>Filter inductor and capacitor:</b> ${eng(v.Lf,'H')} with ${eng(v.Cf,'F')}. The corner is ${eng(fc,'Hz')}, ${(op.f/fc).toFixed(0)} times below your switching frequency. Pick an inductor with self-resonance above ${eng(Math.max(10*op.f,1e7),'Hz')} and a rating above ${sig(Math.max(.1,op.vo*op.io/.85/vb(op)*1.5))} A.</li><li><b>Damping:</b> ${eng(v.Cd,'F')} with about ${eng(v.Rd,'Ω')} in series.</li><li><b>Common-mode part:</b> ${eng(v.Lcm,'H')} choke with ${eng(v.Cy,'F')} from each wire to the case.</li></ol><p><b>Result: ${sg(m.m)} dB margin</b> ${m.ok?`at ${eng(m.at,'Hz')} and ${sig(m.vin)} V, the worst point from ${sig(lo)} to ${sig(hi)} V`:'against 34 dBµV (no harmonic falls in a limited band below 30 MHz)'}, stability gap ${s.gap.toFixed(0)} dB. ${m.m>=M?'':'These standard values can’t reach your target. Lower the stray capacitance or add a second filter stage. '}This covers up to 30 MHz only. Confirm it with a measurement.</p>`;
+  steps=`<ol><li><b>Input capacitor:</b> ${eng(v.Cin,'F')}, so the ripple at the converter stays near ${eng(rip,'V')}.</li><li><b>Noise to remove at ${eng(op.f,'Hz')}:</b> about ${N.toFixed(0)} dBµV before the filter.</li><li><b>Filter inductor and capacitor:</b> ${eng(v.Lf,'H')} with ${eng(v.Cf,'F')}. The corner is ${eng(fc,'Hz')}, ${(op.f/fc).toFixed(0)} times below your switching frequency. Pick an inductor with self-resonance above ${eng(Math.max(10*op.f,1e7),'Hz')} and a rating above ${sig(Math.max(.1,op.vo*op.io/.85/vb(op)*1.5))} A.</li><li><b>Damping:</b> ${eng(v.Cd,'F')} with about ${eng(v.Rd,'Ω')} in series.</li><li><b>Common-mode part:</b> ${eng(v.Lcm,'H')} choke with ${eng(v.Cy,'F')} from each wire to the case.</li></ol><p><b>Result: ${sg(m.m)} dB margin</b> ${m.ok?`at ${eng(m.at,'Hz')} and ${sig(m.vin)} V, the worst point from ${sig(lo)} to ${sig(hi)} V`:`against ${lmw()} dBµV (no harmonic falls in a limited band below 30 MHz)`}, stability gap ${s.gap.toFixed(0)} dB. ${m.m>=M?'':'These standard values can’t reach your target. Lower the stray capacitance or add a second filter stage. '}This covers up to 30 MHz only. Confirm it with a measurement.</p>`;
   pick(4);gm='all'}
 // ---------- fields: standard value, typed value, slider ----------
 const fld=c=>`<div class="fld"><label for="ep-t-${c[0]}">${c[1]}</label><div class="pair"><select id="ep-q-${c[0]}" aria-label="${c[1]}, standard values">${c[5].map(x=>`<option value="${x}">${eng(x,c[2])}</option>`).join('')}<option value="">Custom</option></select><input type="text" id="ep-t-${c[0]}" inputmode="text" autocomplete="off" spellcheck="false"></div>${c[0]=='tgt'?'':`<input type="range" id="ep-s-${c[0]}" min="0" max="1000" aria-label="${c[1]}, slider">`}</div>`;
@@ -127,10 +130,12 @@ $('tabs').innerHTML=[...LET].map((l,i)=>`<button data-i="${i}"><i class="sw" sty
 $('show').innerHTML=[...LET].map((l,i)=>`<button data-i="${i}"></button>`).join('');$('show').onclick=e=>{const b=e.target.closest('button');if(b){const s=sets[+b.dataset.i];s.show=!s.show;update();save()}};
 $('name').oninput=e=>{if(ai>=0){sets[ai].name=e.target.value;capt='Design '+LET[ai]+': '+sets[ai].name;update();save()}};
 $('copy').innerHTML='<option value="">choose…</option>'+[...LET].map((l,i)=>`<option value="${i}">${l}</option>`).join('');$('copy').onchange=e=>{const i=e.target.value;e.target.value='';if(i==='')return;sets[i]={name:(ai>=0?sets[ai].name:capt).slice(0,24)+' copy',v:{...V},on:{...on},show:true};pick(+i)};
-$('reset').onclick=()=>{O={...O0};sets=SETS();auto();steps='';gm='all';pick(0)};
+$('reset').onclick=()=>{O={...O0,cls:O.cls};sets=SETS();auto();steps='';gm='all';pick(0)};
 $('auto').onclick=()=>{auto();update();save()};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){gm=b.dataset.g;update()}};
-const save=()=>{try{localStorage.setItem('emi-play:v2',JSON.stringify({O,sets,ai}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('emi-play:v2',JSON.stringify({O,sets,ai,cmp}))}catch(e){}};
+$('cls').onchange=e=>{O.cls=+e.target.value;setLim(O.cls);update();save()};
+$('cmp').onclick=()=>{cmp=!cmp;if(!cmp)gm='one';update();save()};
 // ---------- lessons ----------
 const only=(...k)=>Object.fromEntries(Object.keys(ON).map(q=>[q,k.includes(q)?1:0])),off=(...k)=>Object.fromEntries(Object.keys(ON).map(q=>[q,k.includes(q)?0:1])),W1=()=>2*PI*O.f;
 const LESSONS=[
@@ -141,15 +146,15 @@ const LESSONS=[
 ['Noise leaks to the case','cm',32,{},off('Cy','Lcm'),()=>`The switch node jumps between 0 and ${O.vin} V. Through just ${eng(O.Cs,'F')} of stray capacitance it pushes ${eng(K().I,'A')} into the metal case. This blue current leaves on both wires together, so Lf and Cx can’t catch it.`],
 ['Y capacitors','cm',32,{},off('Lcm'),()=>`Cy connects each wire to the case. It gives the blue current a ${eng(ab(zCy(W1())),'Ω')} shortcut home, so only ${eng(K().ic,'A')} still goes round through the cable. It needs a short, wide connection to a metal case.`],
 ['Common-mode choke','cm',32,{},{...ON},()=>`Blue current flows the same way in both windings, so the magnetic fields add up and the choke acts as ${eng(ab(zLcm(W1())),'Ω')}. Supply current flows in opposite ways, the fields cancel, and it passes freely.`],
-['A choke that is too small','both',32,{Lcm:1.8e-6},{...ON},()=>`At 1.8 µH the choke is only ${eng(ab(zLcm(W1())),'Ω')}. Red noise is well controlled, but blue noise is ${eng(K().VL,'V')}, just over the 50 µV limit (34 dBµV).`],
-['The right size','both',32,{},{...ON},()=>`Changing only the choke to 10 µH brings blue noise down to ${eng(K().VL,'V')}, below the 50 µV limit. Both kinds of noise now pass.`]];
+['A choke that is too small','both',32,{Lcm:1.8e-6},{...ON},()=>`At 1.8 µH the choke is only ${eng(ab(zLcm(W1())),'Ω')}. Red noise is well controlled, but blue noise is ${eng(K().VL,'V')}, ${dB(K().VL)>lmw()?'over':'under'} the ${eng(10**(lmw()/20)*1e-6,'V')} limit (${lmw()} dBµV, Class ${O.cls}).`],
+['The right size','both',32,{},{...ON},()=>`Changing only the choke to 10 µH brings blue noise down to ${eng(K().VL,'V')}, ${dB(K().VL)>lmw()?'still over':'below'} the ${eng(10**(lmw()/20)*1e-6,'V')} limit (${lmw()} dBµV, Class ${O.cls}).`]];
 const SWEEPS=[
 ['Sweep frequency','f',2e5,5e6,'both',32,()=>`At ${eng(O.f,'Hz')}, Lf is ${eng(ab(zLf(W1())),'Ω')} and Cf is ${eng(ab(zCf(W1())),'Ω')}. Watch the dots slide along the attenuation graph: the same parts filter better as frequency rises.`],
 ['Sweep choke','Lcm',1e-6,4.7e-5,'cm',32,()=>`A ${eng(V.Lcm,'H')} choke gives ${eng(ab(zLcm(W1())),'Ω')}. Watch the blue cable current shrink as it grows.`],
 ['Sweep inductor','Lf',1e-7,1e-5,'dm',9,()=>`Lf = ${eng(V.Lf,'H')}. The corner frequency is ${eng(1/(2*PI*Math.sqrt(V.Lf*V.Cf*.56)),'Hz')}. A bigger Lf moves the attenuation curve left, so there is more attenuation at your frequency.`],
 ['Sweep input voltage','vin',9,32,'both',9,()=>`At ${O.vin.toFixed(0)} V the switch is on ${(duty()*100).toFixed(0)} % of the time. Here red noise is worst at low voltage and blue noise at high voltage, so check both ends.`]];
 $('l1').innerHTML=LESSONS.map((l,i)=>`<button data-i="${i}">▶ ${l[0]}</button>`).join('');$('l2').innerHTML=SWEEPS.map((l,i)=>`<button data-w="${i}">▶ ${l[0]}</button>`).join('');
-function start(n,vw,vin,v,o,t,fn){lesson=n;ai=-1;O={...O0,vin};V={...BASE,...v};on={...o};view=vw;gm='one';capt=t;capf=fn}
+function start(n,vw,vin,v,o,t,fn){lesson=n;ai=-1;O={...O0,cls:O.cls,vin};V={...BASE,...v};on={...o};view=vw;gm='one';capt=t;capf=fn}
 function go(i){sweep=null;const l=LESSONS[i];start(i,l[1],l[2],l[3],l[4],l[0],l[5]);if(!calm)run=true;update()}
 function goS(i){touring=false;const s=SWEEPS[i];start(100+i,s[4],s[5],{},{...ON},s[0],s[6]);sweep={k:s[1],a:s[2],b:s[3],t:0,o:s[1]=='f'||s[1]=='vin'};run=true;update()}
 $('l1').onclick=e=>{const b=e.target.closest('button');if(b){touring=false;go(+b.dataset.i)}};$('l2').onclick=e=>{const b=e.target.closest('button');if(b)goS(+b.dataset.w)};
@@ -164,7 +169,7 @@ function el(n,a,p,tx){const e=document.createElementNS(NS,n);for(const k in a)e.
 function txt(p,s,t,str,dl,dp,cls='',c){const[x,y]=P(s,t),d=port?dp:dl;return el('text',{x:x+d[0],y:y+d[1],'text-anchor':d[2]||'start',class:cls,style:c?`fill:var(--${c})`:''},p,str)}
 function box(p,s0,t0,s1,t1,a){const A=P(s0,t0),B=P(s1,t1);return el('rect',{x:Math.min(A[0],B[0]),y:Math.min(A[1],B[1]),width:Math.abs(A[0]-B[0]),height:Math.abs(A[1]-B[1]),...a},p)}
 function build(){
-  const v=$('sch');port=v.parentNode.clientWidth<760;v.innerHTML='';v.setAttribute('viewBox',port?'0 0 424 876':'0 0 1000 362');v.classList.toggle('p',port);lab={};parts={};
+  const v=$('sch');port=false; // always horizontal; on narrow screens the circuit scrolls sidewaysv.innerHTML='';v.setAttribute('viewBox',port?'0 0 424 876':'0 0 1000 362');v.classList.toggle('p',port);lab={};parts={};
   const st={fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round'};
   el('path',{d:pts([[70,WT],[978,WT],[978,WB],[70,WB]]),fill:'none',stroke:'var(--line)','stroke-width':9,'stroke-linejoin':'round'},v);
   const G0=el('g',st,v),L=(...a)=>a.forEach(q=>el('path',{d:pts(q)},G0));
@@ -197,7 +202,7 @@ const GR=[
 ['g3','Attenuation','up','Higher is better',['Find your switching frequency on the bottom axis (the dotted line).','Go up to the curve. The number on the left is how much the noise is reduced.','20 dB = 10 times smaller, 40 dB = 100 times smaller. Below 0 the filter makes noise worse.']],
 ['g4','How each inductor performs at your frequency','up','Higher is better at your frequency',['The left, rising part of the curve is where the coil works as an inductor.','The peak is its self-resonance. To the right of the peak it acts like a capacitor and lets noise through.','A good inductor is high at the dotted line and peaks well to the right of it (10 times or more).']],
 ['g6','Stability','down','Lower curve is better, a bigger gap is better',['The curves are the filter’s output impedance. The dashed black line is the converter’s input impedance.','The curve must stay below the dashed line everywhere, with at least 6 dB (half) between them.','A tall, sharp peak means too little damping: add bulk capacitance, or bring its resistance closer to √(Lf / Cin).']],
-['g2','FFT: noise spectrum at the meter','down','Lower is better',['A square pulse is a stack of sine waves at 1×, 2×, 3×… the switching frequency. Each stick or dot is one of them.','The grey areas are the protected radio bands. The dashed line on top is the limit.','Only points inside a grey area count. They must stay under the dashed line, ideally by 6 dB.']],
+['g2','FFT: noise spectrum at the meter','down','Lower is better',['A square pulse is a stack of sine waves at 1×, 2×, 3×… the switching frequency. Each stick is one of these harmonics, and nothing exists between them.','At a high switching frequency there are few harmonics below 30 MHz (only 30 at 1 MHz), so the plot looks sparse. Lower the switching frequency to see more.','The grey areas are the protected radio bands, the dashed line is the limit for the class you picked. Only sticks inside a grey area count. The gap below the line is the margin: aim for 6 dB.']],
 ['g1','Noise in time','down','Smaller is better',['This is what an oscilloscope would show over two switching cycles.','Compare the peak-to-peak numbers, not the shapes.','The vertical line moves together with the animation above.']],
 ['g5','Impedance of each part (selected design)','both','Inductors: higher. Capacitors: lower.',['Solid lines are inductors, which block noise. Dashed lines are capacitors, which short it.','The gap between solid and dashed at your frequency is what makes the filter work.','Where a dashed line turns upward, the capacitor has become an inductor and stops helping.']],
 ['g7','Margin against choke size (selected design)','up','Higher is better',['Read the common-mode margin for each choke value. The dot is your choke.','Above 0 passes, in the red area fails. Aim for your target line.','Each time the choke doubles you gain at most 6 dB.']]];
@@ -213,9 +218,12 @@ const FT=[[1e4,'10k'],[1e5,'100k'],[1e6,'1M'],[1e7,'10M'],[1e8,'100M']],probe={}
 const red='var(--dm)',blue='var(--cm)',end=(id,t)=>{$('t'+id).textContent=t;$(id).setAttribute('aria-label',t)};
 function wave(v,o){const N=200,H=24,k=[];for(let n=1;n<=H;n++){const w=2*PI*O.f*n,i=har(O.io,n)*Math.SQRT2,u=har(amp(),n)*Math.SQRT2,d=DM(w,v,o),c=CM(w,v,o),q=sinc(n/(H+1));k.push([mul(d.V1,C(i*q)),add(mul(d.VL,C(view=='cm'?0:i*q)),mul(c.VL,C(view=='dm'?0:u*q)))])}
   const A=[],B=[];for(let j=0;j<=N;j++){const T=2*j/N;let x=0,y=0;for(let n=1;n<=H;n++){const c=Math.cos(2*PI*n*T),s=Math.sin(2*PI*n*T),z=k[n-1];x+=z[0][0]*c-z[0][1]*s;y+=z[1][0]*c-z[1][1]*s}A.push(-x);B.push(y)}return[A,B]}
+// table of every harmonic of the selected design: level, limit, margin
+function hlist(nn){const k=$('hl');if(!k||!k.open)return;const rows=nn.map(n=>{const f=n*O.f,l=band(f),d=dB(level(n,V,on,view)),m=l?l[2]-d:null;return`<tr${l?' class="in"':''}><td>${n}×</td><td>${eng(f,'Hz')}</td><td>${d.toFixed(1).replace('-','−')}</td><td>${l?l[3]+' '+l[2]:'–'}</td><td class="${m==null?'':m<0?'dm':'ok'}">${m==null?'–':sg(m)+' dB'}</td></tr>`}).join('');
+  k.querySelector('tbody').innerHTML=rows}
 function charts(){
   // a list of designs to draw: every shown set, or only the selected one
-  const all=gm=='all',LS=all?sets.map((s,i)=>({...s,c:col(i),l:LET[i]})).filter(s=>s.show):[{v:V,on,l:''}],dm=view!='cm',cm=view!='dm',hz=f=>eng(f,'Hz');
+  const all=cmp&&gm=='all',LS=all?sets.map((s,i)=>({...s,c:col(i),l:LET[i]})).filter(s=>s.show):[{v:V,on,l:''}],dm=view!='cm',cm=view!='dm',hz=f=>eng(f,'Hz');
   const cD=s=>all?s.c:red,cC=s=>all?s.c:blue,join=a=>a.filter(Boolean).join(all?'; ':', ')+'.';
   $('key').innerHTML=all?LS.map(s=>`<span><i class="sw" style="background:${s.c}"></i>${s.l} ${esc(s.name)}</span>`).join('')+(view=='both'?'<span class="m">Solid: differential. Dashed: common mode.</span>':''):'<span class="dm"><i class="sw" style="background:var(--dm)"></i>Differential</span><span class="cm"><i class="sw" style="background:var(--cm)"></i>Common mode</span>';
   const none=!LS.length;
@@ -228,12 +236,14 @@ function charts(){
   {const xs=lg(1e3,O.f,240),F=frame('g6',{ylog:1,x0:1e3,x1:O.f,y0:1e-3,y1:1e3,yt:[[1e-3,'1m'],[1e-2,'10m'],[.1,'0.1'],[1,'1'],[10,'10'],[100,'100'],[1e3,'1k']],xt:[[1e3,'1k'],...FT].filter(q=>q[0]<O.f*1.01),xl:'Frequency (Hz)',yl:'Ω'}),zc=zconv(low()),r=LS.map(s=>stab(s.v,s.on)),y=F.y(Math.min(900,zc));
    F.v.innerHTML=F.s+`<rect x="${F.x(O.f/5)}" width="${F.b-F.x(O.f/5)}" y="${F.t}" height="${F.g-F.t}" fill="var(--ink)" opacity=".06"/>`+LS.map((s,i)=>line(F,xs,q=>ab(net(2*PI*q,s.v,s.on).zo),all?s.c:red)+dot(F,r[i].at,r[i].z,all?s.c:red,s.l)).join('')+`<line x1="${F.a}" x2="${F.b}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 4"/><text class="k" x="${F.b-4}" y="${y-6}" text-anchor="end">Converter: ${eng(zc,'Ω')}</text>`;
    end('g6',none?'No design is shown.':`At ${sig(low().vin)} V in, the worst case, the smallest gap is: `+join(LS.map((s,i)=>`${s.l} ${r[i].gap.toFixed(0)} dB ${r[i].gap>=6?'(stable)':'(risk)'}`.trim()))+' The shaded part is above the converter’s control range and is not checked.')}
-  {const x0=Math.min(2e5,O.f*.8),F=frame('g2',{x0,x1:3e7,y0:-40,y1:120,yt:[[-40,'−40'],[0,'0'],[40,'40'],[80,'80'],[120,'120']],xt:FT.slice(1,4).filter(q=>q[0]>=x0),xl:'Frequency (Hz)',yl:'dBµV'}),cl=q=>Math.max(-40,Math.min(120,q));let s=F.s;
+  {const x0=Math.min(2e5,O.f*.8),F=frame('g2',{x0,x1:3e7,y0:-100,y1:120,yt:[[-80,'−80'],[-40,'−40'],[0,'0'],[40,'40'],[80,'80'],[120,'120']],xt:FT.slice(1,4).filter(q=>q[0]>=x0),xl:'Frequency (Hz)',yl:'dBµV'}),cl=q=>Math.max(-100,Math.min(120,q));let s=F.s;
    for(const l of LIM)if(l[1]>x0){const a=F.x(Math.max(x0,l[0]));s+=`<rect x="${a}" width="${Math.max(3,F.x(l[1])-a)}" y="${F.t}" height="${F.g-F.t}" fill="var(--ink)" opacity=".07"/><line x1="${a-2}" x2="${F.x(l[1])+2}" y1="${F.y(l[2])}" y2="${F.y(l[2])}" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="5 3"/>`}
    const nn=[];for(let n=1;n*O.f<=3e7&&n<=300;n++)nn.push(n);
-   if(all)for(const q of LS){const y=nn.map(n=>cl(dB(level(n,q.v,q.on,view))));s+=`<path d="M${nn.map((n,i)=>F.x(n*O.f).toFixed(1)+' '+F.y(y[i]).toFixed(1)).join('L')}" fill="none" stroke="${q.c}" stroke-width="1.6" opacity=".75"/>`+nn.map((n,i)=>n>1&&n<40?`<circle cx="${F.x(n*O.f)}" cy="${F.y(y[i])}" r="2.6" fill="${q.c}"/>`:'').join('')+dot(F,O.f,y[0],q.c,q.l)}
-   else for(const n of nn)for(const[k,c,o]of[['dm',red,-2],['cm',blue,2]]){if(view!='both'&&view!=k)continue;const y=cl(dB(level(n,V,on,k)));if(y>-40)s+=`<line x1="${F.x(n*O.f)+(n<12?o:0)}" x2="${F.x(n*O.f)+(n<12?o:0)}" y1="${F.g}" y2="${F.y(y)}" stroke="${c}" stroke-width="${n<12?3:1.6}"/>`}
-   F.v.innerHTML=s;const r=LS.map(q=>margin(q.v,q.on,view));end('g2',none?'No design is shown.':r[0].ok?'Room left under the limit: '+join(LS.map((q,i)=>`${q.l} ${sg(r[i].m)} dB at ${hz(r[i].at)}`.trim())):`At ${hz(O.f)} no harmonic falls inside a limited band below 30 MHz.`)}
+   // one stick per switching harmonic (n × fsw); designs side by side
+   if(all)LS.forEach((q,j)=>{const off=(j-(LS.length-1)/2)*2.4,y=nn.map(n=>cl(dB(level(n,q.v,q.on,view))));s+=nn.map((n,i)=>y[i]>-100?`<line x1="${F.x(n*O.f)+off}" x2="${F.x(n*O.f)+off}" y1="${F.g}" y2="${F.y(y[i])}" stroke="${q.c}" stroke-width="1.8" opacity=".85"/><circle cx="${F.x(n*O.f)+off}" cy="${F.y(y[i])}" r="2.4" fill="${q.c}"/>`:'').join('')+dot(F,O.f,y[0],q.c,q.l)})
+   else for(const n of nn)for(const[k,c,o]of[['dm',red,-2],['cm',blue,2]]){if(view!='both'&&view!=k)continue;const y=cl(dB(level(n,V,on,k)));if(y>-100)s+=`<line x1="${F.x(n*O.f)+(n<12?o:0)}" x2="${F.x(n*O.f)+(n<12?o:0)}" y1="${F.g}" y2="${F.y(y)}" stroke="${c}" stroke-width="${n<12?3:1.6}"/>`}
+   {let px=-99;for(const n of nn){const x=F.x(n*O.f);if(x-px>26&&n<=12){s+=`<text x="${x}" y="${F.t+10}" text-anchor="middle" class="k">${n}×</text>`;px=x}}}
+   F.v.innerHTML=s;const r=LS.map(q=>margin(q.v,q.on,view));hlist(nn);end('g2',none?'No design is shown.':r[0].ok?'Room left under the limit: '+join(LS.map((q,i)=>`${q.l} ${sg(r[i].m)} dB at ${hz(r[i].at)}`.trim())):`At ${hz(O.f)} no harmonic falls inside a limited band below 30 MHz.`)}
   {const v=$('g1'),w=v.clientWidth||320,h=v.clientHeight||280,a=8,b=w-8,W=LS.map(s=>wave(s.v,s.on)),sh=(h-6)/3,sw=Array.from({length:201},(_,j)=>((j/100%1)+duty()/2)%1<duty()?1:0);
    const strip=(L,i,t)=>{const f=L.flatMap(q=>q[0]),hi=Math.max(...f),lo=Math.min(...f),r=hi-lo||1,y0=i*sh+24,yh=sh-32;return`<text class="k" x="${a}" y="${i*sh+15}">${t}</text>`+L.map(([d,c])=>`<path d="M${d.map((q,j)=>(a+j/200*(b-a)).toFixed(1)+' '+(y0+yh-(q-lo)/r*yh).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2"/>`).join('')},one=all?'':view=='cm'?blue:view=='dm'?red:'var(--ink)';
    v.innerHTML=none?'':strip([[sw,'var(--ink)']],0,`Switch node: 0 to ${sig(O.vin)} V`)+strip(W.map((q,i)=>[q[0],all?LS[i].c:red]),1,'Ripple at the converter'+(all?'':`: ${eng(pk(W[0][0]),'V')} peak to peak`))+strip(W.map((q,i)=>[q[1],all?LS[i].c:one]),2,'At the meter'+(all?'':`: ${eng(pk(W[0][1]),'V')} peak to peak`))+`<line id="ep-cur" data-a="${a}" data-b="${b-a}" y1="20" y2="${h}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
@@ -250,7 +260,7 @@ function table(){const c=[['Lf','Lf','H'],['Cf','Cf','F'],['Lcm','Choke','H'],['
 function lad(id,c,rows,lim){let p=null;$(id).innerHTML=rows.map(([n,v])=>{const d=dB(v),q=p==null?null:p-d,st=q==null?'':Math.abs(q)<.3?'no change':`${times(q)} (${q>0?'−':'+'}${Math.abs(q).toFixed(0)} dB)`;p=d;return`<div><div><span>${n}</span><b>${st}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,d/1.3))}%;background:var(--${c})"></i><span class="lim" style="left:${lim/1.3}%"></span></div><small>${eng(v,'V')} = ${d.toFixed(0).replace('-','−')} dBµV</small></div>`}).join('')}
 $('dbb').innerHTML=[6,20,40,60].map(d=>`<button data-d="${d}">${d} dB</button>`).join('');
 const dbu=()=>{const d=+$('dbs').value,r=10**(d/20);$('dbn').textContent=`${d} dB = ${times(d)}`;$('dbo').textContent=`Noise coming out: ${eng(.013/r,'V')}`+(d>=40?' (too thin to see at true scale)':'');$('dbi').style.width=Math.max(.15,100/r)+'%'};
-$('dbs').oninput=dbu;$('dbb').onclick=e=>{const b=e.target.closest('button');if(b){$('dbs').value=b.dataset.d;dbu()}};
+$('dbs').oninput=dbu;$('hl').addEventListener('toggle',()=>charts());$('dbb').onclick=e=>{const b=e.target.closest('button');if(b){$('dbs').value=b.dataset.d;dbu()}};
 // ---------- update ----------
 function update(){
   const d=D(),c=K();cur={ii:on.Cin?d.ii:0,id:on.Cd?d.id:0,ic:on.Cf?d.ic:0,ix:on.Cx?d.ix:0,iL:d.iL,cy:on.Cy?c.iy:0,cc:c.ic};
@@ -258,13 +268,14 @@ function update(){
   const sd=view!='cm',sc=view!='dm',T=(k,x)=>{if(lab[k])lab[k].textContent=x};
   T('Cx',sd&&on.Cx?eng(d.ix,'A'):'');T('Cf',sd&&on.Cf?eng(d.ic,'A'):'');T('Cd',sd&&on.Cd?eng(d.id,'A'):'');T('Cin',sd&&on.Cin?eng(d.ii,'A'):'');T('Lf',sd&&on.Lf?eng(d.i1,'A'):'');T('Cy',sc&&on.Cy?eng(c.iy,'A'):'');T('Lcm',sc?eng(c.ic,'A'):eng(d.i2,'A'));T('Cs',sc?eng(c.I,'A'):'');if(lab.Lcm)lab.Lcm.style.fill=`var(--${sc?'cm':'dm'})`;
   $('rD').textContent=eng(d.VL,'V');$('rC').textContent=eng(c.VL,'V');const m=margin(V,on,view);$('mh').textContent={both:'Total margin',dm:'Red margin',cm:'Blue margin'}[view];$('rM').textContent=`${sg(m.m)} dB ${m.m>=0?'pass':'fail'}`;$('rM').style.color=`var(--${m.m>=0?'ok':'dm'})`;
+  root.classList.toggle('nocmp',!cmp);$('cmp').textContent='Designs A–E: '+(cmp?'on':'off');$('cmp').setAttribute('aria-pressed',cmp);$('cls').value=O.cls;$('clsn').textContent='Class '+O.cls;$('autoto').textContent=cmp?'saves them as design E':'loads them into the values below';
   paint();const pr=(p,f)=>{for(const b of p.querySelectorAll('button'))b.setAttribute('aria-pressed',f(b.dataset))};
   root.querySelectorAll('.vw').forEach(v=>pr(v,q=>q.v==view));pr($('l1'),q=>+q.i==lesson);pr($('l2'),q=>+q.w+100==lesson);pr($('tabs'),q=>+q.i==ai);pr($('show'),q=>sets[q.i].show);pr($('mode'),q=>q.g==gm);
   [...$('show').children].forEach((b,i)=>{b.innerHTML=`<i class="sw" style="background:${col(i)}"></i>${LET[i]} ${esc(sets[i].name)}`});
   if(document.activeElement!==$('name'))$('name').value=ai>=0?sets[ai].name:'Lesson circuit (pick A to E to edit a design)';$('name').disabled=ai<0;
   $('play').textContent=run?'Pause motion':'Play motion';$('play').setAttribute('aria-pressed',run);$('tour').textContent=touring?'Stop lessons':'▶ Play all lessons';
   $('ct').textContent=capt;$('cx').textContent=capf?capf():'';$('lf').textContent=eng(O.f,'Hz');if($('steps')._h!==steps){$('steps')._h=steps;$('steps').innerHTML=steps}
-  const lim=(band(O.f)||[0,0,34])[2],h=Math.abs(har(amp(),1)),q=o=>ab(CM(W1(),V,o).VL)*h;
+  const lim=(band(O.f)||[0,0,lmw()])[2],h=Math.abs(har(amp(),1)),q=o=>ab(CM(W1(),V,o).VL)*h;
   lad('ladD','dm',[['Red: ripple at the converter',d.V1],['After Lf and Cf',d.V2],['After choke leakage and Cx',d.V3],['On each wire at the meter',d.VL]],lim);
   lad('ladC','cm',[['Blue: with no Cy or choke',q({...on,Cy:0,Lcm:0})],['After Cy',q({...on,Lcm:0})],['After the choke, at the meter',q(on)]],lim);
   table();charts();tick()}
@@ -277,6 +288,6 @@ function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
   requestAnimationFrame(loop)}
 const seen=new Map(),io=new IntersectionObserver(e=>{e.forEach(x=>seen.set(x.target,x.isIntersecting));vis=[...seen.values()].some(Boolean)});io.observe($('sch'));io.observe($('g1'));
 let old=null;try{old=localStorage.getItem('emi-play:v2')}catch(e){}
-auto();steps='';try{const s=JSON.parse(old);if(s&&s.sets.length==5){O={...O0,...s.O};sets=s.sets.map(q=>({name:q.name,v:{...BASE,...q.v},on:{...ON,...q.on},show:q.show}));ai=s.ai>=0?s.ai:0}else ai=0}catch(e){ai=0}
-build();pick(ai);dbu();let lw=$('sch').clientWidth;const ro=new ResizeObserver(()=>{const n=$('sch').clientWidth;if(n!==lw){lw=n;build();update()}});ro.observe($('sch'));requestAnimationFrame(loop);
+auto();steps='';try{const s=JSON.parse(old);if(s&&s.sets.length==5){O={...O0,...s.O};cmp=s.cmp!==false;sets=s.sets.map(q=>({name:q.name,v:{...BASE,...q.v},on:{...ON,...q.on},show:q.show}));ai=s.ai>=0?s.ai:0}else ai=0}catch(e){ai=0}
+setLim(O.cls);build();pick(ai);dbu();let lw=$('sch').clientWidth;const ro=new ResizeObserver(()=>{const n=$('sch').clientWidth;if(n!==lw){lw=n;build();update()}});ro.observe($('sch'));requestAnimationFrame(loop);
 })();

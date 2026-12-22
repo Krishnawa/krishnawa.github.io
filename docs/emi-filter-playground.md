@@ -22,7 +22,8 @@ All in `assets/js/emi-filter-playground.js`:
 | `O0` | Default converter: frequency, voltages, current, stray capacitance, target margin |
 | `BASE`, `SETS` | Default part values and the five designs A to E |
 | `PARTS`, `OPS` | Field labels, slider range and the standard values in each list |
-| `LIM` | CISPR 25 Class 5 average limits |
+| `LIM5`, `setLim(c)`, `LIM` | CISPR 25 Class 5 average limits, the step per class, and the limits of the class in use (`O.cls`) |
+| `cmp` | Designs A–E shown (saved with the designs); off hides every `.ds` element |
 | `auto()` | Auto design. It tries standard values from small to large until the margin is met at the lowest, middle and highest input voltage |
 | `LESSONS`, `SWEEPS`, `GR` | Lessons, sweeps, and the graphs with their reading notes |
 

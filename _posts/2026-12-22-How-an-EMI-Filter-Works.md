@@ -19,6 +19,11 @@ The example below is the input filter of a generic 9–32 V to 3.3 V, 1 A buck r
 1. Press **Play all lessons** for the full tour (about a minute and a half), or tap any part to remove it.
 2. Enter your switching frequency and press **Calculate my filter** to get standard values for your own converter.
 3. Change the values of designs A to E and compare them in the same graphs. Your designs stay in this browser.
+4. Pick the CISPR 25 class at the top (Class 5 is the strictest). Press **Designs A–E: on** to hide the design tabs and work on one filter only.
+
+**Margin** is how far the noise stays under the limit, in dB: margin = limit − noise. +6 dB means the noise is half of what is allowed and +20 dB a tenth. A negative margin fails. Aim for at least 6 dB to cover the spread between parts and test setups.
+
+**Why the spectrum has so few lines.** A converter that switches at 1 MHz only makes noise at 1, 2, 3 … MHz, so there are just 30 harmonics below 30 MHz. Each stick in the spectrum is one of them; open **List every harmonic** under the graphs for the exact numbers. This playground uses ideal parts to keep the lessons clear. The [full simulator](/posts/EMI-Filter-Simulator/) adds parasitics, resonances and the receiver bandwidths.
 
 {% include emi-filter-playground.html %}
 
