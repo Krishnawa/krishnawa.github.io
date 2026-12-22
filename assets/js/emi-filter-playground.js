@@ -18,7 +18,7 @@ root.innerHTML = `
 <details class="mx"><summary>What is margin?</summary><p>Margin is how far the noise stays under the CISPR 25 limit: <b>margin = limit − noise</b>, both in dBµV, at the worst switching harmonic inside a protected radio band. <b>+6 dB</b> means the noise is half of what is allowed, <b>+20 dB</b> a tenth. <b>0 dB</b> sits right on the limit, and a <b>negative</b> margin fails the test. Aim for 6 dB or more, because a real measurement can differ from a model by a few dB.</p></details>
 <div class="row vw" role="group" aria-label="Which noise to show"></div>
 <div class="schw"><svg id="ep-sch" role="group" aria-label="Animated filter schematic. Tap a part to remove it or put it back."></svg></div>
-<small>Tap a part to remove it or put it back. On a phone, swipe the circuit sideways. Bigger, livelier dots mean more noise current (log scale). Grey dots are the normal supply current.</small>
+<small>Tap a part to remove it or put it back. On a phone, turn it sideways or pinch to zoom for a bigger circuit. Bigger, livelier dots mean more noise current (log scale). Grey dots are the normal supply current.</small><details class="mx"><summary>What is “Meter 50 Ω”?</summary><p>It is the test receiver (or spectrum analyser) that measures the noise. In a CISPR 25 test each supply wire goes through a LISN to the metal case, here the ground plane, and the receiver’s <b>50 Ω input</b> sits across the LISN’s measurement port. There is one on each wire. The noise in every graph is the voltage across that 50 Ω, in dBµV. The LISN also gives the wire the same impedance in every lab, so results can be compared.</p></details>
 <div id="ep-cap" aria-live="polite"><div class="h3" role="heading" aria-level="4" id="ep-ct"></div><p id="ep-cx"></p></div>
 </section><aside class="card" id="ep-les"><div class="h3" role="heading" aria-level="4">Lessons</div><div class="g" id="ep-l1"></div><div class="h3" role="heading" aria-level="4">Watch a value change</div><div class="g" id="ep-l2"></div></aside></div>
 
@@ -169,7 +169,8 @@ function el(n,a,p,tx){const e=document.createElementNS(NS,n);for(const k in a)e.
 function txt(p,s,t,str,dl,dp,cls='',c){const[x,y]=P(s,t),d=port?dp:dl;return el('text',{x:x+d[0],y:y+d[1],'text-anchor':d[2]||'start',class:cls,style:c?`fill:var(--${c})`:''},p,str)}
 function box(p,s0,t0,s1,t1,a){const A=P(s0,t0),B=P(s1,t1);return el('rect',{x:Math.min(A[0],B[0]),y:Math.min(A[1],B[1]),width:Math.abs(A[0]-B[0]),height:Math.abs(A[1]-B[1]),...a},p)}
 function build(){
-  const v=$('sch');port=false; // always horizontal; on narrow screens the circuit scrolls sidewaysv.innerHTML='';v.setAttribute('viewBox',port?'0 0 424 876':'0 0 1000 362');v.classList.toggle('p',port);lab={};parts={};
+  const v=$('sch');port=false; // always horizontal; it scales to fit the window
+  v.innerHTML='';v.setAttribute('viewBox',port?'0 0 424 876':'0 0 1000 362');v.classList.toggle('p',port);lab={};parts={};
   const st={fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round'};
   el('path',{d:pts([[70,WT],[978,WT],[978,WB],[70,WB]]),fill:'none',stroke:'var(--line)','stroke-width':9,'stroke-linejoin':'round'},v);
   const G0=el('g',st,v),L=(...a)=>a.forEach(q=>el('path',{d:pts(q)},G0));
