@@ -144,3 +144,16 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play .tkey {display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 8px}
 /* the pinned circuit takes at most a third of the screen */
 .emi-play .schw.pinned #ep-sch {max-height:32vh;width:auto;max-width:100%;margin:0 auto}
+/* tap a value on the schematic to edit it */
+.emi-play #ep-sch .nvg {cursor:pointer}
+.emi-play #ep-sch .nvh {fill:var(--ink);opacity:.06;stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+.emi-play #ep-sch .nvg:hover .nvh, .emi-play #ep-sch .nvg:focus .nvh {opacity:.16}
+.emi-play #ep-sch text.nv {text-decoration:underline dotted}
+.emi-play .ed {position:fixed;z-index:40;left:8px;right:8px;bottom:8px;max-width:440px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:12px 14px}
+.emi-play .ed .edh {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:15px}
+.emi-play .ed .edx {margin:0}
+.emi-play .ed input[type=range] {width:100%;margin:10px 0 6px}
+.emi-play .nvc {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:4px 0 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.emi-play .nvc button {margin:0;padding:3px 8px;font-size:13px;min-height:32px;flex:none;white-space:nowrap}
+.emi-play .nvc button.off {opacity:.45}
+.emi-play .schw.pinned .nvc {margin-right:72px}
