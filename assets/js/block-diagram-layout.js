@@ -5,6 +5,9 @@
  * real positions, and finds a route for every line. It draws nothing:
  * block-diagram.js does that.
  *
+ * A file saved by the BeeBlocks app already says exactly where everything
+ * goes. For those files only placeBlockDiagram, at the end, is used.
+ *
  * Positions are x (from the left) and y (from the top), in pixels.
  * A "gap" is the empty strip between two columns. Gap 1 is right of column 1.
  */
@@ -238,6 +241,37 @@
       return { line, points, label, blockedBy: route.blockedBy };
     });
 
-    return { width: drawingWidth, height: y + EDGE, boxes, wires };
+    return { left: 0, top: 0, width: drawingWidth, height: y + EDGE, boxes, wires };
+  };
+
+  // ---------- Diagrams arranged in BeeBlocks ----------
+  // Every box and line already has its place, so nothing is worked out here.
+  // This only finds how big the drawing is, so that all of it fits.
+
+  window.placeBlockDiagram = function (blocks, lines, textWidth) {
+    const xs = [];
+    const ys = [];
+    const boxes = blocks.map((block) => {
+      const { x, y, width, height } = block;
+      xs.push(x, x + width);
+      ys.push(y, y + height);
+      return { block, x, y, width, height };
+    });
+    const wires = lines.map((line) => {
+      const label = { x: line.labelAt[0], y: line.labelAt[1], align: 'middle' };
+      for (const [x, y] of line.points) {
+        xs.push(x);
+        ys.push(y);
+      }
+      if (line.label) {
+        const half = textWidth(line.label, 'note') / 2;
+        xs.push(label.x - half, label.x + half);
+        ys.push(label.y - 12, label.y + 4);
+      }
+      return { line, points: line.points, label, blockedBy: [] };
+    });
+    const left = Math.min(...xs) - EDGE;
+    const top = Math.min(...ys) - EDGE;
+    return { left, top, width: Math.max(...xs) + EDGE - left, height: Math.max(...ys) + EDGE - top, boxes, wires };
   };
 })();

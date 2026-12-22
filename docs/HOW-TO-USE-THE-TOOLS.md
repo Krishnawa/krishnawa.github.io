@@ -705,6 +705,11 @@ voices come from the internet, so they need no setup (eSpeak voices sound roboti
 A block diagram with buttons above it. The reader picks a mode, and the boxes and lines it uses
 light up. Clicking a box shows what it does.
 
+**With the mouse:** draw it in [BeeBlocks](https://github.com/Krishnawa/BeeBlocks), save it in
+`_data/diagrams/`, and do step 3 below. Its README has a tutorial.
+
+**By hand:**
+
 1. Copy the example: `cp _data/diagrams/example-sensor-logger.yml _data/diagrams/my-project.yml`
 2. Change the boxes, lines and buttons in the copy.
 3. Put it in a post:
