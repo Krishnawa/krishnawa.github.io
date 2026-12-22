@@ -1,0 +1,160 @@
+# BEEWATCH MK2, power architecture.
+# Every line is explained in docs/block-diagrams.md.
+title: BEEWATCH MK2 power architecture
+
+blocks:
+  - id: usb
+    name: USB-C
+    note: 5 V
+    column: 1
+    row: 1
+    info: Powers the watch and charges the battery while it is plugged in.
+
+  - id: charger
+    name: Li-ion charger
+    note: MCP73832
+    column: 1
+    row: 2
+    info: Charges the battery from USB at about 45 mA, up to 4.2 V. A 22 kΩ resistor (R20) sets the current.
+
+  - id: battery
+    name: Li-ion battery
+    note: 3.7 V, 400 mAh
+    column: 1
+    row: 3
+    info: Runs the watch when USB is unplugged. It gives 4.2 V when full and 3.7 V on average.
+
+  - id: switch
+    name: Power switch
+    note: USB or battery
+    column: 2
+    row: 1
+    tall: 2
+    info: Picks the source by itself. With USB plugged in, power comes through diode D2 and MOSFET Q3 disconnects the battery. Without USB, Q3 connects the battery.
+
+  - id: buzzer
+    name: Buzzer
+    note: CL9032A
+    column: 2
+    row: 3
+    info: Gets its power straight from the power switch, with no regulator in between.
+
+  - id: ldo33
+    name: 3.3 V LDO
+    note: ME6217C33M5G, 800 mA
+    column: 3
+    row: 1
+    info: Makes 3.3 V for most of the watch and feeds the 1.8 V LDO. The worst case load is about 408 mA, half of what it can give.
+
+  - id: ldo18
+    name: 1.8 V LDO
+    note: S-1206B18, 250 mA
+    column: 4
+    row: 1
+    info: Makes 1.8 V for the GPS side. MOSFET Q8 after it lets the ESP32-S3 turn off the GPS and the 0.92 V buck together.
+
+  - id: esp32
+    name: ESP32-S3
+    note: main controller
+    column: 4
+    row: 2
+    info: Takes about 8 µA in deep sleep and up to 340 mA while sending over Wi-Fi.
+
+  - id: imu
+    name: MPU6050
+    note: motion sensor
+    column: 4
+    row: 3
+    info: Takes 3.8 mA with the gyroscope and accelerometer on, and 5 µA asleep.
+
+  - id: lcd
+    name: LCD
+    note: GC9A01
+    column: 4
+    row: 4
+    info: The display controller takes about 3 mA and the backlight about 14 mA (both estimates).
+
+  - id: led
+    name: RGB LED
+    note: WS2812B, optional
+    column: 4
+    row: 5
+    info: Takes about 36 mA at full white, and about 0.7 mA even when it is dark (both estimates).
+
+  - id: buck
+    name: 0.92 V buck
+    note: LTC3549EDCB, 250 mA
+    column: 5
+    row: 1
+    info: Makes 0.92 V for the GPS core from the 1.8 V rail.
+
+  - id: gps
+    name: GPS
+    note: RYS8830
+    column: 5
+    row: 3
+    info: Needs both 1.8 V and 0.92 V. It takes 8.2 mA while tracking and 11.5 mA while searching for satellites.
+
+lines:
+  - connect: usb > switch
+    label: 5 V
+  - connect: usb > charger
+  - connect: charger > battery
+  - connect: battery > switch
+    label: 3.7–4.2 V
+  - connect: switch > buzzer
+  - connect: switch > ldo33
+    label: 3.7–5 V
+  - connect: ldo33 > ldo18
+    label: 3.3 V
+  - connect: ldo33 > esp32
+  - connect: ldo33 > imu
+  - connect: ldo33 > lcd
+  - connect: ldo33 > led
+  - connect: ldo18 > buck
+    label: 1.8 V
+  - connect: ldo18 > gps
+    label: 1.8 V
+  - connect: buck > gps
+    label: 0.92 V
+
+switches:
+  - name: Power from
+    start: Battery
+    modes:
+      - name: USB
+        path:
+          - usb > switch
+          - usb > charger > battery
+        screen:
+          - "Source: USB, 5 V"
+          - Battery charging at 45 mA
+      - name: Battery
+        path: battery > switch
+        screen:
+          - "Source: battery"
+          - 3.7 V, 400 mAh
+
+  - name: Follow the power to
+    modes:
+      - name: 3.3 V parts
+        path:
+          - switch > ldo33 > esp32
+          - ldo33 > imu
+          - ldo33 > lcd
+          - ldo33 > led
+        screen:
+          - 3.3 V rail
+          - 800 mA max
+      - name: GPS
+        path:
+          - switch > ldo33 > ldo18 > gps
+          - ldo18 > buck > gps
+        screen:
+          - 1.8 V and 0.92 V rails
+          - 250 mA max each
+      - name: Buzzer
+        path: switch > buzzer
+        screen:
+          - No regulator
+          - about 40 mA beeping

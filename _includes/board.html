@@ -103,12 +103,16 @@
     <!-- Block diagram -->
     <section class="board-panel" role="tabpanel" id="{{ _bd_name }}-panel-block" aria-labelledby="{{ _bd_name }}-tab-block" data-panel="block-diagram">
       {%- for d in b.block_diagrams %}
+      {%- if d.diagram %}
+      {% include block-diagram.html name=d.diagram %}
+      {%- else %}
       <figure class="board-diagram">
         <figcaption>{{ d.title }} <a href="{{ d.source }}" target="_blank" rel="noopener">source</a></figcaption>
         <div class="board-paper">
           <img src="{{ d.src | relative_url }}" alt="{{ b.title }} {{ d.title | downcase }} block diagram">
         </div>
       </figure>
+      {%- endif %}
       {%- endfor %}
     </section>
     {%- endif %}

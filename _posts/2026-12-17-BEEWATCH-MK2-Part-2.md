@@ -42,7 +42,7 @@ On the other hand, the **Functional Block Diagram** illustrates how the differen
 
 Since this is a smartwatch, the primary power source is a 3.7V Li-ion battery with a capacity of 250mAh. To charge the battery, I've included a dedicated Li-ion battery charger circuit. A USB Type-C connector is used for both battery charging and programming the device.
 
-The buzzer is powered directly from the battery. The main controller (ESP32-S3), gyroscope sensor (MPU6050), LCD display, and optional RGB LED (WS2812B) are powered through a 3.3V regulator (ME6217C33M5G), which has a maximum output current rating of 800mA.
+The buzzer is powered directly from the output of the power switch, which is the battery voltage when USB is unplugged. The main controller (ESP32-S3), gyroscope sensor (MPU6050), LCD display, and optional RGB LED (WS2812B) are powered through a 3.3V regulator (ME6217C33M5G), which has a maximum output current rating of 800mA.
 
 The GPS module requires two additional voltage rails: 1.8V and 0.92V. For these, I've used an LDO regulator (S-1206B18-M3T1G) and a buck converter (LTC3549EDCB), respectively. Both regulators can supply up to 250mA of current.
 
