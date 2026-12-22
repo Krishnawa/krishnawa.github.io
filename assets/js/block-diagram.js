@@ -34,9 +34,22 @@
     return Array.isArray(value) ? value : [value];
   }
 
+  // Turns [120, 60] into two numbers, or gives back null if it isn't that.
+  function toPoint(value) {
+    const isPoint = Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+    return isPoint ? value : null;
+  }
+
   // ---------- 1. Read the settings ----------
 
+  // Files saved by the BeeBlocks app give each block an exact place (x and y).
+  // Files written by hand give a column and a row.
+  function hasExactPlaces(settings) {
+    return toList(settings.blocks).some((item) => item && item.x !== undefined);
+  }
+
   function readBlocks(settings, problems) {
+    const exact = hasExactPlaces(settings);
     const blocks = [];
     toList(settings.blocks).forEach((item, i) => {
       const entry = item || {};
@@ -48,21 +61,28 @@
         problems.push(`Block "${name || i + 1}" needs a whole number from 1 to 50 for "${key}".`);
         return 1;
       };
+      const size = (key, usual) => {
+        if (Number.isFinite(entry[key])) return entry[key];
+        problems.push(`Block "${name || i + 1}" needs a number for "${key}". Open the file in BeeBlocks and save it again.`);
+        return usual;
+      };
       if (!name) problems.push(`Block ${i + 1} has no name.`);
       const block = {
         id: toText(entry.id) || name,
         name,
         note: toText(entry.note),
         info: toText(entry.info),
-        column: wholeNumber('column'),
-        row: wholeNumber('row'),
-        wide: wholeNumber('wide', 1),
-        tall: wholeNumber('tall', 1),
       };
+      Object.assign(block, exact ? {
+        x: size('x', 0), y: size('y', 0), width: size('width', 120), height: size('height', 56),
+      } : {
+        column: wholeNumber('column'), row: wholeNumber('row'), wide: wholeNumber('wide', 1), tall: wholeNumber('tall', 1),
+      });
       for (const other of blocks) {
         if (other.id.toLowerCase() === block.id.toLowerCase()) {
           problems.push(`Two blocks are called "${block.id}". Give each one its own id.`);
         }
+        if (exact) continue;
         const apart = block.column >= other.column + other.wide || other.column >= block.column + block.wide
           || block.row >= other.row + other.tall || other.row >= block.row + block.tall;
         if (!apart) problems.push(`"${block.name}" and "${other.name}" are in the same place. Change a column or row.`);
@@ -80,6 +100,7 @@
   }
 
   function readLines(settings, blocks, problems) {
+    const exact = hasExactPlaces(settings);
     const lines = [];
     toList(settings.lines).forEach((item, i) => {
       const entry = item || {};
@@ -96,7 +117,16 @@
         problems.push(`Line "${text}" joins a block to itself.`);
         return;
       }
-      lines.push({ from, to, label: toText(entry.label), arrow: parts[2].trim() });
+      const line = { from, to, label: toText(entry.label), arrow: parts[2].trim() };
+      if (exact) {
+        line.points = toList(entry.points).map(toPoint);
+        line.labelAt = toPoint(entry.label_at) || line.points[0];
+        if (line.points.length < 2 || line.points.includes(null)) {
+          problems.push(`Line "${text}" has no route yet. Open the file in BeeBlocks and save it again.`);
+          return;
+        }
+      }
+      lines.push(line);
     });
     return lines;
   }
@@ -215,7 +245,8 @@
       return;
     }
 
-    const layout = window.arrangeBlockDiagram(blocks, lines, makeRuler(holder));
+    const arrange = hasExactPlaces(settings) ? window.placeBlockDiagram : window.arrangeBlockDiagram;
+    const layout = arrange(blocks, lines, makeRuler(holder));
     for (const { line, blockedBy } of layout.wires) {
       if (blockedBy.length === 0) continue;
       problems.push(`The line from "${line.from.id}" to "${line.to.id}" passes behind "${blockedBy[0].name}". Move one of them to another row or column.`);
@@ -230,7 +261,7 @@
       <div class="bd-controls"><div class="bd-switches">${drawSwitches(switches)}</div>
         ${hasScreen ? '<div class="bd-screen" aria-live="polite"></div>' : ''}</div>
       <div class="bd-scroll">
-        <svg viewBox="0 0 ${width} ${Math.ceil(layout.height)}" role="group" aria-label="${safe(title)}, block diagram"
+        <svg viewBox="${layout.left} ${layout.top} ${width} ${Math.ceil(layout.height)}" role="group" aria-label="${safe(title)}, block diagram"
           style="width:${width}px;min-width:${Math.round(width * 0.8)}px">
           <g class="bd-lines">${layout.wires.map(drawWire).join('')}</g>
           ${layout.boxes.map(drawBox).join('')}
