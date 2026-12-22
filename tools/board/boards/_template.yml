@@ -42,9 +42,14 @@ downloads:                        # paths inside kicad_dir; delete any you don't
     file: plots/MY BOARD__Assembly.pdf
     icon: fas fa-file-pdf
 
-block_diagrams:                   # paths from the top of the repo; [] for none
+# Clickable block diagram. The first run makes _data/diagrams/my-board.yml for
+# you to fill in (docs/block-diagrams.md explains it). No diagram: write
+#     block_diagrams: []
+# A picture instead: replace the "diagram:" line with a path in the repo, like
+#     file: Block diagrams/MY BOARD.svg
+block_diagrams:
   - title: Block diagram
-    file: Block diagrams/MY BOARD.svg
+    diagram: my-board             # use a different name for every board
 
 post:
   date: 2027-01-01 20:00:00 +0530

@@ -26,6 +26,13 @@ the boxes size themselves and the lines find their own way.
 
 To see the example, run `bundle exec jekyll s --drafts` and open **Block diagram example**.
 
+### On a board page
+
+A board page has a **Block diagram** tab. New boards get one by themselves: the board template has a
+`diagram:` line, and the first run of `make-board.sh` makes a small starter file in
+`_data/diagrams/` for you to fill in. KiCad files don't say what the blocks are, so the diagram
+can't be drawn from them. See [`board-pages.md`](board-pages.md), section 3.
+
 ## The settings file
 
 It has four parts: the title, the boxes, the lines and the buttons. The spaces at the start of a
@@ -128,7 +135,7 @@ You only need this to change how the tool itself behaves.
 | `_includes/block-diagram.html` | Finds the settings file and puts its contents on the page for the browser |
 | `assets/js/block-diagram.js` | Reads the settings, lists mistakes, draws everything, and lights up the right parts after each click |
 | `assets/js/block-diagram-layout.js` | Turns columns and rows into real positions, and picks a route for every line |
-| `assets/css/block-diagram.css` | Colours and sizes. The green of a lit path is `--bd-on` at the top, once for light mode and twice for dark mode |
+| `assets/css/block-diagram.css` | Colours and sizes. They all come from the blog's theme: a lit path (`--bd-on`) is the blog's link blue, in light and dark mode |
 
 What happens when a page opens:
 
@@ -138,4 +145,4 @@ What happens when a page opens:
 3. `block-diagram-layout.js` measures the text to size each column, then routes the lines. A line
    goes straight if it can. If not, it turns in the empty strip between two columns.
 4. The page is drawn once. After that, a click only changes which parts have the `bd-on` label,
-   and the CSS file colours those green.
+   and the CSS file colours those blue.

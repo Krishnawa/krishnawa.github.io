@@ -20,6 +20,7 @@ import argparse
 import csv
 import datetime
 import io
+import json
 import os
 import re
 import shutil
@@ -541,6 +542,23 @@ def human_size(n):
         n /= 1024.0
 
 
+def start_diagram(name, board_title):
+    """Make a starter for a clickable block diagram, if there is no file yet.
+    An existing file is never changed."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        fail("diagram: '%s' can only have letters, numbers, - and _" % name)
+    path = os.path.join(BLOG, "_data", "diagrams", name + ".yml")
+    if os.path.exists(path):
+        return
+    with open(os.path.join(BLOG, "tools", "board", "diagram-starter.yml")) as f:
+        starter = f.read()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        # json.dumps puts the title in quotes, so a ":" in it is safe
+        f.write(starter.replace("MY BOARD", json.dumps(board_title, ensure_ascii=False)))
+    say("Made a starter block diagram: _data/diagrams/%s.yml. Fill it in before you publish." % name)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Make or refresh a board page.")
     ap.add_argument("board", help="name of a file in tools/board/boards/, without .yml")
@@ -627,7 +645,8 @@ def main():
     diagrams = []
     for i, d in enumerate(cfg.get("block_diagrams") or []):
         if d.get("diagram"):  # a clickable one, from _data/diagrams/
-            diagrams.append({"title": d.get("title", ""), "diagram": d["diagram"]})
+            start_diagram(str(d["diagram"]), cfg["title"])
+            diagrams.append({"title": d.get("title", ""), "diagram": str(d["diagram"])})
             say("Block diagram: %s (clickable)" % d.get("title", d["diagram"]))
             continue
         ext = os.path.splitext(d["file"])[1].lower()
