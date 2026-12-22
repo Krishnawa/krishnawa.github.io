@@ -14,7 +14,11 @@ A buck converter makes two kinds of noise, and each needs its own filter:
 - **Differential mode** flows between V+ and V−. The converter takes its input current in gulps. The **pi filter** and the **X capacitor** deal with it.
 - **Common mode** leaves on both wires together and comes back through the metal case. The fast switch node pushes it out through a few picofarads of stray capacitance. The **Y capacitors** and the **common mode choke** deal with it.
 
-The example below is the input filter of a 9–32 V to 3.3 V, 1 A buck running at 1 MHz. Press **Play all lessons** for the full tour (about a minute and a half), or tap any part to remove it and see what gets worse.
+The example below is the input filter of a generic 9–32 V to 3.3 V, 1 A buck running at 1 MHz.
+
+1. Press **Play all lessons** for the full tour (about a minute and a half), or tap any part to remove it.
+2. Enter your switching frequency and press **Calculate my filter** to get standard values for your own converter.
+3. Change the values of designs A to E and compare them in the same graphs. Your designs stay in this browser.
 
 {% include emi-filter-playground.html %}
 
@@ -30,20 +34,26 @@ So 20 dB is 10 times smaller, 40 dB is 100 times and 60 dB is 1000 times.
 
 $$ Z_L = 2\pi f L \qquad Z_C = \frac{1}{2\pi f C} $$
 
-**Pi filter.** L1 and C13 start to work above their corner frequency:
+**Pi filter.** The filter inductor $L_f$ and capacitor $C_f$ start to work above their corner frequency:
 
-$$ f_0 = \frac{1}{2\pi\sqrt{L_1 C_{13}}} \qquad A \approx 20\,\log_{10}\left(\left(\frac{f}{f_0}\right)^2 - 1\right) $$
+$$ f_0 = \frac{1}{2\pi\sqrt{L_f C_f}} \qquad A \approx 20\,\log_{10}\left(\left(\frac{f}{f_0}\right)^2 - 1\right) $$
 
 With 1 µH and 5.6 µF (10 µF after DC-bias loss), $f_0$ is 67 kHz and the attenuation at 1 MHz is about 47 dB. The playground shows about 49 dB, because it also counts the capacitor's lead inductance and how the parts load each other.
 
 **Common mode choke.** The Y capacitors set the noise voltage, and the choke divides it against the LISN:
 
-$$ V_{LISN} = V_Y \cdot \frac{|Z_{LISN}|}{|Z_{LISN} + Z_{L4}|} $$
+$$ V_{LISN} = V_Y \cdot \frac{|Z_{LISN}|}{|Z_{LISN} + Z_{choke}|} $$
 
 At 1 MHz a 1.8 µH choke is only about 11 Ω, but 10 µH is about 63 Ω. That is why changing this one part turns a fail into a pass here.
 
+**Stability.** A converter takes more current when its input voltage drops, so it behaves like a negative resistance. The filter's output impedance must stay well below it:
+
+$$ |Z_{out}| \ll |Z_{in}| = \frac{V_{in}^2\,\eta}{P_{out}} $$
+
+A gap of 6 dB or more is the usual rule, checked at the lowest input voltage.
+
 ## What it leaves out
 
-This is a learning tool. It stops at 30 MHz, because above that the board layout decides the result. The 10 pF of stray capacitance, the 10 ns edges and the DC-bias losses are assumed values.
+This is a learning tool. It stops at 30 MHz, because above that the board layout decides the result. The 10 pF of stray capacitance, the 10 ns edges and the DC-bias losses are assumed values, and so are the parts the auto design picks from: check the current rating, voltage rating and self-resonance of the real ones.
 
 To design a real filter, use the [EMI Filter Simulator]({% post_url 2026-12-20-EMI-Filter-Simulator %}), then confirm it with a pre-scan.
