@@ -12,12 +12,12 @@ const root = document.querySelector('[data-emi-play]');
 if (!root) return;
 root.innerHTML = `
 <div id="ep-top"><div class="h2" role="heading" aria-level="2">EMI filter playground</div>
-<div class="row"><label class="cls" for="ep-cls">CISPR 25 <select id="ep-cls" aria-label="CISPR 25 class (average limit)"><option value="5">Class 5 (strictest)</option><option value="4">Class 4</option><option value="3">Class 3</option><option value="2">Class 2</option><option value="1">Class 1</option></select></label><button id="ep-cmp" aria-pressed="true">Designs A–E: on</button><button id="ep-play">Pause motion</button><button id="ep-tour">▶ Play all lessons</button></div></div>
+<div class="row"><label class="cls" for="ep-cls">CISPR 25 <select id="ep-cls" aria-label="CISPR 25 class (average limit)"><option value="5">Class 5 (strictest)</option><option value="4">Class 4</option><option value="3">Class 3</option><option value="2">Class 2</option><option value="1">Class 1</option></select></label><button id="ep-cmp" aria-pressed="true">Designs A–E: on</button><button id="ep-pin" aria-pressed="false">📌 Pin circuit: off</button><button id="ep-play">Pause motion</button><button id="ep-tour">▶ Play all lessons</button></div></div>
 <div id="ep-stage"><section class="card">
 <div id="ep-res"><div><small class="dm">Between the wires</small><strong id="ep-rD"></strong></div><div><small class="cm">Through the case</small><strong id="ep-rC"></strong></div><div><small id="ep-mh"></small><strong id="ep-rM"></strong></div></div>
 <details class="mx"><summary>What is margin?</summary><p>Margin is how far the noise stays under the CISPR 25 limit: <b>margin = limit − noise</b>, both in dBµV, at the worst switching harmonic inside a protected radio band. <b>+6 dB</b> means the noise is half of what is allowed, <b>+20 dB</b> a tenth. <b>0 dB</b> sits right on the limit, and a <b>negative</b> margin fails the test. Aim for 6 dB or more, because a real measurement can differ from a model by a few dB.</p></details>
 <div class="row vw" role="group" aria-label="Which noise to show"></div>
-<div class="schw"><svg id="ep-sch" role="group" aria-label="Animated filter schematic. Tap a part to remove it or put it back."></svg></div>
+<div class="schp"><div class="schw"><button class="unpin" type="button" aria-label="Unpin the circuit">Unpin ✕</button><svg id="ep-sch" role="group" aria-label="Animated filter schematic. Tap a part to remove it or put it back."></svg></div></div>
 <small>Tap a part to remove it or put it back. On a phone, turn it sideways or pinch to zoom for a bigger circuit. Bigger, livelier dots mean more noise current (log scale). Grey dots are the normal supply current.</small><details class="mx"><summary>What is “Meter 50 Ω”?</summary><p>It is the test receiver (or spectrum analyser) that measures the noise. In a CISPR 25 test each supply wire goes through a LISN to the metal case, here the ground plane, and the receiver’s <b>50 Ω input</b> sits across the LISN’s measurement port. There is one on each wire. The noise in every graph is the voltage across that 50 Ω, in dBµV. The LISN also gives the wire the same impedance in every lab, so results can be compared.</p></details>
 <div id="ep-cap" aria-live="polite"><div class="h3" role="heading" aria-level="4" id="ep-ct"></div><p id="ep-cx"></p></div>
 </section><aside class="card" id="ep-les"><div class="h3" role="heading" aria-level="4">Lessons</div><div class="g" id="ep-l1"></div><div class="h3" role="heading" aria-level="4">Watch a value change</div><div class="g" id="ep-l2"></div></aside></div>
@@ -39,7 +39,7 @@ root.innerHTML = `
 <div class="row" style="margin-top:12px"><button id="ep-reset">Reset all designs</button></div></div>
 
 <div class="ds"><div class="h2" role="heading" aria-level="3">Compare the designs</div>
-<div class="card"><div class="row" id="ep-show" role="group" aria-label="Designs to show"></div><div class="scr"><table id="ep-tab"></table></div>
+<div class="card"><div class="row" id="ep-show" role="group" aria-label="Designs to show"></div><div class="tkey" aria-label="Arrow legend"><span><b class="g">▲</b> green: higher is better</span><span><b class="r">▼</b> red: lower is worse</span><span class="m">Part values have no arrows: there is no better direction (a bigger part filters more but costs size and money).</span></div><div class="scr"><table id="ep-tab"></table></div>
 <small>Noise is checked at the input voltage shown in the graphs, stability at the lowest one. Attenuation and impedance: higher is better. Margin (limit − noise) and stability gap: higher is better, and 6 dB or more is a good target. Below 0 dB fails.</small></div></div>
 
 <div class="h2" role="heading" aria-level="3">Graphs</div>
@@ -83,7 +83,7 @@ const OPS=[['f','Switching frequency','Hz',1e5,5e6,[1e5,2.5e5,4e5,5e5,1e6,1.5e6,
 // CISPR 25 average limits below 30 MHz, dBµV: [from, to, Class 5 level, step per class]
 const LIM5=[[1.5e5,3e5,50,10,'LW'],[5.3e5,1.8e6,34,8,'MW'],[5.9e6,6.2e6,33,6,'SW'],[2.6e7,2.8e7,24,6,'CB']];
 let LIM=[];const setLim=c=>{LIM=LIM5.map(l=>[l[0],l[1],l[2]+(5-c)*l[3],l[4]])},band=f=>LIM.find(l=>f>=l[0]&&f<=l[1]),lmw=()=>LIM[1][2];setLim(5);
-let cmp=true,O={...O0},sets=SETS(),ai=0,V=sets[0].v,on=sets[0].on,view='dm',gm='all',run=!calm,ph=.05,lesson=-1,sweep=null,touring=false,tourT=0,capt='',capf=null,steps='';
+let pin=false,nv={},cmp=true,O={...O0},sets=SETS(),ai=0,V=sets[0].v,on=sets[0].on,view='dm',gm='all',run=!calm,ph=.05,lesson=-1,sweep=null,touring=false,tourT=0,capt='',capf=null,steps='';
 // ---------- circuit model ----------
 const lisn=w=>par(C(50),C(0,w*5e-6)),cap=(c,w,esl=1e-9,esr=.005)=>C(esr,w*esl-1/(w*c)),OPEN=C(1e9),SHORT=C(1e-6);
 const coilZ=(l,w,fr,rp=5e3)=>{const cw=1/((2*PI*fr)**2*l);return par(par(add(C(0,w*l),C(.05)),C(0,-1/(w*cw))),C(rp))};
@@ -148,6 +148,12 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(b){gm=b.dataset.g;up
 const save=()=>{try{localStorage.setItem('emi-play:v2',JSON.stringify({O,sets,ai,cmp}))}catch(e){}};
 $('cls').onchange=e=>{O.cls=+e.target.value;setLim(O.cls);update();save()};
 $('cmp').onclick=()=>{cmp=!cmp;if(!cmp)gm='one';update();save()};
+// pin: keep the circuit at the top of the screen while the rest of the playground scrolls under it
+{const P=root.querySelector('.schp'),W=root.querySelector('.schw'),set=x=>{pin=x;try{localStorage.setItem('emi-play:pin',x?'1':'0')}catch(e){}$('pin').setAttribute('aria-pressed',x);$('pin').textContent='📌 Pin circuit: '+(x?'on':'off');place()};
+ const place=()=>{const r=P.getBoundingClientRect(),R=root.getBoundingClientRect(),tb=document.getElementById('topbar-wrapper')||document.getElementById('topbar'),t=Math.max(0,tb?tb.getBoundingClientRect().bottom:0),h=W.offsetHeight,go=pin&&r.top<t&&R.bottom>t+h+60;
+  if(go){P.style.height=P.offsetHeight+'px';W.classList.add('pinned');Object.assign(W.style,{top:t+'px',left:r.left+'px',width:r.width+'px'})}else if(W.classList.contains('pinned')){W.classList.remove('pinned');W.removeAttribute('style');P.style.height=''}};
+ try{pin=localStorage.getItem('emi-play:pin')=='1'}catch(e){}
+ $('pin').onclick=()=>set(!pin);W.querySelector('.unpin').onclick=()=>set(false);addEventListener('scroll',place,{passive:true});addEventListener('resize',place);set(pin)}
 // ---------- lessons ----------
 const only=(...k)=>Object.fromEntries(Object.keys(ON).map(q=>[q,k.includes(q)?1:0])),off=(...k)=>Object.fromEntries(Object.keys(ON).map(q=>[q,k.includes(q)?0:1])),W1=()=>2*PI*O.f;
 const LESSONS=[
@@ -197,6 +203,8 @@ function build(){
   part('Lcm','Common-mode choke',[[284,RT-16,360,RB+16]],(q,g)=>{q(coil(290,RT,1),coil(290,RB,-1),[[294,126],[350,126]],[[294,234],[350,234]]);txt(g,322,180,'Lcm',[0,-4,'middle'],[0,-4,'middle']);lab.Lcm=txt(g,322,180,'',[0,16,'middle'],[0,17,'middle'],'v')});
   part('Lf','Filter inductor',[[534,RT-34,610,RT+34]],(q,g)=>{q(coil(540,RT,1));txt(g,572,RT,'Lf',[0,24,'middle'],[18,-3]);lab.Lf=txt(g,572,RT,'',[0,42,'middle'],[18,17],'v','dm')});
   box(v,810,86,912,274,{rx:6,fill:'var(--ink)'});
+  // the value of each part, written next to it and kept up to date in update()
+  nv={};for(const[k,x,y,a]of[['Cx',208,150,'start'],['Cf',508,150,'start'],['Cd',654,150,'start'],['Cin',740,150,'start'],['Lcm',322,156,'middle'],['Lf',572,86,'middle'],['Cy',442,96,'start']])nv[k]=el('text',{x,y,'text-anchor':a,class:'nv'},v);
   const bt=(t,d)=>{const e=txt(v,872,180,t,[0,d,'middle'],[0,d,'middle'],'v');e.style.fill='var(--bg)';return e};bt('Converter',-12);lab.sw=bt('',12);
   L([[912,180],[938,180]],[[946,180],[978,180]],[[938,167],[938,193]],[[946,167],[946,193]]);lab.Cs=txt(v,942,180,'',[-4,-26,'middle'],[-20,5,'end'],'v','cm');txt(v,942,180,'stray',[0,-42,'middle'],[20,5]);
   wpath={};const F=(id,kind,a)=>{const e=el('path',{d:pts(a)+(id=='DC'?'':'Z'),fill:'none',stroke:'none'},v);wpath[id]={e,kind,len:e.getTotalLength(),k:kind=='cm'?id.slice(0,-1):id}};
@@ -289,8 +297,10 @@ function charts(){
 }
 for(const id of['g3','g4','g5','g6','g2','g7']){const v=$(id),mv=e=>{const F=v._F,r=v.getBoundingClientRect(),q=Math.max(0,Math.min(1,(e.clientX-r.left-F.a)/(F.b-F.a)));probe[id]=F.o.x0*(F.o.x1/F.o.x0)**q;charts()};v.addEventListener('pointermove',mv);v.addEventListener('pointerdown',mv);for(const k of['pointerleave','pointerup','pointercancel'])v.addEventListener(k,()=>{if(probe[id]){probe[id]=null;charts()}})}
 // ---------- table, ladder, dB ----------
+// arrows on a heading: green the better direction, red the worse one
+const UP='<span class="ar" title="Higher is better"><b class="g">▲</b><b class="r">▼</b></span>';
 function table(){const c=[['Lf','Lf','H'],['Cf','Cf','F'],['Lcm','Choke','H'],['Cy','Cy','F']];
-  $('tab').innerHTML=`<thead><tr><th>Design</th><th>Result</th><th>Margin</th><th>Stability gap</th><th>Red att.</th><th>Blue att.</th><th>Lf impedance</th>${c.map(q=>`<th>${q[1]}</th>`).join('')}</tr></thead><tbody>`+sets.map((s,i)=>{const m=margin(s.v,s.on,'both'),g=stab(s.v,s.on).gap,ok=m.m>=0&&g>=6;return`<tr class="${i==ai?'sel':''}"><th><i class="sw" style="background:${col(i)}"></i>${LET[i]} ${esc(s.name)}</th><td class="${ok?'ok':'dm'}">${m.m<0?'Too noisy':g<6?'Risk':m.m<O.tgt?'Pass, tight':'Pass'}</td><td>${sg(m.m)} dB</td><td>${g.toFixed(0)} dB</td><td>${attD(O.f,s.v,s.on).toFixed(0)} dB</td><td>${attC(O.f,s.v,s.on).toFixed(0)} dB</td><td>${s.on.Lf?eng(ab(zLf(W1(),s.v)),'Ω'):'–'}</td>${c.map(q=>`<td>${s.on[q[0]]?eng(s.v[q[0]],q[2]):'removed'}</td>`).join('')}</tr>`}).join('')+'</tbody>'}
+  $('tab').innerHTML=`<thead><tr><th>Design</th><th>Result</th>${['Margin','Stability gap','Red att.','Blue att.','Lf impedance'].map(h=>`<th>${h} ${UP}</th>`).join('')}${c.map(q=>`<th>${q[1]}</th>`).join('')}</tr></thead><tbody>`+sets.map((s,i)=>{const m=margin(s.v,s.on,'both'),g=stab(s.v,s.on).gap,ok=m.m>=0&&g>=6;return`<tr class="${i==ai?'sel':''}"><th><i class="sw" style="background:${col(i)}"></i>${LET[i]} ${esc(s.name)}</th><td class="${ok?'ok':'dm'}">${m.m<0?'Too noisy':g<6?'Risk':m.m<O.tgt?'Pass, tight':'Pass'}</td><td>${sg(m.m)} dB</td><td>${g.toFixed(0)} dB</td><td>${attD(O.f,s.v,s.on).toFixed(0)} dB</td><td>${attC(O.f,s.v,s.on).toFixed(0)} dB</td><td>${s.on.Lf?eng(ab(zLf(W1(),s.v)),'Ω'):'–'}</td>${c.map(q=>`<td>${s.on[q[0]]?eng(s.v[q[0]],q[2]):'removed'}</td>`).join('')}</tr>`}).join('')+'</tbody>'}
 function lad(id,c,rows,lim){let p=null;$(id).innerHTML=rows.map(([n,v])=>{const d=dB(v),q=p==null?null:p-d,st=q==null?'':Math.abs(q)<.3?'no change':`${times(q)} (${q>0?'−':'+'}${Math.abs(q).toFixed(0)} dB)`;p=d;return`<div><div><span>${n}</span><b>${st}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,d/1.3))}%;background:var(--${c})"></i><span class="lim" style="left:${lim/1.3}%"></span></div><small>${eng(v,'V')} = ${d.toFixed(0).replace('-','−')} dBµV</small></div>`}).join('')}
 $('dbb').innerHTML=[6,20,40,60].map(d=>`<button data-d="${d}">${d} dB</button>`).join('');
 const dbu=()=>{const d=+$('dbs').value,r=10**(d/20);$('dbn').textContent=`${d} dB = ${times(d)}`;$('dbo').textContent=`Noise coming out: ${eng(.013/r,'V')}`+(d>=40?' (too thin to see at true scale)':'');$('dbi').style.width=Math.max(.15,100/r)+'%'};
@@ -301,6 +311,7 @@ function update(){
   $('en').querySelectorAll('input').forEach(c=>{c.checked=!!on[c.dataset.k]});
   for(const c of PARTS){const f=$('t-'+c[0]).closest('.fld');f.classList.toggle('off',!on[OWN[c[0]]||c[0]])}
   for(const k in parts){parts[k].classList.toggle('off',!on[k]);parts[k].setAttribute('aria-pressed',!!on[k])}
+  for(const k in nv){nv[k].textContent=eng(V[k],k[0]=='L'?'H':'F');nv[k].classList.toggle('off',!on[k])}
   const sd=view!='cm',sc=view!='dm',T=(k,x)=>{if(lab[k])lab[k].textContent=x};
   T('Cx',sd&&on.Cx?eng(d.ix,'A'):'');T('Cf',sd&&on.Cf?eng(d.ic,'A'):'');T('Cd',sd&&on.Cd?eng(d.id,'A'):'');T('Cin',sd&&on.Cin?eng(d.ii,'A'):'');T('Lf',sd&&on.Lf?eng(d.i1,'A'):'');T('Cy',sc&&on.Cy?eng(c.iy,'A'):'');T('Lcm',sc?eng(c.ic,'A'):eng(d.i2,'A'));T('Cs',sc?eng(c.I,'A'):'');if(lab.Lcm)lab.Lcm.style.fill=`var(--${sc?'cm':'dm'})`;
   $('rD').textContent=eng(d.VL,'V');$('rC').textContent=eng(c.VL,'V');const m=margin(V,on,view);$('mh').textContent={both:'Total margin',dm:'Red margin',cm:'Blue margin'}[view];$('rM').textContent=`${sg(m.m)} dB ${m.m>=0?'pass':'fail'}`;$('rM').style.color=`var(--${m.m>=0?'ok':'dm'})`;
