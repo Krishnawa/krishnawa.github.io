@@ -119,7 +119,9 @@
     var self = this;
     this.canvas.addEventListener('mousemove', function (e) { self.hover(e); });
     this.canvas.addEventListener('mouseleave', function () { self.hoverX = null; self.tip.hidden = true; self.draw(); });
-    this.canvas.addEventListener('touchmove', function (e) { if (e.touches[0]) { self.hover(e.touches[0]); } }, { passive: true });
+    var touch = function (e) { if (e.touches[0]) { self.hover(e.touches[0]); } };
+    this.canvas.addEventListener('touchstart', touch, { passive: true });
+    this.canvas.addEventListener('touchmove', touch, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { self.draw(); }).observe(this.wrap);
   }
   Plot.prototype.set = function (d) { this.data = d; this.renderLegend(); this.draw(); };

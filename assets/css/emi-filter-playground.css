@@ -116,3 +116,11 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play fieldset.en label {display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;cursor:pointer}
 .emi-play fieldset.en input {width:18px;height:18px;margin:0}
 .emi-play .fld.off {opacity:.45}
+/* controls on top of every graph */
+.emi-play .gbar {display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 8px}
+.emi-play .gbar .row {gap:4px;flex-wrap:wrap}
+.emi-play .gbar button {margin:0;padding:4px 9px;font-size:13px;min-height:32px}
+.emi-play .gbar .sw {margin-right:4px}
+.emi-play.nocmp .gbar .ds {display:none}
+.emi-play .gr svg text.tg {fill:var(--ok);font-weight:600;font-size:12px}
+.emi-play .gr svg .brk text.bt {fill:var(--ink);font-weight:700;font-size:12px;paint-order:stroke;stroke:var(--card);stroke-width:4px}
