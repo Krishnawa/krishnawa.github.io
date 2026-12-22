@@ -157,3 +157,9 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play .nvc button {margin:0;padding:3px 8px;font-size:13px;min-height:32px;flex:none;white-space:nowrap}
 .emi-play .nvc button.off {opacity:.45}
 .emi-play .schw.pinned .nvc {margin-right:72px}
+/* design buttons on the circuit */
+.emi-play .schd {gap:4px;align-items:center;flex-wrap:nowrap;overflow-x:auto;margin:4px 0 0}
+.emi-play .schd button {margin:0;padding:3px 9px;font-size:13px;min-height:32px;flex:none}
+.emi-play .schd .sw {margin-right:4px}
+.emi-play .schd .m {font-size:13px;white-space:nowrap;flex:none}
+.emi-play .schd .schn {overflow:hidden;text-overflow:ellipsis;max-width:12em}
