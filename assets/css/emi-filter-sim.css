@@ -106,6 +106,7 @@ html[data-mode='dark'] .emi-sim {
 .emi-svg .dashbox { stroke-dasharray: 3 2; }
 .emi-svg .frame { fill: none; stroke: var(--emi-border); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .emi-svg .dot { fill: var(--emi-text); stroke: none; }
+.emi-svg .dfill { fill: var(--emi-surface); stroke-linejoin: round; }
 .emi-svg .hit { fill: transparent; stroke: none; }
 .emi-part { cursor: pointer; outline: none; }
 .emi-part:hover line, .emi-part:hover path, .emi-part:hover .box { stroke: var(--emi-accent); }

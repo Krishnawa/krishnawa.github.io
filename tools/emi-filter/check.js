@@ -5,6 +5,8 @@
  * Needs ngspice on the PATH (apt install ngspice). For a few filter setups:
  *   1. AC: |V| at the AN receiver ports for a 1 A DM current at the load
  *   2. Transient: hot-plug of the input, V(op,on) at the load
+ * The TVS is exported as a B source with the engine's own I-V equation, so
+ * ngspice solves the same nonlinear circuit.
  */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
@@ -22,7 +24,10 @@ const variants = [
   ['defaults', {}],
   ['CMC off', { 'cmc.en': false }],
   ['local return, X after, L2 on', { 'lisn.ret': 'local', 'cx.pos': 'out', 'l2.en': true }],
-  ['no cable, no Cd, pi off', { 'cab.en': false, 'cd.en': false, 'pi.en': false }]
+  ['no cable, no Cd, pi off', { 'cab.en': false, 'cd.en': false, 'pi.en': false }],
+  ['TVS on, 13.5 V (off state)', { 'tvs.en': true }],
+  ['TVS on, 30 V (clamping)', { 'tvs.en': true, 'src.vin': 30 }],
+  ['bidirectional TVS, 30 V', { 'tvs.en': true, 'tvs.dir': 'bi', 'src.vin': 30, 'cmc.en': false }]
 ];
 let worstAc = 0, worstTr = 0;
 for (const [name, over] of variants) {

@@ -14,7 +14,7 @@ A switching converter draws its input current in pulses. Those pulses, and the f
 So I built a simulator for the whole chain, the way it sits on the test bench:
 
 ```
-DC input ─ LISN (CISPR 25 AN) ─ cable ─ CMC filter (X cap, choke, Y caps) ─ pi filter ─ switching load
+DC input ─ LISN (CISPR 25 AN) ─ cable ─ TVS ─ CMC filter (X cap, choke, Y caps) ─ pi filter ─ switching load
 ```
 
 Every part can be switched on or off, and every value, including the parasitics, can be changed. All the plots follow at once.
@@ -24,7 +24,7 @@ Every part can be switched on or off, and every value, including the parasitics,
 ## How to use it
 
 - **Click a part in the schematic** (or a tab above the parameters) to edit it. Type a value with an SI prefix (`4.7u`, `10n`, `2k2`, `1meg`) or drag the slider. The arrow keys in a field step the value.
-- **The chips under the schematic** switch parts on and off. Switching off the **CMC filter** removes the choke, X and Y capacitors together and connects the cable straight to the pi filter. With the CMC on, the X and Y capacitors can still be switched off one by one. The same works for the pi filter and its C1, L, C2 and Cd.
+- **The chips under the schematic** switch parts on and off. Switching off the **CMC filter** removes the choke, X and Y capacitors together and connects the cable straight to the pi filter. With the CMC on, the X and Y capacitors can still be switched off one by one. The same works for the pi filter and its C1, L, C2 and Cd. The **TVS** chip adds a TVS diode across the input.
 - **The tiles** above the parameters sum up the design: CISPR 25 margin, stability margin, transient peak and how many checks fail. Click one to open its plot.
 - **Full screen** puts the parameters next to the plots, which is the easiest way to play with it on a big screen.
 - Your values stay in this browser. **Reset** brings back the default design.
@@ -36,6 +36,7 @@ Every part can be switched on or off, and every value, including the parasitics,
 | DC input | Ideal source with internal resistance and lead inductance |
 | LISN | CISPR 25 artificial network on each line: 5 µH, 1 µF on the supply side, 0.1 µF to a 50 Ω receiver with a 1 kΩ bleed. The return line can go through its own AN (remote ground) or be grounded at the EUT. |
 | Cable | Resistance and inductance per wire, coupling between the + and − wires, capacitance to chassis and between the wires |
+| TVS diode | Optional, across the input on the EUT side of the cable, before the CMC filter. Unidirectional (it conducts forward on reverse polarity) or bidirectional. Off below VBR, then a dynamic resistance $(V_C - V_{BR}) / I_{PP}$ from the datasheet, with junction capacitance and lead inductance. |
 | CMC | Two coupled windings (inductance, coupling K, DC resistance). The SFR sets the winding capacitance, the impedance peak sets the core loss, plus the capacitance between the windings. Leakage $(1-K)L$ is the choke's differential inductance. |
 | X and Y caps | Capacitance with ESR and ESL, DC-bias loss, rated voltage, voltage derating and ripple current rating |
 | Pi filter | C1, L on the + line, an optional L on the return line, C2 and a damping capacitor Cd (bulk electrolytic, whose ESR damps the LC resonance) |
@@ -59,6 +60,8 @@ Capacitors lose capacitance with DC voltage as $C = C_0\,(1 - \text{loss}\cdot(V
 - *Hot-plug*: the input steps from 0 V to Vin (the "voltage connected" case) and the plot runs for 1 ms. Or pick *Spike* to add a pulse of ΔV on top of Vin for a set width, 1 ms by default.
 - *Load disconnect*: the converter stops drawing current at once, and the inductors push their energy into the capacitors.
 
+With the TVS on, pick *Spike* to see it clamp: the plots show the TVS current, and the table gives its peak current and power, which the design check compares with IPP and the peak pulse power rating. The TVS is the one nonlinear part, and it is solved exactly at every time step.
+
 The plots show the minimum and maximum of each time slice, so a 10 ns spike is never lost in a 1 ms plot. The table lists the peaks, overshoot and settling time, which the design check compares with the capacitor ratings, the inductor saturation current and the converter's absolute maximum input.
 
 **Stability.** The filter's output impedance against the converter's input impedance $|V^2/P|$ (Middlebrook's criterion). The converter only behaves as a negative resistance inside its control loop bandwidth, so the margin is checked up to $f_{sw}/5$, and it should be 6 dB or more there. If it is not, raise the damping: an electrolytic Cd with ESR near $\sqrt{L/C_2}$ is the usual cure.
@@ -71,7 +74,7 @@ The plots show the minimum and maximum of each time slice, so a 10 ns spike is n
 
 ## How accurate is it?
 
-The solver is a modified nodal analysis of the full netlist: complex AC at every harmonic, and a Gear-2 (BDF2) transient, the same method SPICE uses with `method=gear`. I checked it against ngspice on the same netlists, for several setups (with and without the CMC, one or two ANs, the X capacitor before or after the choke, a second inductor in the return line):
+The solver is a modified nodal analysis of the full netlist: complex AC at every harmonic, and a Gear-2 (BDF2) transient, the same method SPICE uses with `method=gear`. I checked it against ngspice on the same netlists, for several setups (with and without the CMC, one or two ANs, the X capacitor before or after the choke, a second inductor in the return line, and with the TVS off and clamping):
 
 - AC, 10 kHz to 108 MHz: within **0.001 dB** for both the differential and the common mode path.
 - Hot-plug transient: the **same peak voltage** to the millivolt.
