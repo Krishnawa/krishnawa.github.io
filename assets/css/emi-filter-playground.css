@@ -124,3 +124,9 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play.nocmp .gbar .ds {display:none}
 .emi-play .gr svg text.tg {fill:var(--ok);font-weight:600;font-size:12px}
 .emi-play .gr svg .brk text.bt {fill:var(--ink);font-weight:700;font-size:12px;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+/* legend of the colours and lines in each graph */
+.emi-play .gkey {display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;margin:0 0 6px;color:var(--ink)}
+.emi-play .gkey span {display:inline-flex;align-items:center;gap:5px}
+.emi-play .gr .gkey svg.ks {flex:none;display:inline-block;height:12px;width:26px}
+.emi-play .gkey .ka {display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.emi-play .gbar .gon {font-weight:700}
