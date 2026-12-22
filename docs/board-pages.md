@@ -93,6 +93,10 @@ minute.
    The first run also **creates the post** in `_posts/`. Later runs never touch
    the post, so anything you write in it is safe. Write your own text under the
    `{% include board.html %}` line.
+4. Fill in the block diagram. The first run also makes a small starter,
+   `_data/diagrams/<name>.yml`, named after the `diagram:` line in your settings.
+   Change its boxes, lines and buttons ([`block-diagrams.md`](block-diagrams.md)
+   explains them). Later runs never touch it.
 
 ---
 
@@ -115,7 +119,7 @@ minute.
 | `model3d` | `true` adds the **3D** button (needs `renders: blender`). `false` to leave it out |
 | `render_quality` | `basic` (clean, ~25 s) or `high` (with shadows). Only for `renders: kicad` |
 | `downloads` | Buttons. `label`, `file` (path inside `kicad_dir`), `icon` (any [Font Awesome](https://fontawesome.com/search?ic=free) name) |
-| `block_diagrams` | Each has a `title` and either `diagram:` (a clickable one, the name of a file in `_data/diagrams/` without `.yml`) or `file:` (an SVG or PNG, path from the top of the repo). `[]` for none |
+| `block_diagrams` | Each has a `title` and either `diagram:` (a clickable one, the name of a file in `_data/diagrams/` without `.yml`; if that file doesn't exist, the script makes a starter) or `file:` (an SVG or PNG, path from the top of the repo). `[]` for none |
 | `post` | Date, categories and tags for the post the first run makes |
 
 Paths may have spaces. Write them as they are, without quotes or `%20`.

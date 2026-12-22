@@ -1,0 +1,54 @@
+# Block diagram for a board page. Change the boxes, lines and buttons below.
+# Every line is explained in docs/block-diagrams.md.
+title: MY BOARD
+
+blocks:
+  - id: power
+    name: Power input
+    note: voltage
+    column: 1
+    row: 1
+    info: What powers the board.
+
+  - id: supply
+    name: Regulator
+    note: part number
+    column: 2
+    row: 1
+    info: The voltage it makes, and for which parts.
+
+  - id: input
+    name: Input
+    note: sensor or connector
+    column: 1
+    row: 2
+    info: What comes into the board.
+
+  - id: main
+    name: Main chip
+    note: part number
+    column: 2
+    row: 2
+    info: What it does.
+
+  - id: output
+    name: Output
+    note: display or connector
+    column: 3
+    row: 2
+    info: What goes out of the board.
+
+lines:
+  - connect: power > supply
+  - connect: supply > main
+  - connect: input > main
+  - connect: main > output
+
+# Each mode lights up its path.
+switches:
+  - name: Show
+    modes:
+      - name: Power
+        path: power > supply > main
+      - name: Signals
+        path: input > main > output

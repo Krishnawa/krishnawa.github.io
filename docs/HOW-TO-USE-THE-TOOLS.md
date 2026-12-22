@@ -335,7 +335,8 @@ Boards today:
 
    The first run also **creates the post** in `_posts/` with `board: my-board` and
    `{% include board.html %}`. Later runs never touch the post, so write your own text under
-   the include line.
+   the include line. It also makes a starter block diagram, `_data/diagrams/my-board.yml`:
+   fill in its boxes, lines and buttons (section 14).
 5. Check the preview at <http://127.0.0.1:4000>, then publish (section 9).
 
 ### 7.2 The template, line by line
@@ -375,9 +376,10 @@ downloads:                        # buttons; paths inside kicad_dir; delete what
     file: plots/MY BOARD__Assembly.pdf
     icon: fas fa-file-pdf
 
-block_diagrams:                   # SVG/PNG, paths from the top of the repo; [] for none
+block_diagrams:                   # [] for none
   - title: Block diagram
-    file: Block diagrams/MY BOARD.svg
+    diagram: my-board             # clickable: the first run makes _data/diagrams/my-board.yml
+    # file: Block diagrams/MY BOARD.svg   # or a picture (SVG/PNG) from the repo
 
 post:                             # used only on the first run, to make the post
   date: 2027-01-01 20:00:00 +0530
