@@ -110,3 +110,9 @@ html[data-bs-theme='dark'] .emi-play, html[data-mode='dark'] .emi-play { --dm: #
 .emi-play .dup {align-items:center;gap:10px;margin-top:10px}
 .emi-play .dup label {display:inline-flex;align-items:center;gap:6px;font-size:15px}
 .emi-play .dup select {max-width:14em}
+/* part on/off switches above the values */
+.emi-play fieldset.en {border:0;padding:0;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:8px}
+.emi-play fieldset.en legend {font-size:15px;margin-bottom:6px;padding:0}
+.emi-play fieldset.en label {display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;cursor:pointer}
+.emi-play fieldset.en input {width:18px;height:18px;margin:0}
+.emi-play .fld.off {opacity:.45}

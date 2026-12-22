@@ -33,6 +33,7 @@ root.innerHTML = `
 <label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label>
 <div class="row dup"><label for="ep-copy">Copy into <select id="ep-copy"></select></label><button id="ep-dup">⧉ Duplicate and edit</button></div>
 <small class="m">Copies these values over the design you pick and opens the copy, so the original stays as it is.</small></div>
+<fieldset id="ep-en" class="en"><legend>Parts in this design (tick to fit, untick to remove)</legend></fieldset>
 <div id="ep-parts" class="flds"></div>
 <div class="row" style="margin-top:12px"><button id="ep-reset">Reset all designs</button></div></div>
 
@@ -119,6 +120,10 @@ function auto(){
 // ---------- fields: standard value, typed value, slider ----------
 const fld=c=>`<div class="fld"><label for="ep-t-${c[0]}">${c[1]}</label><div class="pair"><select id="ep-q-${c[0]}" aria-label="${c[1]}, standard values">${c[5].map(x=>`<option value="${x}">${eng(x,c[2])}</option>`).join('')}<option value="">Custom</option></select><input type="text" id="ep-t-${c[0]}" inputmode="text" autocomplete="off" spellcheck="false"></div>${c[0]=='tgt'?'':`<input type="range" id="ep-s-${c[0]}" min="0" max="1000" aria-label="${c[1]}, slider">`}</div>`;
 $('op').innerHTML=OPS.map(fld).join('');$('parts').innerHTML=PARTS.map(fld).join('');
+// on/off switch for each part; srf belongs to Lf and Rd to Cd
+const ENN={Lf:'Lf',Cf:'Cf',Cin:'Cin',Cd:'Cd',Cx:'Cx',Lcm:'Lcm',Cy:'Cy'},OWN={srf:'Lf',Rd:'Cd'};
+$('en').insertAdjacentHTML('beforeend',Object.keys(ENN).map(k=>`<label><input type="checkbox" data-k="${k}"> ${ENN[k]}</label>`).join(''));
+$('en').onchange=e=>{const k=e.target.dataset.k;if(!k)return;stopAuto();on[k]=e.target.checked?1:0;update();save()};
 const ALLF=[...OPS.map(c=>[c,()=>O]),...PARTS.map(c=>[c,()=>V])],toX=(c,x)=>1000*Math.log(x/c[3])/Math.log(c[4]/c[3]);
 function setV(c,g,x){if(!(x>=0))return paint();x=Math.max(c[3],Math.min(c[4],x));if(/^v(in|lo|hi)$/.test(c[0])&&x<O.vo*1.1+.8)x=O.vo*1.1+.8;if(c[0]=='vo')x=Math.min(x,(Math.min(O.vin,O.vlo,O.vhi)-.8)/1.1);stopAuto();g()[c[0]]=+x.toPrecision(3);if(c[0]=='Lf')V.srf=srf(V.Lf);update();save()}
 for(const[c,g]of ALLF){$('q-'+c[0]).onchange=e=>e.target.value&&setV(c,g,+e.target.value);$('t-'+c[0]).onchange=e=>setV(c,g,parse(e.target.value));const s=$('s-'+c[0]);if(s)s.oninput=e=>setV(c,g,+(c[3]*(c[4]/c[3])**(e.target.value/1000)).toPrecision(2))}
@@ -269,6 +274,8 @@ $('dbs').oninput=dbu;$('hl').addEventListener('toggle',()=>charts());$('dbb').on
 // ---------- update ----------
 function update(){
   const d=D(),c=K();cur={ii:on.Cin?d.ii:0,id:on.Cd?d.id:0,ic:on.Cf?d.ic:0,ix:on.Cx?d.ix:0,iL:d.iL,cy:on.Cy?c.iy:0,cc:c.ic};
+  $('en').querySelectorAll('input').forEach(c=>{c.checked=!!on[c.dataset.k]});
+  for(const c of PARTS){const f=$('t-'+c[0]).closest('.fld');f.classList.toggle('off',!on[OWN[c[0]]||c[0]])}
   for(const k in parts){parts[k].classList.toggle('off',!on[k]);parts[k].setAttribute('aria-pressed',!!on[k])}
   const sd=view!='cm',sc=view!='dm',T=(k,x)=>{if(lab[k])lab[k].textContent=x};
   T('Cx',sd&&on.Cx?eng(d.ix,'A'):'');T('Cf',sd&&on.Cf?eng(d.ic,'A'):'');T('Cd',sd&&on.Cd?eng(d.id,'A'):'');T('Cin',sd&&on.Cin?eng(d.ii,'A'):'');T('Lf',sd&&on.Lf?eng(d.i1,'A'):'');T('Cy',sc&&on.Cy?eng(c.iy,'A'):'');T('Lcm',sc?eng(c.ic,'A'):eng(d.i2,'A'));T('Cs',sc?eng(c.I,'A'):'');if(lab.Lcm)lab.Lcm.style.fill=`var(--${sc?'cm':'dm'})`;
