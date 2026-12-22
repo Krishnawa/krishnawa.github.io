@@ -1,0 +1,27 @@
+{%- comment -%}
+  A clickable block diagram: buttons choose a mode, and the blocks and lines
+  that mode uses light up.
+
+  Usage, in a post:
+      {% include block-diagram.html name="example-sensor-logger" %}
+
+  "name" is a file in _data/diagrams/ without ".yml". That file holds
+  everything about the diagram: the boxes, the lines and the buttons.
+  This include only hands the file to the browser. The rest happens in:
+    assets/js/block-diagram-layout.js   works out where everything goes
+    assets/js/block-diagram.js          draws it and reacts to clicks
+    assets/css/block-diagram.css        colours and sizes
+  Explained in docs/block-diagrams.md.
+{%- endcomment -%}
+{%- assign _dg = site.data.diagrams[include.name] -%}
+{%- if _dg == nil -%}
+<p class="block-diagram-missing">Block diagram "{{ include.name }}" not found. It should be in <code>_data/diagrams/{{ include.name }}.yml</code>.</p>
+{%- else -%}
+<link rel="stylesheet" href="{{ '/assets/css/block-diagram.css' | relative_url }}">
+<script defer src="{{ '/assets/js/block-diagram-layout.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/block-diagram.js' | relative_url }}"></script>
+<div class="block-diagram" data-block-diagram>
+<noscript><p>The block diagram needs JavaScript.</p></noscript>
+<script type="application/json">{{ _dg | jsonify | replace: '</', '<\/' }}</script>
+</div>
+{%- endif -%}

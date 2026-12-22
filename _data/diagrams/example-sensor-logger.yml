@@ -1,0 +1,155 @@
+# A working example of a block diagram. To make your own, copy this file,
+# give the copy a new name, and change the text.
+# Every line is explained in docs/block-diagrams.md.
+
+title: Garden sensor logger
+
+# The boxes. Think of the drawing as a table: column 1 is on the left and
+# row 1 is at the top.
+blocks:
+  - id: usb                         # a short name for you, used further down
+    name: USB-C                     # the bold text in the box
+    note: 5 V input                 # the small text under it
+    column: 1
+    row: 1
+    info: Powers the logger and charges the battery. # shown when the box is clicked
+
+  - id: battery
+    name: Battery
+    note: 3.7 V, 1200 mAh
+    column: 1
+    row: 2
+    info: Keeps the logger running where there is no socket.
+
+  - id: soil
+    name: Soil sensor
+    note: moisture
+    column: 1
+    row: 4
+    info: Measures how wet the soil is.
+
+  - id: air
+    name: Air sensor
+    note: temperature, humidity
+    column: 1
+    row: 5
+    info: Measures the temperature and humidity of the air.
+
+  - id: supply
+    name: Power supply
+    note: 3.3 V
+    column: 2
+    row: 1
+    info: Turns the USB or battery voltage into a steady 3.3 V.
+
+  - id: mcu
+    name: Microcontroller
+    note: runs everything
+    column: 2
+    row: 3
+    tall: 3                         # this box is three rows high
+    info: Reads the sensors and sends the readings out.
+
+  - id: wifi
+    name: Wi-Fi router
+    note: home network
+    column: 3
+    row: 3
+    info: Puts the readings on your home network.
+
+  - id: lora
+    name: LoRa radio
+    note: long range
+    column: 3
+    row: 4
+    info: Sends small messages over a few kilometres without Wi-Fi.
+
+  - id: sd
+    name: SD card
+    note: saved on the logger
+    column: 3
+    row: 5
+    info: Keeps the readings in a file until you collect the card.
+
+  - id: phone
+    name: Phone
+    note: shows the readings
+    column: 4
+    row: 3
+    info: Opens the logger's page in a browser.
+
+  - id: gateway
+    name: LoRa gateway
+    note: at the house
+    column: 4
+    row: 4
+    info: Receives the LoRa messages.
+
+# The lines between the boxes.
+#   a > b    an arrow from a to b
+#   a <> b   an arrow at both ends
+#   a - b    a plain line
+lines:
+  - connect: usb > supply
+    label: 5 V
+  - connect: battery > supply
+    label: 3.7 V
+  - connect: supply > mcu
+    label: 3.3 V
+  - connect: soil > mcu
+    label: analog
+  - connect: air <> mcu
+    label: I2C
+  - connect: mcu <> wifi
+    label: Wi-Fi
+  - connect: wifi <> phone
+  - connect: mcu > lora
+    label: SPI
+  - connect: lora > gateway
+    label: radio
+  - connect: mcu > sd
+    label: SPI
+
+# The buttons above the drawing. Each mode lights up its path.
+# "screen" is optional: it is the text on the little display.
+switches:
+  - name: Power from
+    modes:
+      - name: USB
+        path: usb > supply > mcu
+        screen:
+          - "Power: USB"      # a line with ": " in it needs quotes
+          - Charging
+      - name: Battery
+        path: battery > supply > mcu
+        screen:
+          - "Power: Battery"
+          - 82 % left
+
+  - name: Send readings by
+    start: LoRa                     # the mode that is chosen when the page opens
+    modes:
+      - name: Wi-Fi
+        path:                       # more than one path: one per line
+          - soil > mcu > wifi > phone
+          - air > mcu
+        screen:
+          - Wi-Fi connected
+          - Sent just now
+      - name: LoRa
+        path:
+          - soil > mcu > lora > gateway
+          - air > mcu
+        screen:
+          - LoRa 868 MHz
+          - Next send 10 min
+      - name: SD card
+        path:
+          - soil > mcu > sd
+          - air > mcu
+        screen:
+          - Saving to card
+          - 1204 readings
+      - name: "Off"                 # keep the quotes around "Off" and "On"
+        screen:
+          - Not sending
