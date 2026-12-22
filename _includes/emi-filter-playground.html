@@ -1,0 +1,17 @@
+{%- comment -%}
+  Animated EMI filter explainer: lessons, sweeps and live graphs.
+
+  Usage, in a post (once per page, it has fixed ids):
+      {% include emi-filter-playground.html %}
+
+  Script and markup: assets/js/emi-filter-playground.js
+  Styles: assets/css/emi-filter-playground.css
+  Explained in docs/emi-filter-playground.md.
+{%- endcomment -%}
+<link rel="stylesheet" href="{{ '/assets/css/emi-filter-playground.css' | relative_url }}">
+<script defer src="{{ '/assets/js/emi-filter-playground.js' | relative_url }}"></script>
+
+<div class="emi-play" data-emi-play>
+  <noscript><p>The playground needs JavaScript.</p></noscript>
+  <p>Loading the playground…</p>
+</div>
