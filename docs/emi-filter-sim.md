@@ -4,7 +4,7 @@ An interactive conducted-emissions simulator for a DC input filter, used in the
 post `_drafts/2026-12-20-EMI-Filter-Simulator.md`.
 
 ```
-DC input - CISPR 25 LISN - cable - CMC (X cap, choke, Y caps) - pi filter - switching load
+DC input - CISPR 25 LISN - cable - TVS (optional) - CMC (X cap, choke, Y caps) - pi filter - switching load
 ```
 
 ## Put it in a post
@@ -43,6 +43,12 @@ largest AC difference (dB) and the transient peak difference. At the time of
 writing: AC within 0.001 dB, transient peaks identical.
 
 ## Notes
+
+- The TVS is the only nonlinear part. Each transient step solves the linear
+  circuit once and then the TVS against its Thevenin equivalent (a scalar
+  Newton solve), so it costs almost nothing. In AC it is its small-signal
+  conductance at the DC point plus Cj and its lead inductance. The SPICE export
+  writes it as a B source with the same I-V equation.
 
 - CISPR 25 limits are the conducted emissions, voltage method table of
   Ed.4 (2016), which Ed.5 (2021) keeps.

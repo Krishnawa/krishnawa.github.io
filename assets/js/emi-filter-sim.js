@@ -19,7 +19,7 @@
     unit = unit || '';
     if (v === null || v === undefined || isNaN(v)) return '–';
     if (!isFinite(v)) return (v > 0 ? '∞' : '−∞') + (unit ? ' ' + unit : '');
-    if (v === 0) return '0' + (unit ? ' ' + unit : '');
+    if (v === 0 || Math.abs(v) < 1e-13) return '0' + (unit ? ' ' + unit : '');
     if (unit === '%' || unit === 'dB' || unit === '') return fix(v, digits) + (unit ? ' ' + unit : '');
     var a = Math.abs(v);
     for (var i = 0; i < PREFIX.length; i++) {
@@ -361,6 +361,7 @@
     { id: 'src', name: 'Supply', title: 'DC input (battery)' },
     { id: 'lisn', name: 'LISN', title: 'CISPR 25 artificial network (LISN)' },
     { id: 'cab', name: 'Cable', title: 'Harness between the LISN and the EUT' },
+    { id: 'tvs', name: 'TVS', title: 'TVS diode across the input' },
     { id: 'cmc', name: 'CMC', title: 'Common mode choke' },
     { id: 'cx', name: 'X cap', title: 'X capacitor (line to line)' },
     { id: 'cy', name: 'Y caps', title: 'Y capacitors (each line to chassis)' },
@@ -586,13 +587,13 @@
       Object.keys(P).forEach(function (k) { if (P[k] !== d[k]) diff[k] = P[k]; });
       localStorage.setItem(STORE, JSON.stringify(diff));
     } catch (e) { /* ignore */ }
-    if (/\.en$|cx\.pos|lisn\.ret/.test(id)) { this.drawSchematic(); this.renderChips(); }
+    if (/\.en$|cx\.pos|lisn\.ret|tvs\.dir/.test(id)) { this.drawSchematic(); this.renderChips(); }
     this.changed(false);
   };
 
   /* ---------- enable chips ---------- */
 
-  var CHIPS = [['cab.en', 'Cable'], ['cmc.en', 'CMC filter'], ['cx.en', 'X cap'], ['cy.en', 'Y caps'], ['pi.en', 'Pi filter'], ['c1.en', 'C1'], ['l1.en', 'L+'], ['l2.en', 'L−'], ['c2.en', 'C2'], ['cd.en', 'Cd']];
+  var CHIPS = [['cab.en', 'Cable'], ['tvs.en', 'TVS'], ['cmc.en', 'CMC filter'], ['cx.en', 'X cap'], ['cy.en', 'Y caps'], ['pi.en', 'Pi filter'], ['c1.en', 'C1'], ['l1.en', 'L+'], ['l2.en', 'L−'], ['c2.en', 'C2'], ['cd.en', 'Cd']];
   App.prototype.renderChips = function () {
     var self = this, P = this.P;
     this.chips.innerHTML = '';
@@ -613,7 +614,7 @@
     var P = this.P, sel = this.block, self = this;
     var cmcOn = P['cmc.en'], piOn = P['pi.en'];
     var on = {
-      cab: P['cab.en'], cmc: cmcOn, cx: cmcOn && P['cx.en'], cy: cmcOn && P['cy.en'],
+      cab: P['cab.en'], tvs: P['tvs.en'], cmc: cmcOn, cx: cmcOn && P['cx.en'], cy: cmcOn && P['cy.en'],
       pi: piOn, c1: piOn && P['c1.en'], l1: piOn && P['l1.en'], l2: piOn && P['l2.en'], c2: piOn && P['c2.en'], cd: piOn && P['cd.en']
     };
     var TY = 52, BY = 188;
@@ -638,9 +639,9 @@
     }
     function gnd(x, y) { return '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + 8) + '"/><line x1="' + (x - 10) + '" y1="' + (y + 8) + '" x2="' + (x + 10) + '" y2="' + (y + 8) + '"/><line x1="' + (x - 6) + '" y1="' + (y + 12) + '" x2="' + (x + 6) + '" y2="' + (y + 12) + '"/><line x1="' + (x - 2) + '" y1="' + (y + 16) + '" x2="' + (x + 2) + '" y2="' + (y + 16) + '"/>'; }
 
-    var s = '<svg viewBox="0 0 880 250" class="emi-svg" xmlns="http://www.w3.org/2000/svg">';
+    var s = '<svg viewBox="0 0 920 250" class="emi-svg" xmlns="http://www.w3.org/2000/svg">';
     // rails
-    s += '<line class="rail" x1="40" y1="' + TY + '" x2="790" y2="' + TY + '"/><line class="rail" x1="40" y1="' + BY + '" x2="790" y2="' + BY + '"/>';
+    s += '<line class="rail" x1="40" y1="' + TY + '" x2="830" y2="' + TY + '"/><line class="rail" x1="40" y1="' + BY + '" x2="830" y2="' + BY + '"/>';
     s += '<text class="rl" x="4" y="' + (TY + 4) + '">+</text><text class="rl" x="6" y="' + (BY + 4) + '">−</text>';
     // battery
     s += g('src', '<line x1="40" y1="' + TY + '" x2="40" y2="108"/><line class="pl" x1="26" y1="108" x2="54" y2="108"/><line class="pl" x1="33" y1="118" x2="47" y2="118"/><line class="pl" x1="26" y1="128" x2="54" y2="128"/><line class="pl" x1="33" y1="138" x2="47" y2="138"/><line x1="40" y1="138" x2="40" y2="' + BY + '"/>' + gnd(40, BY) + '<rect class="hit" x="18" y="' + TY + '" width="44" height="' + (BY - TY) + '"/><text class="lbl" x="58" y="126">' + esc(eng(P['src.vin'], 'V', 3)) + '</text>', 'DC input');
@@ -656,6 +657,16 @@
     // cable
     var cab = '<rect class="mask box dashbox" x="190" y="' + (TY - 12) + '" width="54" height="24" rx="12"/><rect class="mask box dashbox" x="190" y="' + (BY - 12) + '" width="54" height="24" rx="12"/><text class="sm" x="217" y="' + (TY + 4) + '" text-anchor="middle">R L</text><text class="sm" x="217" y="' + (BY + 4) + '" text-anchor="middle">R L</text><text class="lbl" x="217" y="' + ((TY + BY) / 2 + 4) + '" text-anchor="middle">cable</text><rect class="hit" x="186" y="' + (TY - 16) + '" width="62" height="' + (BY - TY + 32) + '"/>';
     s += g('cab', cab, 'Cable');
+    // TVS across the input: cathode to the + line
+    var tm = (TY + BY) / 2, tv = '<line x1="270" y1="' + TY + '" x2="270" y2="' + (tm - 10) + '"/><line x1="270" y1="' + (tm + 10) + '" x2="270" y2="' + BY + '"/>';
+    function tri(y0, up) { return '<path class="pl dfill" d="M262 ' + (up ? y0 + 10 : y0) + ' L278 ' + (up ? y0 + 10 : y0) + ' L270 ' + (up ? y0 : y0 + 10) + ' Z"/>'; }
+    if (P['tvs.dir'] === 'bi') tv += tri(tm - 10, true) + tri(tm, false) + '<path class="pl" d="M260 ' + (tm - 13) + ' L262 ' + (tm - 10) + ' L278 ' + (tm - 10) + ' L280 ' + (tm - 7) + '" fill="none"/>' + '<path class="pl" d="M260 ' + (tm + 13) + ' L262 ' + (tm + 10) + ' L278 ' + (tm + 10) + ' L280 ' + (tm + 7) + '" fill="none"/>';
+    else tv += tri(tm - 6, true) + '<path class="pl" d="M260 ' + (tm - 9) + ' L262 ' + (tm - 6) + ' L278 ' + (tm - 6) + ' L280 ' + (tm - 3) + '" fill="none"/><line x1="270" y1="' + (tm + 4) + '" x2="270" y2="' + (tm + 10) + '"/>';
+    tv += '<text class="lbl" x="284" y="' + (tm + 4) + '">TVS</text><text class="sm" x="284" y="' + (tm + 18) + '">' + esc(eng(P['tvs.vrwm'], 'V', 3)) + '</text>';
+    tv += '<rect class="hit" x="254" y="' + TY + '" width="62" height="' + (BY - TY) + '"/>';
+    s += g('tvs', tv, 'TVS diode');
+    // everything after the TVS sits 40 px further right
+    s += '<g transform="translate(40 0)">';
     // CMC frame
     s += g('cmc', '<rect class="frame" x="262" y="18" width="222" height="216" rx="8"/><text class="ft" x="272" y="32">CMC filter</text>' +
       coil(338, 398, TY, true) + coil(338, 398, BY, false) +
@@ -675,7 +686,7 @@
     s += g('cd', capV(706, TY, BY, 'Cd', true), 'Cd (damping)');
     // load
     s += g('ld', '<rect class="mask box" x="756" y="80" width="76" height="80" rx="6"/><text class="bx" x="794" y="108">DC/DC</text><text class="sm" x="794" y="126" text-anchor="middle">' + esc(eng(P['ld.fsw'], 'Hz', 3)) + '</text><text class="sm" x="794" y="142" text-anchor="middle">' + esc(eng(P['ld.i'], 'A', 3)) + '</text><line x1="790" y1="' + TY + '" x2="790" y2="80"/><line x1="790" y1="160" x2="790" y2="' + BY + '"/><rect class="hit" x="752" y="' + TY + '" width="84" height="' + (BY - TY) + '"/>', 'Switching load');
-    s += '</svg>';
+    s += '</g></svg>';
     this.sch.innerHTML = s;
     Array.prototype.forEach.call(this.sch.querySelectorAll('.emi-part'), function (n) {
       var id = n.getAttribute('data-blk');
@@ -740,6 +751,13 @@
       line('CM inductance L(1+k)/2', eng(P['cab.l'] * (1 + P['cab.k']) / 2, 'H'));
     }
     if (id === 'src' && a) line('Voltage at the load (DC)', eng(a.dc.vload, 'V'));
+    if (id === 'tvs') {
+      var tmod = E.tvsModel(P);
+      line('Dynamic resistance (VC − VBR) / IPP', eng(tmod.rd, 'Ω'));
+      line('Stand-off margin over Vin', eng(P['tvs.vrwm'] - P['src.vin'], 'V'));
+      if (a && a.dc.tvs !== undefined) line('DC current at the input voltage', eng(a.dc.itvs, 'A'));
+      line('Placed', 'across the input, EUT side of the cable, before the CMC');
+    }
     if (id === 'ts') line('Limits', 'CISPR 25 Ed.4/Ed.5 conducted, voltage method');
     this.derivedEl.innerHTML = out.length ? '<div class="emi-derived-title">Computed</div>' + out.join('') : '';
   };
@@ -1119,9 +1137,9 @@
   App.prototype.renderTran = function () {
     var t = this.tr; if (!t) return;
     var th = theme(), self = this;
-    var colors = { vload: th.s[0], vpi: th.s[1], veut: th.s[2], vy1: th.s[4], iin: th.s[0], il1: th.s[1], icmc: th.s[2] };
+    var colors = { vload: th.s[0], vpi: th.s[1], veut: th.s[2], vy1: th.s[4], iin: th.s[0], il1: th.s[1], icmc: th.s[2], itvs: th.s[3] };
     function sets(r, kind) {
-      return t.probes.filter(function (p) { return (p.kind === 'v') === (kind === 'v'); }).map(function (p) {
+      return t.probes.filter(function (p) { return !p.hide && (p.kind === 'v') === (kind === 'v'); }).map(function (p) {
         var s = r.series[p.id];
         return { name: p.label, type: 'band', x: r.t, min: s.min, max: s.max, color: colors[p.id] || th.s[3], fmt: function (v) { return eng(v, kind === 'v' ? 'V' : 'A', 4); } };
       });
@@ -1160,7 +1178,15 @@
     rows.push(['Peak input current', eng(Math.max(pk(a, 'iin'), -lo(a, 'iin')), 'A', 4), eng(Math.max(pk(b, 'iin'), -lo(b, 'iin')), 'A', 4)]);
     if (a.series.il1) rows.push(['Peak pi inductor current', eng(Math.max(pk(a, 'il1'), -lo(a, 'il1')), 'A', 4), eng(Math.max(pk(b, 'il1'), -lo(b, 'il1')), 'A', 4)]);
     if (a.series.vy1) rows.push(['Peak Y capacitor voltage', eng(pk(a, 'vy1'), 'V', 4), eng(pk(b, 'vy1'), 'V', 4)]);
-    return { rows: rows, a: a, b: b, peakV: Math.max(pk(a, 'vload'), pk(b, 'vload')), peakC1: Math.max(pk(a, 'vpi'), pk(b, 'vpi')), peakEut: Math.max(pk(a, 'veut'), pk(b, 'veut')), peakIL: a.series.il1 ? Math.max(pk(a, 'il1'), pk(b, 'il1'), -lo(a, 'il1'), -lo(b, 'il1')) : null, peakY: a.series.vy1 ? Math.max(pk(a, 'vy1'), pk(b, 'vy1')) : null };
+    var tvsI = null, tvsP = null;
+    if (a.series.itvs) {
+      tvsI = Math.max(pk(a, 'itvs'), -lo(a, 'itvs'), pk(b, 'itvs'), -lo(b, 'itvs'));
+      tvsP = Math.max(pk(a, 'ptvs'), pk(b, 'ptvs'));
+      rows.push(['Peak TVS current', eng(Math.max(pk(a, 'itvs'), -lo(a, 'itvs')), 'A', 4), eng(Math.max(pk(b, 'itvs'), -lo(b, 'itvs')), 'A', 4)]);
+      rows.push(['Peak TVS power', eng(pk(a, 'ptvs'), 'W', 4), eng(pk(b, 'ptvs'), 'W', 4)]);
+      rows.push(['Peak voltage at the TVS (EUT terminals)', eng(pk(a, 'veut'), 'V', 4), eng(pk(b, 'veut'), 'V', 4)]);
+    }
+    return { tvsI: tvsI, tvsP: tvsP, rows: rows, a: a, b: b, peakV: Math.max(pk(a, 'vload'), pk(b, 'vload')), peakC1: Math.max(pk(a, 'vpi'), pk(b, 'vpi')), peakEut: Math.max(pk(a, 'veut'), pk(b, 'veut')), peakIL: a.series.il1 ? Math.max(pk(a, 'il1'), pk(b, 'il1'), -lo(a, 'il1'), -lo(b, 'il1')) : null, peakY: a.series.vy1 ? Math.max(pk(a, 'vy1'), pk(b, 'vy1')) : null };
   };
 
   /* ---------- design check ---------- */
@@ -1210,6 +1236,16 @@
       out.push({ grp: 'Inductors', name: 'CMC: current vs rated current', val: eng(ic, 'A') + ' / ' + eng(P['cmc.irated'], 'A'), st: ic > P['cmc.irated'] ? 'fail' : ic > 0.8 * P['cmc.irated'] ? 'marginal' : 'pass', tab: 'check' });
       out.push({ grp: 'Inductors', name: 'CMC: voltage vs rated voltage', val: eng(Math.max(P['src.vin'], tm.peakEut || 0), 'V') + ' / ' + eng(P['cmc.vrated'], 'V'), st: Math.max(P['src.vin'], tm.peakEut || 0) > P['cmc.vrated'] ? 'fail' : 'pass', tab: 'check' });
       out.push({ grp: 'Inductors', name: 'CMC: copper loss, both windings', val: eng(2 * ic * ic * P['cmc.rdc'], 'W'), st: 'info', tab: 'check' });
+    }
+    // TVS
+    if (P['tvs.en']) {
+      var vr = P['tvs.vrwm'], vin = P['src.vin'];
+      out.push({ grp: 'TVS', name: 'Stand-off voltage above the input voltage', val: eng(vin, 'V') + ' / ' + eng(vr, 'V'), st: vin > vr ? 'fail' : vin > 0.9 * vr ? 'marginal' : 'pass', tab: 'check' });
+      if (P['tvs.vbr'] <= vr || P['tvs.vc'] <= P['tvs.vbr']) out.push({ grp: 'TVS', name: 'Datasheet values in order (VRWM < VBR < VC)', val: eng(vr, 'V') + ' / ' + eng(P['tvs.vbr'], 'V') + ' / ' + eng(P['tvs.vc'], 'V'), st: 'fail', tab: 'check' });
+      if (tm.tvsI !== null && tm.tvsI !== undefined) {
+        out.push({ grp: 'TVS', name: 'Peak current vs IPP', val: eng(tm.tvsI, 'A') + ' / ' + eng(P['tvs.ipp'], 'A'), st: tm.tvsI > P['tvs.ipp'] ? 'fail' : tm.tvsI > 0.8 * P['tvs.ipp'] ? 'marginal' : 'pass', tab: 'tran' });
+        out.push({ grp: 'TVS', name: 'Peak power vs rating (10/1000 µs; derate for longer pulses)', val: eng(tm.tvsP, 'W') + ' / ' + eng(P['tvs.ppk'], 'W'), st: tm.tvsP > P['tvs.ppk'] ? 'fail' : tm.tvsP > 0.8 * P['tvs.ppk'] ? 'marginal' : 'pass', tab: 'tran' });
+      }
     }
     // load
     if (tm.a) out.push({ grp: 'Load', name: 'Peak converter input vs its absolute maximum', val: eng(tm.peakV, 'V') + ' / ' + eng(P['ld.vmax'], 'V'), st: tm.peakV > P['ld.vmax'] ? 'fail' : tm.peakV > 0.9 * P['ld.vmax'] ? 'marginal' : 'pass', tab: 'tran' });

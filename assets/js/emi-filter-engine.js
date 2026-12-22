@@ -54,6 +54,17 @@
     { id: 'cab.cg', blk: 'cab', label: 'Capacitance to chassis per wire', unit: 'F', def: 20e-12, min: 0, max: 500e-12 },
     { id: 'cab.cll', blk: 'cab', label: 'Capacitance between wires', unit: 'F', def: 15e-12, min: 0, max: 500e-12 },
 
+    // TVS diode across the input (EUT side of the cable, before the CMC filter)
+    { id: 'tvs.en', blk: 'tvs', type: 'bool', label: 'TVS diode', def: false },
+    { id: 'tvs.dir', blk: 'tvs', type: 'select', label: 'Type', def: 'uni', options: [['uni', 'Unidirectional (conducts forward on reverse polarity)'], ['bi', 'Bidirectional']] },
+    { id: 'tvs.vrwm', blk: 'tvs', label: 'Stand-off voltage VRWM', unit: 'V', def: 24, min: 3, max: 600, log: 1, help: 'Highest voltage it stays off at. Must be above the highest normal input voltage.' },
+    { id: 'tvs.vbr', blk: 'tvs', label: 'Breakdown voltage VBR', unit: 'V', def: 26.7, min: 3, max: 700, log: 1, help: 'Where it starts to conduct (datasheet VBR at 1 mA).' },
+    { id: 'tvs.vc', blk: 'tvs', label: 'Clamping voltage VC at IPP', unit: 'V', def: 38.9, min: 4, max: 1000, log: 1 },
+    { id: 'tvs.ipp', blk: 'tvs', label: 'Peak pulse current IPP', unit: 'A', def: 15.4, min: 0.1, max: 1000, log: 1, help: 'With VC this sets the dynamic resistance (VC − VBR) / IPP.' },
+    { id: 'tvs.ppk', blk: 'tvs', label: 'Peak pulse power rating', unit: 'W', def: 600, min: 10, max: 100000, log: 1, help: 'Datasheet rating for a 10/1000 µs pulse. Longer pulses need derating.' },
+    { id: 'tvs.cj', blk: 'tvs', label: 'Junction capacitance', unit: 'F', def: 500e-12, min: 0, max: 50e-9, help: 'At the stand-off voltage.' },
+    { id: 'tvs.esl', blk: 'tvs', label: 'Lead / trace inductance', unit: 'H', def: 2e-9, min: 0, max: 100e-9, help: 'Package and trace inductance in series. It adds V = L·di/dt to the clamp.' },
+
     // Common mode choke block
     { id: 'cmc.en', blk: 'cmc', type: 'bool', label: 'CMC filter', def: true },
     { id: 'cmc.l', blk: 'cmc', label: 'Inductance per winding', unit: 'H', def: 470e-6, min: 1e-6, max: 50e-3, log: 1 },
@@ -199,6 +210,40 @@
   // Parallel capacitance that resonates with L at sfr.
   function cFromSfr(l, sfr) { return 1 / (Math.pow(TWO_PI * sfr, 2) * l); }
 
+  // TVS: smooth piecewise-linear I-V. Off below VBR, then a dynamic
+  // resistance Rd = (VC - VBR) / IPP. Unidirectional parts conduct forward
+  // (0.6 V knee, 20 mΩ) on reverse polarity. softplus keeps it smooth and
+  // monotonic, so the Newton solve always converges. The SPICE export uses
+  // the same equation in a B source.
+  function tvsModel(P) {
+    var vbr = P['tvs.vbr'], rd = Math.max((P['tvs.vc'] - vbr) / P['tvs.ipp'], 1e-4);
+    return { vbr: vbr, rd: rd, s: Math.max(0.01 * vbr, 0.02), bi: P['tvs.dir'] === 'bi', vf: 0.6, rf: 0.02, sf: 0.03 };
+  }
+  function softplus(x) { return Math.max(x, 0) + Math.log(1 + Math.exp(-Math.abs(x))); }
+  function sigm(x) { return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x)); }
+  // current a -> b and its derivative
+  function tvsI(m, v) {
+    var i = m.s / m.rd * softplus((v - m.vbr) / m.s), g = sigm((v - m.vbr) / m.s) / m.rd;
+    if (m.bi) { i -= m.s / m.rd * softplus((-v - m.vbr) / m.s); g += sigm((-v - m.vbr) / m.s) / m.rd; }
+    else { i -= m.sf / m.rf * softplus((-v - m.vf) / m.sf); g += sigm((-v - m.vf) / m.sf) / m.rf; }
+    return [i, g + 1e-12];
+  }
+  // Solve v = vth - rth * i(v) for the voltage across the TVS (scalar Newton
+  // with a bisection fallback; the left side is monotonic so the root is unique).
+  function tvsSolve(m, vth, rth, guess) {
+    var lo = Math.min(vth, -m.vbr - 1, -1e3), hi = Math.max(vth, m.vbr + 1, 1e3), v = guess === undefined ? vth : guess;
+    if (rth <= 0) rth = 1e-9;
+    for (var k = 0; k < 100; k++) {
+      var r = tvsI(m, v), F = v + rth * r[0] - vth;
+      if (Math.abs(F) < 1e-9 * Math.max(1, Math.abs(vth))) break;
+      if (F > 0) hi = v; else lo = v;
+      var nv = v - F / (1 + rth * r[1]);
+      if (!(nv > lo && nv < hi)) nv = (lo + hi) / 2;
+      v = nv;
+    }
+    return v;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Netlist                                                             */
   /* ------------------------------------------------------------------ */
@@ -264,6 +309,16 @@
       if (cg > 0) { Z('Ccab_g1+', 'np', 'gnd', 0, 0, cg); Z('Ccab_g2+', 'cp', 'gnd', 0, 0, cg); Z('Ccab_g1-', 'nn', 'gnd', 0, 0, cg); Z('Ccab_g2-', 'cn', 'gnd', 0, 0, cg); }
       if (cll > 0) { Z('Ccab_l1', 'np', 'nn', 0, 0, cll); Z('Ccab_l2', 'cp', 'cn', 0, 0, cll); }
     } else { join('cp', 'np'); join('cn', 'nn'); }
+
+    // TVS across the input, EUT side of the cable (before the CMC block).
+    // Protection, not filtering, so it stays in the "without filter" case too.
+    if (P['tvs.en']) {
+      var tm = tvsModel(P), g0 = tvsI(tm, dc && dc.tvs !== undefined ? dc.tvs : 0)[1];
+      if (P['tvs.esl'] > 0) Z('TVS_L', 'cp', 'tvs', 0, P['tvs.esl'], 0); else join('tvs', 'cp');
+      if (P['tvs.cj'] > 0) Z('TVS_Cj', 'tvs', 'cn', 0, 0, P['tvs.cj']);
+      el.push({ k: 'D', name: 'TVS', a: 'tvs', b: 'cn', m: tm, g0: g0 });
+      comps.TVS = { kind: 'tvs', a: 'tvs', b: 'cn' };
+    }
 
     // CMC block
     if (P['cmc.en'] && !bypass) {
@@ -471,6 +526,7 @@
     for (i = 0; i < n; i++) Ar[i * n + i] = GMIN;
     ckt.el.forEach(function (e) {
       if (e.k === 'Z') { var y = zBranch(e, w); stampY(n, Ar, Ai, e.na, e.nb, y[0], y[1]); }
+      else if (e.k === 'D') stampY(n, Ar, Ai, e.na, e.nb, e.g0, 0);
       else if (e.k === 'M') {
         var m = mBranch(e, w);
         stampY(n, Ar, Ai, e.n1, e.n2, m.y11[0], m.y11[1]);
@@ -510,9 +566,20 @@
       else if (e.k === 'RL') g(e.na, e.nb, 1 / e.R);
       else if (e.k === 'J' && e.src === 'bat') { if (e.nb >= 0) b[e.nb] += P['src.vin'] / Math.max(P['src.rs'], 1e-4); }
     });
-    var x = luSolve(luFactor(n, A), b, new Float64Array(n));
+    var lu = luFactor(n, A), x = luSolve(lu, b, new Float64Array(n));
+    var dEl = ckt.el.filter(function (e) { return e.k === 'D'; })[0], vtvs;
+    if (dEl) {
+      // The TVS is the one nonlinear part: reduce the rest to a Thevenin source.
+      var u = new Float64Array(n); if (dEl.na >= 0) u[dEl.na] = 1; if (dEl.nb >= 0) u[dEl.nb] = -1;
+      var z = luSolve(lu, u, new Float64Array(n));
+      function ud(q) { return (dEl.na >= 0 ? q[dEl.na] : 0) - (dEl.nb >= 0 ? q[dEl.nb] : 0); }
+      vtvs = tvsSolve(dEl.m, ud(x), ud(z));
+      var it = tvsI(dEl.m, vtvs)[0];
+      for (i = 0; i < n; i++) x[i] -= it * z[i];
+    }
     function v(k) { return k >= 0 ? x[k] : 0; }
     var res = { v: x, cap: {}, ind: {}, branch: {} };
+    if (dEl) { res.tvs = vtvs; res.itvs = tvsI(dEl.m, vtvs)[0]; }
     ckt.el.forEach(function (e) {
       if (e.k === 'Z' && e.comp && !(e.C > 0) && e.name === e.comp) res.ind[e.name] = (v(e.na) - v(e.nb)) / Math.max(e.R, 1e-6);
       if (e.k === 'Z' && e.C > 0 && e.name === e.comp) res.cap[e.name] = v(e.na) - v(e.nb);
@@ -565,7 +632,7 @@
     var jdm = srcEl(ckt, 'Jdm'), jcm = srcEl(ckt, 'Jcm');
     var mp = ckt.node('mp'), mn = ckt.node('mn'), op = ckt.node('op'), on = ckt.node('on');
     var out = { f: new Float64Array(nmax), vp: [new Float64Array(nmax), new Float64Array(nmax)], vn: [new Float64Array(nmax), new Float64Array(nmax)], vl: [new Float64Array(nmax), new Float64Array(nmax)], comp: {} };
-    var cnames = withBranches ? Object.keys(ckt.comps) : [];
+    var cnames = withBranches ? Object.keys(ckt.comps).filter(function (c) { return ckt.comps[c].kind !== 'tvs'; }) : [];
     var branchEls = {};
     cnames.forEach(function (c) {
       out.comp[c] = { re: new Float64Array(Math.min(nmax, 400)), im: new Float64Array(Math.min(nmax, 400)) };
@@ -766,6 +833,8 @@
         prims.push({ t: 'K', a1: x1, b1: e.n2, a2: x2, b2: e.n4, L1: e.L1, L2: e.L2, M: e.K * Math.sqrt(e.L1 * e.L2), owner: e });
       } else if (e.k === 'RL') {
         prims.push({ t: 'S', v: e.R, a: e.na, b: e.nb, owner: e });
+      } else if (e.k === 'D') {
+        prims.push({ t: 'D', a: e.na, b: e.nb, m: e.m, owner: e });
       } else if (e.k === 'J') {
         prims.push({ t: 'J', a: e.na, b: e.nb, src: e.src, owner: e });
       }
@@ -791,6 +860,10 @@
     });
 
     var A = new Float64Array(n * n), b = new Float64Array(n), x = new Float64Array(n), lu = null, order = 1, loadOn = sc.loadOn(0);
+    // The TVS (if any) is solved exactly each step against the Thevenin
+    // equivalent of the linear rest: x = A⁻¹b − i·A⁻¹u, v = Vth − Rth·i.
+    var dp = prims.filter(function (p) { return p.t === 'D'; })[0] || null, dz = null, dRth = 0;
+    if (dp) { dp.v = 0; dp.i = 0; if (sc.init === 'dc' && dc.tvs !== undefined) { dp.v = dc.tvs; dp.i = dc.itvs; } }
     function g(a, bb, G) {
       if (a >= 0) A[a * n + a] += G;
       if (bb >= 0) A[bb * n + bb] += G;
@@ -817,6 +890,11 @@
         } else if (p.t === 'J' && p.src === 'bat') { /* Norton conductance is the Rs branch */ }
       });
       lu = luFactor(n, A);
+      if (dp) {
+        var u = new Float64Array(n); if (dp.a >= 0) u[dp.a] = 1; if (dp.b >= 0) u[dp.b] = -1;
+        dz = luSolve(lu, u, new Float64Array(n));
+        dRth = (dp.a >= 0 ? dz[dp.a] : 0) - (dp.b >= 0 ? dz[dp.b] : 0);
+      }
     }
     function V(k) { return k >= 0 ? x[k] : 0; }
     function inj(a, bb, I) { if (a >= 0) b[a] -= I; if (bb >= 0) b[bb] += I; }
@@ -828,6 +906,8 @@
     var probeFns = probes.map(function (pr) {
       if (pr.kind === 'v') { var a = ckt.node(pr.a), bb = pr.b === 'gnd' ? -1 : ckt.node(pr.b); return function () { return V(a) - V(bb); }; }
       if (pr.kind === 'iL') { var pp = prims.filter(function (p) { return p.t === 'L' && p.owner && p.owner.name === pr.el; })[0]; return pp ? function () { return pp.s1; } : function () { return 0; }; }
+      if (pr.kind === 'iD') return function () { return dp ? dp.i : 0; };
+      if (pr.kind === 'pD') return function () { return dp ? dp.i * dp.v : 0; };
       if (pr.kind === 'iK') { var pk = prims.filter(function (p) { return p.t === 'K' && p.owner && p.owner.name === pr.el; })[0]; return pk ? function () { return pk.k1[0]; } : function () { return 0; }; }
       return function () { return 0; };
     });
@@ -871,6 +951,12 @@
         }
       }
       luSolve(lu, b, x);
+      if (dp) {
+        var vth = V(dp.a) - V(dp.b);
+        dp.v = tvsSolve(dp.m, vth, dRth, dp.v);
+        dp.i = tvsI(dp.m, dp.v)[0];
+        for (var q2 = 0; q2 < n; q2++) x[q2] -= dp.i * dz[q2];
+      }
       // update states
       for (i = 0; i < prims.length; i++) {
         p = prims[i];
@@ -930,6 +1016,10 @@
     if (ckt.comps.L1) pr.push({ id: 'il1', kind: 'iL', el: 'L1', label: 'Pi inductor current' });
     if (ckt.comps.CMC) pr.push({ id: 'icmc', kind: 'iK', el: 'CMC', label: 'CMC winding current' });
     if (ckt.comps.CY1) pr.push({ id: 'vy1', kind: 'v', a: 'fp', b: 'gnd', label: 'Y cap (+ line to chassis)' });
+    if (ckt.comps.TVS) {
+      pr.push({ id: 'itvs', kind: 'iD', label: 'TVS current' });
+      pr.push({ id: 'ptvs', kind: 'pD', label: 'TVS power', hide: true });
+    }
     return pr;
   }
 
@@ -974,7 +1064,7 @@
     vrip = vmax - vmin;
 
     return {
-      P: P, freqs: freqs, sweep: sw, compZ: zc, dc: { vload: dc.vload, iload: dc.iload, cap: dc.cap, ind: dc.ind, branch: dc.branch, fp: dc.node('fp'), fn: dc.node('fn') },
+      P: P, freqs: freqs, sweep: sw, compZ: zc, dc: { vload: dc.vload, iload: dc.iload, cap: dc.cap, ind: dc.ind, branch: dc.branch, fp: dc.node('fp'), fn: dc.node('fn'), tvs: dc.tvs, itvs: dc.itvs },
       derated: real.derated, comps: Object.keys(real.comps),
       harm: { f: H.f, vp: H.vp, vn: H.vn, vl: H.vl, rxP: rxP, rxN: rxN, rxPb: rxPb, rxNb: rxNb, bvp: Hb.vp, bvn: Hb.vn },
       check: { p: cisprCheck(P, H.f, rxP), n: real.twoAN ? cisprCheck(P, H.f, rxN) : null, pb: cisprCheck(P, Hb.f, rxPb) },
@@ -1020,6 +1110,16 @@
     X.prims.forEach(function (p) {
       var o = p.owner, base = (o ? o.name : '') + (p.tag || '');
       if (o && o.name === 'Rs') return; // the battery's Rser carries it
+      if (p.t === 'D') {
+        var m = p.m, sp = function (x) { return '(max(' + x + ',0)+ln(1+exp(-abs(' + x + '))))'; };
+        var vv = 'V(' + nn(p.a) + ',' + nn(p.b) + ')';
+        var ex = spiceNum(m.s / m.rd) + '*' + sp('(' + vv + '-' + spiceNum(m.vbr) + ')/' + spiceNum(m.s));
+        ex += m.bi ? '-' + spiceNum(m.s / m.rd) + '*' + sp('(-' + vv + '-' + spiceNum(m.vbr) + ')/' + spiceNum(m.s))
+          : '-' + spiceNum(m.sf / m.rf) + '*' + sp('(-' + vv + '-' + spiceNum(m.vf) + ')/' + spiceNum(m.sf));
+        L.push('* TVS: VBR ' + spiceNum(m.vbr) + ' V, Rdyn ' + spiceNum(m.rd) + ' Ohm, ' + (m.bi ? 'bidirectional' : 'unidirectional'));
+        L.push('BTVS ' + nn(p.a) + ' ' + nn(p.b) + ' I=' + ex);
+        return;
+      }
       if (p.t === 'R') L.push(id('R', base) + ' ' + nn(p.a) + ' ' + nn(p.b) + ' ' + spiceNum(p.v));
       else if (p.t === 'C') L.push(id('C', base) + ' ' + nn(p.a) + ' ' + nn(p.b) + ' ' + spiceNum(p.v));
       else if (p.t === 'L') L.push(id('L', base) + ' ' + nn(p.a) + ' ' + nn(p.b) + ' ' + spiceNum(p.v));
@@ -1057,7 +1157,7 @@
     PARAMS: PARAMS, PARAM_BY_ID: PARAM_BY_ID, defaults: defaults, CISPR25: CISPR25,
     buildCircuit: buildCircuit, dcOp: dcOp, prepare: prepare, runAC: runAC, runTransient: runTransient,
     harmonicRun: harmonicRun, sweepRun: sweepRun, receiver: receiver, trapHarm: trapHarm,
-    capEff: capEff, indEff: indEff, cFromSfr: cFromSfr, spice: spice, spiceNum: spiceNum, logspace: logspace,
+    capEff: capEff, indEff: indEff, tvsModel: tvsModel, tvsI: tvsI, cFromSfr: cFromSfr, spice: spice, spiceNum: spiceNum, logspace: logspace,
     transient: transient, scenarioA: scenarioA, scenarioB: scenarioB, transientProbes: transientProbes
   };
 
