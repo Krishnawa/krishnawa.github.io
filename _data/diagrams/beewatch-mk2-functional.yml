@@ -1,0 +1,144 @@
+# BEEWATCH MK2, functional block diagram.
+# Every line is explained in docs/block-diagrams.md.
+title: BEEWATCH MK2 functional block diagram
+
+blocks:
+  - id: gps
+    name: GPS
+    note: RYS8830
+    column: 1
+    row: 2
+    info: Finds the position and sends it over UART. Its signals are 1.8 V.
+
+  - id: shifter
+    name: Level shifter
+    note: 1.8 V to 3.3 V
+    column: 2
+    row: 2
+    info: Three BSS138 MOSFETs translate the UART and reset signals between the 1.8 V GPS and the 3.3 V ESP32-S3.
+
+  - id: vbat
+    name: Battery voltage
+    note: divided by 2
+    column: 2
+    row: 3
+    info: Two equal resistors halve the voltage so the ESP32-S3 can measure it. MOSFET Q9 connects them only while measuring, to save power.
+
+  - id: imu
+    name: MPU6050
+    note: motion sensor
+    column: 2
+    row: 4
+    info: Gyroscope and accelerometer. An interrupt line lets it get the ESP32-S3's attention.
+
+  - id: lcd
+    name: Display
+    note: 1.28" 240×240, GC9A01
+    column: 3
+    row: 1
+    info: Round TFT LCD. The ESP32-S3 sends the picture over SPI and dims the backlight with one more pin.
+
+  - id: esp32
+    name: ESP32-S3FH4R2
+    note: main controller
+    column: 3
+    row: 2
+    tall: 3
+    info: Runs the watch. It has Wi-Fi, Bluetooth LE, 4 MB flash and 2 MB PSRAM.
+
+  - id: usb
+    name: USB-C
+    note: USB OTG
+    column: 3
+    row: 5
+    info: For programming and debugging. The ESP32-S3 has USB built in, so no extra USB chip is needed.
+
+  - id: buttons
+    name: Push buttons
+    note: two
+    column: 4
+    row: 2
+    info: Each button pulls its pin to ground when it is pressed. One of them is also the ESP32-S3's boot button.
+
+  - id: led
+    name: RGB LED
+    note: WS2812B
+    column: 4
+    row: 3
+    info: Optional colour LED on the display board, driven by one data pin.
+
+  - id: buzzer
+    name: Buzzer
+    note: CL9032A
+    column: 4
+    row: 4
+    info: Makes the beeps. The pin switches it through MOSFET Q1.
+
+lines:
+  - connect: esp32 > lcd
+    label: SPI
+  - connect: gps <> shifter
+  - connect: shifter <> esp32
+    label: UART
+  - connect: vbat > esp32
+    label: ADC
+  - connect: imu <> esp32
+    label: I2C
+  - connect: esp32 <> usb
+    label: USB data
+  - connect: buttons > esp32
+    label: GPIOs
+  - connect: esp32 > led
+    label: GPIO
+  - connect: esp32 > buzzer
+    label: GPIO
+
+switches:
+  - name: Show the parts on
+    modes:
+      - name: SPI
+        path: esp32 > lcd
+        screen:
+          - Display, SPI
+          - |-
+            SCK GPIO12, SDI GPIO11
+            CS GPIO10, D/C GPIO9
+            Reset GPIO8
+            Backlight GPIO21
+      - name: UART
+        path: gps > shifter > esp32
+        screen:
+          - GPS, UART
+          - |-
+            ESP32 TX GPIO17
+            ESP32 RX GPIO18
+            Reset GPIO6
+      - name: I2C
+        path: imu > esp32
+        screen:
+          - Motion sensor, I2C
+          - |-
+            SDA GPIO3, SCL GPIO4
+            Interrupt GPIO13
+      - name: ADC
+        path: vbat > esp32
+        screen:
+          - Battery voltage, ADC
+          - |-
+            Measure GPIO14
+            Enable GPIO36
+      - name: USB
+        path: usb > esp32
+        screen:
+          - USB data
+          - D- GPIO19, D+ GPIO20
+      - name: GPIO
+        path:
+          - buttons > esp32 > led
+          - esp32 > buzzer
+        screen:
+          - Direct pins
+          - |-
+            Buttons GPIO0, GPIO1
+            RGB LED GPIO33
+            Buzzer GPIO2

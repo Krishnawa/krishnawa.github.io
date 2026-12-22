@@ -835,11 +835,9 @@ stackup:
     color: ''
 block_diagrams:
 - title: Power architecture
-  src: /assets/boards/BEEWATCH-MK-Part-2/block-1.svg
-  source: https://github.com/Krishnawa/BEEWATCH/blob/main/Block%20diagrams/Power%20architecture.svg
-- title: Peripheral architecture
-  src: /assets/boards/BEEWATCH-MK-Part-2/block-2.svg
-  source: https://github.com/Krishnawa/BEEWATCH/blob/main/Block%20diagrams/Peripheral%20architecture.svg
+  diagram: beewatch-mk2-power
+- title: Functional block diagram
+  diagram: beewatch-mk2-functional
 schematic:
 - https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/BEEWATCH%20MK2.kicad_sch
 - https://github.com/Krishnawa/BEEWATCH/blob/main/Kicad/BEEWATCH%20MK2/Display_board.kicad_sch

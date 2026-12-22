@@ -626,6 +626,10 @@ def main():
     # 4. Block diagrams
     diagrams = []
     for i, d in enumerate(cfg.get("block_diagrams") or []):
+        if d.get("diagram"):  # a clickable one, from _data/diagrams/
+            diagrams.append({"title": d.get("title", ""), "diagram": d["diagram"]})
+            say("Block diagram: %s (clickable)" % d.get("title", d["diagram"]))
+            continue
         ext = os.path.splitext(d["file"])[1].lower()
         name = "block-%d%s" % (i + 1, ext)
         with open(os.path.join(asset_dir, name), "wb") as f:

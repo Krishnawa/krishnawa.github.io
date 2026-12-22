@@ -115,7 +115,7 @@ minute.
 | `model3d` | `true` adds the **3D** button (needs `renders: blender`). `false` to leave it out |
 | `render_quality` | `basic` (clean, ~25 s) or `high` (with shadows). Only for `renders: kicad` |
 | `downloads` | Buttons. `label`, `file` (path inside `kicad_dir`), `icon` (any [Font Awesome](https://fontawesome.com/search?ic=free) name) |
-| `block_diagrams` | SVG or PNG files, paths from the top of the repo. `[]` for none |
+| `block_diagrams` | Each has a `title` and either `diagram:` (a clickable one, the name of a file in `_data/diagrams/` without `.yml`) or `file:` (an SVG or PNG, path from the top of the repo). `[]` for none |
 | `post` | Date, categories and tags for the post the first run makes |
 
 Paths may have spaces. Write them as they are, without quotes or `%20`.

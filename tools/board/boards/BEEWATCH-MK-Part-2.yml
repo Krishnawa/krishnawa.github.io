@@ -51,12 +51,12 @@ downloads:
     file: plots/BEEWATCH MK2__Assembly.pdf
     icon: fas fa-file-pdf
 
-# Block diagram pictures (SVG or PNG). Paths from the top of the repo.
+# Clickable block diagrams, from _data/diagrams/ (see docs/block-diagrams.md).
 block_diagrams:
   - title: Power architecture
-    file: Block diagrams/Power architecture.svg
-  - title: Peripheral architecture
-    file: Block diagrams/Peripheral architecture.svg
+    diagram: beewatch-mk2-power
+  - title: Functional block diagram
+    diagram: beewatch-mk2-functional
 
 # The blog post. The script makes it once; after that it is yours to edit.
 post:

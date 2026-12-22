@@ -410,7 +410,7 @@ The most used settings:
 | `render_exposure` | Leave out (automatic). `0.5` brighter, `-0.5` darker |
 | `model3d` | `true` adds the 3D button (needs `renders: blender`) |
 | `downloads` | Buttons: `label`, `file` (inside `kicad_dir`), `icon` (Font Awesome name) |
-| `block_diagrams` | SVG/PNG files from the top of the repo, or `[]` |
+| `block_diagrams` | `diagram:` (clickable, a name from `_data/diagrams/`) or `file:` (SVG/PNG from the top of the repo), or `[]` |
 | `post` | Date, categories and tags for the post made on the first run |
 
 ### 7.3 What the script reads from KiCad
