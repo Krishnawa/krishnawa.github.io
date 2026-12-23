@@ -7,6 +7,10 @@ comments: true
 math: true
 toc: true
 description: An interactive EMI input filter simulator for DC/DC converters. Change any part and see the conducted emissions against CISPR 25, the insertion loss, every part's real impedance, the start-up and load-disconnect transients and a SPICE netlist update at once.
+image:
+  path: https://i.postimg.cc/wv0CFzr4/Evaluation-Board-Multiple-Line-Filter.jpg
+  lqip: https://i.postimg.cc/wv0CFzr4/Evaluation-Board-Multiple-Line-Filter.jpg
+  alt: Evaluation Board Multiple Line Filter
 ---
 
 A switching converter draws its input current in pulses. Those pulses, and the fast edges of the switch node, are what the EMC lab measures as **conducted emissions** on the supply wires. The input filter is what keeps them under the CISPR 25 limits, and it is easy to get wrong: a capacitor loses most of its value at DC bias, a choke turns into a capacitor above its self resonance, and an undamped pi filter can make the converter oscillate.

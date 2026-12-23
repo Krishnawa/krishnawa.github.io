@@ -1,7 +1,13 @@
 # EMI filter simulator
 
 An interactive conducted-emissions simulator for a DC input filter, used in the
-post `_drafts/2026-12-20-EMI-Filter-Simulator.md`.
+post `_posts/2026-12-22-How-an-EMI-Filter-Works.md`, below the playground (the older
+stand-alone post is kept in `_drafts/2026-12-20-EMI-Filter-Simulator.md`).
+
+The load is given as output voltage, output current and efficiency by default
+(`ld.mode = out`); the engine then works out `ld.d = Vout·1.008 / Vin` and
+`ld.i = Vout·Iout / (η·Vin)` in `resolveLoad()` before every run. With
+`ld.mode = in` the input current and duty cycle are typed directly.
 
 ```
 DC input - CISPR 25 LISN - cable - TVS (optional) - CMC (X cap, choke, Y caps) - pi filter - switching load

@@ -142,6 +142,10 @@
     { id: 'cd.irip', blk: 'cd', label: 'Ripple current rating', unit: 'A', def: 0.6, min: 0.01, max: 50, log: 1 },
 
     // Switching load
+    { id: 'ld.mode', blk: 'ld', type: 'select', label: 'Load given as', def: 'out', options: [['out', 'Vout and Iout (buck)'], ['in', 'Input current and duty']], help: 'Output: the input current and duty cycle are worked out from Vout, Iout and the efficiency, the same way as the playground above. Input: type them yourself.' },
+    { id: 'ld.vo', blk: 'ld', label: 'Output voltage', unit: 'V', def: 3.3, min: 0.3, max: 100, log: 1 },
+    { id: 'ld.io', blk: 'ld', label: 'Output current', unit: 'A', def: 1, min: 0.01, max: 50, log: 1 },
+    { id: 'ld.eff', blk: 'ld', label: 'Efficiency', unit: '%', def: 85, min: 30, max: 99 },
     { id: 'ld.i', blk: 'ld', label: 'Input current (DC)', unit: 'A', def: 2, min: 0.01, max: 50, log: 1, help: 'Average current the converter draws.' },
     { id: 'ld.fsw', blk: 'ld', label: 'Switching frequency', unit: 'Hz', def: 400e3, min: 10e3, max: 5e6, log: 1 },
     { id: 'ld.d', blk: 'ld', label: 'Duty cycle', unit: '', def: 0.37, min: 0.02, max: 0.98, help: 'Input current flows as a pulse of I / D for D of each period (buck input).' },
@@ -162,6 +166,16 @@
 
   var PARAM_BY_ID = {};
   PARAMS.forEach(function (p) { PARAM_BY_ID[p.id] = p; });
+
+  // With the load given as output voltage and current, works out the buck's
+  // input current Vo·Io / (η·Vin) and duty Vo / Vin (with 0.8 % for the switch drop).
+  function resolveLoad(P) {
+    if (P['ld.mode'] !== 'out') return P;
+    var vin = Math.max(P['src.vin'], 0.1), vo = P['ld.vo'];
+    P['ld.d'] = +Math.min(0.95, Math.max(0.02, vo * 1.008 / vin)).toPrecision(4);
+    P['ld.i'] = +Math.min(50, Math.max(0.01, vo * P['ld.io'] / (P['ld.eff'] / 100 * vin))).toPrecision(4);
+    return P;
+  }
 
   function defaults() {
     var o = {};
@@ -1029,6 +1043,7 @@
 
   function runAC(P) {
     var t0 = Date.now();
+    resolveLoad(P);
     var pr = prepare(P), real = pr.real, dc = pr.dc;
     var ideal = buildCircuit(P, { ideal: true }), bypass = buildCircuit(P, { bypass: true });
     var H = harmonicRun(P, real, true), Hb = harmonicRun(P, bypass, false);
@@ -1075,6 +1090,7 @@
 
   function runTransient(P) {
     var t0 = Date.now();
+    resolveLoad(P);
     var pr = prepare(P), ckt = pr.real, dc = pr.dc;
     var probes = transientProbes(ckt);
     var a = scenarioA(P), b = scenarioB(P);
@@ -1095,6 +1111,7 @@
 
   function spice(P, opts) {
     opts = opts || {};
+    resolveLoad(P);
     var pr = prepare(P), ckt = pr.real, X = expand(ckt), names = ckt.names.slice();
     function nn(k) { if (k < 0) return '0'; return k < names.length ? names[k] : 'x' + k; }
     var L = [], cnt = {};
@@ -1154,7 +1171,7 @@
   }
 
   var API = {
-    PARAMS: PARAMS, PARAM_BY_ID: PARAM_BY_ID, defaults: defaults, CISPR25: CISPR25,
+    PARAMS: PARAMS, PARAM_BY_ID: PARAM_BY_ID, defaults: defaults, resolveLoad: resolveLoad, CISPR25: CISPR25,
     buildCircuit: buildCircuit, dcOp: dcOp, prepare: prepare, runAC: runAC, runTransient: runTransient,
     harmonicRun: harmonicRun, sweepRun: sweepRun, receiver: receiver, trapHarm: trapHarm,
     capEff: capEff, indEff: indEff, tvsModel: tvsModel, tvsI: tvsI, cFromSfr: cFromSfr, spice: spice, spiceNum: spiceNum, logspace: logspace,

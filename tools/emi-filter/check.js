@@ -32,6 +32,7 @@ const variants = [
 let worstAc = 0, worstTr = 0;
 for (const [name, over] of variants) {
   const P = Object.assign(E.defaults(), over);
+  E.resolveLoad(P);
   const pr = E.prepare(P), ckt = pr.real, two = P['lisn.ret'] !== 'local';
   const on = ckt.names[ckt.node('on')] || '0';
 

@@ -362,3 +362,7 @@ html.emi-noscroll, html.emi-noscroll body { overflow: hidden; }
 .emi-schhelp { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--emi-muted); }
 .emi-schhelp summary { cursor: pointer; color: var(--emi-text); min-height: 32px; }
 .emi-schhelp p { margin: 0.3rem 0 0.4rem; }
+
+/* worked-out or unused load fields */
+.emi-row-locked .emi-num, .emi-row-locked .emi-range { opacity: 0.55; }
+.emi-lock { color: var(--emi-muted); font-size: 0.85em; }

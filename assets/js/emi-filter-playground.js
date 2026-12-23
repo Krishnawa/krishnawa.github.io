@@ -32,7 +32,8 @@ root.innerHTML = `
 <div class="card"><div class="ds"><div class="row" id="ep-tabs" role="group" aria-label="Design to edit"></div>
 <label class="nm" for="ep-name">Name <input type="text" id="ep-name" maxlength="28"></label>
 <div class="row dup"><label for="ep-copy">Copy into <select id="ep-copy"></select></label><button id="ep-dup">⧉ Duplicate and edit</button></div>
-<small class="m">Copies these values over the design you pick and opens the copy, so the original stays as it is.</small></div>
+<small class="m">Copies these values over the design you pick and opens the copy, so the original stays as it is.</small>
+<div class="row dup"><button id="ep-sim">⇣ Open this design in the detailed simulator</button></div><small class="m" id="ep-simm">Copies the parts, the switching frequency, the input voltage and Vout / Iout into the detailed simulator further down, where every part has its full set of values (ESR, ESL, rating, DC bias, saturation).</small></div>
 <fieldset id="ep-en" class="en"><legend>Parts in this design (tick to fit, untick to remove)</legend></fieldset>
 <div id="ep-load" class="flds"></div>
 <div id="ep-parts" class="flds"></div>
@@ -149,6 +150,12 @@ $('show').innerHTML=[...LET].map((l,i)=>`<button data-i="${i}"></button>`).join(
 $('name').oninput=e=>{if(ai>=0){sets[ai].name=e.target.value;capt='Design '+LET[ai]+': '+sets[ai].name;update();save()}};
 $('copy').innerHTML=[...LET].map((l,i)=>`<option value="${i}">${l}</option>`).join('');
 // duplicate the values on screen into another slot and open the copy
+// hand the open design to the detailed simulator on the same page
+$('sim').onclick=()=>{const r=document.querySelector('.emi-sim[data-emi-sim]'),a=r&&r.__emi;if(!a){$('simm').textContent='The detailed simulator is not on this page.';return}
+ a.applyMany({'src.vin':O.vin,'ld.fsw':O.f,'ld.mode':'out','ld.vo':O.vo,'ld.io':O.io,'ld.cpar':O.Cs,'ts.cls':String(O.cls),'ts.margin':O.tgt,
+ 'cmc.en':!!(on.Lcm||on.Cx||on.Cy),'cmc.l':on.Lcm?V.Lcm:1e-6,'cmc.k':.995,'cmc.sfr':2e8/Math.sqrt(V.Lcm/1e-6),'cx.en':!!on.Cx,'cx.c':V.Cx,'cy.en':!!on.Cy,'cy.c':V.Cy,
+ 'pi.en':true,'c1.en':!!on.Cf,'c1.c':V.Cf,'l1.en':!!on.Lf,'l1.l':V.Lf,'l1.sfr':V.srf,'l2.en':false,'c2.en':!!on.Cin,'c2.c':V.Cin,'c2.esr':.005,'cd.en':!!on.Cd,'cd.c':V.Cd,'cd.esr':V.Rd});
+ r.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})};
 $('dup').onclick=()=>{const i=+$('copy').value;if(i===ai)return;sets[i]={name:(ai>=0?sets[ai].name:capt.replace(/^Design .: /,'')).slice(0,23)+' copy',v:{...V},on:{...on},show:true};pick(i)};
 $('reset').onclick=()=>{O={...O0,cls:O.cls};sets=SETS();auto();steps='';gm='all';pick(0)};
 $('auto').onclick=()=>{auto();update();save()};

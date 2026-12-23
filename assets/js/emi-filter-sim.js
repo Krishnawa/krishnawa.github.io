@@ -406,7 +406,10 @@
     try {
       var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (saved) Object.keys(saved).forEach(function (k) { if (E.PARAM_BY_ID[k]) this.P[k] = saved[k]; }, this);
+      // designs saved before the output-voltage mode keep the current and duty they had
+      if (saved && saved['ld.mode'] === undefined && (saved['ld.i'] !== undefined || saved['ld.d'] !== undefined)) this.P['ld.mode'] = 'in';
     } catch (e) { /* private mode */ }
+    E.resolveLoad(this.P);
     this.block = 'cmc';
     this.tab = 'spectrum';
     this.ac = null; this.tr = null;
@@ -554,6 +557,9 @@
       return row;
     }
     var txt = el('input', { type: 'text', id: lid, class: 'emi-num', inputmode: 'decimal', spellcheck: 'false', autocomplete: 'off', value: fmtParam(p, v) });
+    // in output mode the input current and duty are worked out; in input mode Vout, Iout and η are unused
+    var out = this.P['ld.mode'] === 'out', locked = (out && (p.id === 'ld.i' || p.id === 'ld.d')) || (!out && /^ld\.(vo|io|eff)$/.test(p.id));
+    if (locked) { row.classList.add('emi-row-locked'); lab.appendChild(el('span', { class: 'emi-lock', text: out ? ' (worked out)' : ' (not used)' })); }
     var unit = el('span', { class: 'emi-unit', text: p.unit === 'Ω' || p.unit ? p.unit : '' });
     var rng = el('input', { type: 'range', min: '0', max: '1000', step: '1', class: 'emi-range', 'aria-label': p.label, value: String(sliderPos(p, v)) });
     function commit() {
@@ -582,12 +588,17 @@
     row.appendChild(lab);
     row.appendChild(el('div', { class: 'emi-inp' }, [txt, unit]));
     row.appendChild(rng);
+    if (locked) { txt.disabled = true; rng.disabled = true; }
     this.inputs[p.id] = { txt: txt, rng: rng };
     return row;
   };
 
   App.prototype.set = function (id, v) {
     this.P[id] = v;
+    E.resolveLoad(this.P);
+    if (id === 'ld.mode') this.selectBlock(this.block);
+    var self0 = this;
+    ['ld.i', 'ld.d'].forEach(function (k) { var q = self0.inputs[k]; if (q && q.txt && q.txt.disabled) { q.txt.value = fmtParam(E.PARAM_BY_ID[k], self0.P[k]); q.rng.value = String(sliderPos(E.PARAM_BY_ID[k], self0.P[k])); } });
     try {
       var d = E.defaults(), diff = {}, P = this.P;
       Object.keys(P).forEach(function (k) { if (P[k] !== d[k]) diff[k] = P[k]; });
@@ -595,6 +606,26 @@
     } catch (e) { /* ignore */ }
     if (/\.en$|cx\.pos|lisn\.ret|tvs\.dir/.test(id)) { this.drawSchematic(); this.renderChips(); }
     this.changed(false);
+  };
+
+  // Sets many values at once (used by the playground's "Open in the detailed simulator").
+  App.prototype.applyMany = function (map) {
+    var P = this.P;
+    Object.keys(map).forEach(function (k) {
+      var p = E.PARAM_BY_ID[k], v = map[k];
+      if (!p) return;
+      if (typeof v === 'number' && p.min !== undefined) v = Math.min(Math.max(v, p.min), p.max);
+      P[k] = v;
+    });
+    E.resolveLoad(P);
+    try {
+      var d = E.defaults(), diff = {};
+      Object.keys(P).forEach(function (k) { if (P[k] !== d[k]) diff[k] = P[k]; });
+      localStorage.setItem(STORE, JSON.stringify(diff));
+    } catch (e) { /* ignore */ }
+    this.selectBlock(this.block);
+    this.renderChips();
+    this.changed(true);
   };
 
   /* ---------- enable chips ---------- */
