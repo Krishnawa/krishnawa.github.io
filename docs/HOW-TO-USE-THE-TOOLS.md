@@ -27,6 +27,7 @@ If you want the deep detail behind a tool, each section links to it:
 12. [What the README covers](#12-what-the-readme-covers)
 13. [Read aloud: listen to a post](#13-read-aloud-listen-to-a-post)
 14. [Clickable block diagrams](#14-clickable-block-diagrams)
+15. [Bus animations (I2C, SPI)](#15-bus-animations-i2c-spi)
 
 ---
 
@@ -41,6 +42,7 @@ If you want the deep detail behind a tool, each section links to it:
 | Show code that lives in another GitHub repo | `{% include github-code.html url="…" %}` | [5](#5-code-straight-from-a-github-folder) |
 | Show a live schematic or PCB | `{% include kicanvas.html src="…" %}` | [6](#6-kicad-schematic-or-pcb-in-a-post-kicanvas) |
 | Show a clickable block diagram | Copy a file in `_data/diagrams/`, then `{% include block-diagram.html name="…" %}` | [14](#14-clickable-block-diagrams) |
+| Show an animated I2C or SPI transfer | `{% include bus-animation.html name="i2c-ping" %}` | [15](#15-bus-animations-i2c-spi) |
 | Make a full page for a KiCad board | Copy `_template.yml`, fill it in, run `make-board.sh` | [7](#7-board-pages-board-project-template) |
 | Refresh a board page after a KiCad change | Push the hardware repo, run `tools/board/make-board.sh <board> --serve` | [7.3](#73-after-you-change-the-board-in-kicad) |
 | Change dark mode colours | Edit `_sass/kicad-dark.scss` | [8.1](#81-blog-dark-mode) |
@@ -650,7 +652,7 @@ Only the post's own text is read: paragraphs, headings, lists and quotes, in ord
 
 These are **skipped**: the title, description and post info (date, author, picture), code
 blocks and their file names, file tabs, code from GitHub, KiCad viewers, board pages, the EMI
-simulator, block diagrams, tables, maths, image captions, footnotes, and everything outside the post (sidebar,
+simulator, block diagrams, bus animations, tables, maths, image captions, footnotes, and everything outside the post (sidebar,
 table of contents, tags, share buttons, comments, footer).
 
 To skip anything else, wrap it in `tts-skip`:
@@ -722,3 +724,18 @@ A red box above the diagram tells you if something in the file needs fixing.
 
 Every setting is explained in [`docs/block-diagrams.md`](block-diagrams.md). Live example:
 `_drafts/2026-12-22-Block-Diagram-Example.md`.
+
+---
+
+## 15. Bus animations (I2C, SPI)
+
+An animated transfer between an MCU and a device: the wires, the bits, the waveform and the
+conversation. The reader can play it or go one bit at a time.
+
+```liquid
+{% include bus-animation.html name="i2c-ping" %}
+```
+
+Use it as often as you like in one post. Every name, and how to add your own transfer or a new
+protocol, is in [`docs/bus-animations.md`](bus-animations.md). Live examples:
+`_posts/2026-12-23-How-I2C-Works.md` and `_posts/2026-12-23-How-SPI-Works.md`.

@@ -573,6 +573,7 @@ More board-specific cases: [`docs/board-pages.md` §8](docs/board-pages.md#8-whe
 | 2026-12-18 | **DRL Control** board page; tall boards framed fully in renders |
 | 2026-12-18 | 404 outage from a "Deploy from a branch" Pages build racing the Actions build. Fixed by setting Pages Source to **GitHub Actions** (section 5). This README rewritten as the full rebuild guide |
 | 2026-12-22 | Clickable block diagrams (`_data/diagrams/`, `block-diagram.html`, `docs/block-diagrams.md`) |
+| 2026-12-23 | Animated I2C and SPI posts, made with the new bus animations (`bus-animation.html`, `docs/bus-animations.md`) |
 
 Theme: [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) by Cotes Chung, MIT licence
 (see `LICENSE`). Viewer: [KiCanvas](https://kicanvas.org/).
