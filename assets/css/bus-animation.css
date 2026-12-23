@@ -1,0 +1,92 @@
+/*
+ * Bus animations (_includes/bus-animation.html).
+ * Colours come from Chirpy's variables, so they follow light and dark mode.
+ * Blue is always the MCU, orange is always the device, grey is nobody.
+ */
+.bus-animation {
+  --ba-card: var(--card-bg, #fff);
+  --ba-chip: var(--main-bg, #fff);
+  --ba-ink: var(--text-color, #34343c);
+  --ba-soft: var(--text-muted-color, #6d6d6d);
+  --ba-line: color-mix(in srgb, var(--text-color, #34343c) 24%, transparent);
+  --ba-mcu: #1746d1;
+  --ba-dev: #b8500c;
+  --ba-idle: #7d878e;
+  --ba-bad: #d81f15;
+  --ba-ok: #0b6b3a;
+  margin: 1.25rem 0 2rem;
+  color: var(--ba-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+html[data-bs-theme='dark'] .bus-animation, html[data-mode='dark'] .bus-animation { --ba-mcu: #7fa2ff; --ba-dev: #f0813f; --ba-idle: #8b959c; --ba-bad: #ff6a5f; --ba-ok: #63d39a; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]):not([data-mode]) .bus-animation { --ba-mcu: #7fa2ff; --ba-dev: #f0813f; --ba-idle: #8b959c; --ba-bad: #ff6a5f; --ba-ok: #63d39a; }
+}
+
+.bus-animation {
+  padding: 16px;
+  border: 1px solid var(--ba-line);
+  border-radius: 10px;
+  background: var(--ba-card);
+}
+.bus-animation svg { display: block; width: 100%; overflow: hidden; }
+.bus-animation svg text { font-family: inherit; fill: var(--ba-ink); }
+.bus-animation svg text.mono, .bus-animation .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ba-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.ba-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.85rem; color: var(--ba-soft); margin-bottom: 0.4rem; }
+.ba-key i { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%; margin-right: 0.35em; }
+.ba-grid { display: grid; gap: 0.75rem 1.25rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) {
+  .ba-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+.ba-sub { font-size: 0.85rem; color: var(--ba-soft); margin: 0.5rem 0 0.2rem; }
+
+.ba-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin-top: 0.4rem; }
+.ba-cells + .ba-cells { margin-top: 0.3rem; }
+.ba-cell { text-align: center; border-radius: 4px; background: var(--ba-chip); border: 1px solid var(--ba-line); padding: 1px 0; min-height: 2.5rem; overflow: hidden; }
+.ba-cell small { display: block; font-size: 0.7rem; line-height: 1.1rem; color: var(--ba-soft); white-space: nowrap; }
+.ba-cell b { display: block; line-height: 1.15rem; min-height: 1.15rem; }
+.ba-cell.mcu b { color: var(--ba-mcu); }
+.ba-cell.dev b { color: var(--ba-dev); }
+.ba-cell.now { border-color: currentColor; }
+
+.ba-caption { margin: 0 0 0.7rem; }
+.ba-caption b { display: block; }
+.ba-controls { margin-top: 0.7rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.bus-animation button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ba-line);
+  border-radius: 6px;
+  background: var(--ba-chip);
+  color: var(--ba-ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.bus-animation button:hover { border-color: var(--ba-soft); }
+.bus-animation button:focus-visible, .bus-animation input:focus-visible { outline: 3px solid var(--ba-mcu); outline-offset: 2px; }
+.bus-animation button.main { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--ba-card); font-weight: 600; min-width: 6.6rem; }
+.bus-animation button[aria-pressed='true'] { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--ba-card); }
+.bus-animation input[type='range'] { width: 100%; accent-color: var(--ba-ink); height: 1.75rem; }
+.ba-controls input[type='range'] { flex: 1 1 8rem; width: auto; min-width: 6rem; }
+.ba-row { cursor: pointer; }
+.ba-row:hover text { text-decoration: underline; }
+
+.ba-scan { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.ba-scan span { text-align: center; font-size: 0.72rem; line-height: 1.6rem; border-radius: 3px; background: var(--ba-chip); color: var(--ba-soft); }
+.ba-scan .res { opacity: 0.4; }
+.ba-scan .miss { background: transparent; }
+.ba-scan .now { background: var(--ba-mcu); color: var(--ba-card); }
+.ba-scan .hit { background: var(--ba-dev); color: var(--ba-card); font-weight: 700; }
+
+.ba-field { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; margin-top: 0.4rem; }
+.ba-field input { grid-column: 1 / -1; }
+.ba-math { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.ba-math li { padding: 0.35rem 0; margin: 0; overflow-wrap: anywhere; }
+.ba-math .mono { font-size: 0.88rem; }
+.ba-math s { text-decoration: none; opacity: 0.4; }
+
+/* Long table cells wrap in posts that use an animation. */
+.content .table-wrapper > table tbody tr td { white-space: normal; }

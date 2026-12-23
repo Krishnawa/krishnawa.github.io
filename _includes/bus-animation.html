@@ -1,0 +1,22 @@
+{%- comment -%}
+  One animated, interactive picture of a data bus: a ping, a read, a write ...
+
+  Usage, in a post (as many as you like):
+      {% include bus-animation.html name="i2c-ping" %}
+
+  "name" starts with the protocol. It decides which file is loaded:
+    assets/js/bus-animation.js          the player, for every protocol
+    assets/js/bus-animation-i2c.js      the names that start with "i2c-"
+    assets/js/bus-animation-spi.js      the names that start with "spi-"
+    assets/css/bus-animation.css        colours and sizes
+  Every name is listed in docs/bus-animations.md.
+{%- endcomment -%}
+{%- assign _bus = include.name | split: '-' | first -%}
+<link rel="stylesheet" href="{{ '/assets/css/bus-animation.css' | relative_url }}">
+<script defer src="{{ '/assets/js/bus-animation.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/bus-animation-' | append: _bus | append: '.js' | relative_url }}"></script>
+
+<div class="bus-animation" data-bus-animation="{{ include.name }}">
+  <noscript><p>The animation needs JavaScript.</p></noscript>
+  <p>Loading the animation…</p>
+</div>
