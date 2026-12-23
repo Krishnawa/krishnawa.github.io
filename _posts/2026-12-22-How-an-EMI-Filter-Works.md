@@ -42,6 +42,129 @@ The example below is the input filter of a generic 9–32 V to 3.3 V, 1 A buck r
 
 {% include emi-filter-playground.html %}
 
+## What each part does
+
+Every part in the filter has one main job. Here they are in the order the noise meets them, from the converter out to the supply cable. The numbers are for the example design (design A in the playground) at 1 MHz, the switching frequency, which is where the biggest noise line sits. The name in brackets is the one the detailed simulator uses.
+
+### Input capacitor at the converter, Cin (C2)
+
+**Cin supplies the converter's current pulses, so they don't have to come all the way from the supply.** It is the first and most important part of the filter.
+
+**How it works:** the buck switch takes current in gulps, about 1 A for a tenth of each period and nothing for the rest. Cin sits right at the switch and gives out that pulse, then refills slowly from the supply between pulses. The supply wires see a smooth current with a small ripple on top, instead of the full square pulse.
+
+**In the example design:** 10 µF of ceramic is about 5.6 µF at 32 V after the DC-bias loss. The ripple on it is about 17 mV peak to peak, and it carries about 0.31 A RMS. At 9 V input the duty rises to 40 % and the ripple current to about 0.49 A, which is the worst case.
+
+**What to check when choosing one**
+- **Capacitance at your voltage:** read the DC-bias curve in the datasheet. A 10 µF X7R part rated 50 V can lose half its value at 32 V.
+- **Ripple current rating:** it must be above the worst case, at the lowest input voltage.
+- **Placement:** as close to the switch and its ground as you can. The loop from Cin through the switch and back is the loop that makes the noise; every millimetre adds inductance.
+
+### Damping capacitor, Cd with its ESR Rd (Cd)
+
+**Cd stops the filter from ringing, so it keeps the converter stable.** It does almost nothing for the noise itself.
+
+**How it works:** the filter inductor and Cin form an LC circuit with a resonance, 67 kHz here. Ceramic capacitors have almost no resistance, so at that frequency the filter's output impedance shoots up to tens of ohms. The converter sees that peak, and because a converter behaves like a negative resistance (see the stability maths below), the two together can oscillate. Cd is a bulk capacitor, usually an electrolytic, whose ESR is a resistor in series with it. That resistor soaks up the energy at the resonance and flattens the peak.
+
+**In the example design:** the damping target is $\sqrt{L_f / C_{in}} = \sqrt{1\ \mu\text{H} / 5.6\ \mu\text{F}} \approx 0.42\ \Omega$. Cd is 22 µF with 0.3 Ω, which is close, and about 4 times Cin, which is the usual rule of thumb.
+
+**What to check when choosing one**
+- **ESR:** near $\sqrt{L_f / C_{in}}$. Too low and it doesn't damp; too high and it doesn't connect. A polymer capacitor often has too little ESR for this job.
+- **Capacitance:** at least 4 times Cin, so it can hold the resonance down.
+- **Voltage and ripple current rating:** like any capacitor on the input.
+
+### Filter inductor, Lf (L+)
+
+**Lf blocks the differential mode noise on its way to the supply.** Together with Cin and Cf it makes the pi filter.
+
+**How it works:** an inductor's impedance rises with frequency ($Z_L = 2\pi f L$). The DC current passes with only the small drop of its resistance, but the 1 MHz ripple meets a high impedance and most of it stays in Cin.
+
+**In the example design:** 1 µH is about 6.3 Ω at 1 MHz, against about 0.02 Ω for Cf. The noise current is divided by roughly that ratio, which is where most of the pi filter's 49 dB comes from.
+
+**What to check when choosing one**
+- **Saturation current:** above your highest input current, with margin. A saturated inductor loses its inductance exactly when the current is highest.
+- **Self-resonant frequency (SRF):** above it the inductor behaves like a capacitor and stops blocking. Pick one with an SRF well above 30 MHz if you can.
+- **DC resistance:** lower means less drop and heat. A shielded part also leaks less magnetic field onto the board.
+
+The simulator can add a second inductor in the return line (L−). It filters common mode a little as well, but costs a part; most designs leave it out.
+
+### Filter capacitor, Cf (C1)
+
+**Cf shorts the ripple that got past Lf, before it reaches the cable.** It is the other half of the LC filter.
+
+**How it works:** a capacitor's impedance falls with frequency ($Z_C = 1/2\pi f C$). Lf turns the ripple into a small current, and Cf gives that current an easier path back than the supply wires.
+
+**In the example design:** 10 µF (about 5.6 µF at 32 V) is about 0.02 Ω at 1 MHz. Its lead inductance of about 1 nH makes it self-resonate near 2 MHz; above that it acts like a small inductor and the filter slowly loses attenuation at the higher harmonics.
+
+**What to check when choosing one**
+- **Capacitance at your voltage,** as for Cin.
+- **ESL and placement:** a small package with short, wide traces to ground. A 100 nF part in parallel helps above the SRF.
+
+### X capacitor, Cx
+
+**Cx shorts the differential mode noise right at the cable entry.** It is a second, smaller line of defence after the pi filter.
+
+**How it works:** it connects V+ to V−. Any differential noise that reaches it, including noise picked up on the board after the pi filter, goes through it instead of out along the cable. Placed after the choke, it also works with the choke's leakage inductance as a second small LC filter.
+
+**In the example design:** 2.2 µF is about 0.1 Ω at 1 MHz, against the 50 Ω the LISN shows, so almost all the differential noise that reaches it is shorted.
+
+**What to check when choosing one**
+- **Voltage rating** with the same DC-bias check as the others.
+- **Placement:** close to the connector, so nothing on the board can couple noise in after it.
+
+### Common mode choke, Lcm (CMC)
+
+**The common mode choke blocks common mode noise from reaching the supply cable, while letting the normal supply current through.** The Y capacitors divert the noise; the choke makes the path to the cable harder to take.
+
+**How it works:** it has two windings on one core, one in each supply wire.
+- **Supply current and differential noise** go out on one wire and back on the other. Their magnetic fields cancel in the core, so the choke barely affects them, and the DC current doesn't saturate the core.
+- **Common mode noise** flows the same way in both wires. The fields add, so the choke acts as a large impedance.
+
+**In the example design:** 10 µH is about 63 Ω to common mode noise at 1 MHz, while the Y capacitors are below 1 Ω. Most of the noise therefore goes back through the Y capacitors. Doubling the choke gives up to about 6 dB less common mode noise.
+
+**Leakage inductance helps too.** The two windings never couple perfectly, and the leftover inductance, $(1 - K)L$ per winding, filters some differential noise. With K = 0.995, a 10 µH choke leaves about 0.1 µH in the loop. A 20 µH choke with K = 0.97 leaves about 1.2 µH, more than Lf itself, which is why a looser choke can pass where a tighter one fails.
+
+**What to check when choosing one**
+- **Impedance curve:** look at the impedance at your noise frequencies, not just the µH value. Above its self-resonance the choke blocks less and less.
+- **Rated current:** above your highest input current, which comes at the lowest input voltage.
+- **DC resistance:** lower means less voltage drop and heat.
+- **Voltage rating:** it must suit your highest input voltage.
+
+### Y capacitors, Cy
+
+**The main job of the Y capacitors is to reduce common mode noise.** They give it a short path back to the converter through the metal case, so less of it flows out along the supply cable and into the LISN.
+
+**How it works:**
+1. The switch node pushes a small noise current through the stray capacitance into the metal case (10 pF in the example).
+2. That current has to get back to the converter. Without Y capacitors, it returns through the LISN and both supply wires, so it is measured as noise.
+3. The Y capacitors connect each supply wire to the case, so most of the current returns through them instead.
+
+**In the example design:** each 220 nF Y capacitor is about 0.8 Ω at 1 MHz, far below the 63 Ω of the choke and the 13 Ω of the two LISNs in parallel. The choke blocks the noise while the Y capacitors divert it, so they work best together.
+
+**X or Y capacitor?**
+- **X** connects plus to minus, and reduces differential noise.
+- **Y** connects each wire to the case, and mainly reduces common mode noise.
+
+**What to check when choosing one**
+- **Short connections:** long leads or traces to the case add inductance, which makes Y capacitors much less effective at high frequency.
+- **Size:** on AC mains, safety limits on leakage current keep Y capacitors small, usually a few nF. A 9–32 V DC input has no such limit, so 220 nF is possible. Still check the voltage rating and any isolation needed between the supply and the case.
+
+### TVS diode (simulator only)
+
+**The TVS protects the converter from voltage spikes on the supply.** It is not part of the noise filter, but it sits at the same input.
+
+**How it works:** below its breakdown voltage it does nothing, apart from a little capacitance. When a spike pushes the voltage above breakdown, it starts to conduct and clamps the voltage, taking the spike's energy as heat.
+
+**What to check when choosing one**
+- **Stand-off voltage (VRWM):** above the highest normal input, so it never conducts in normal use.
+- **Clamping voltage (VC):** below the converter's absolute maximum input at the surge current. With a 32 V input and a 40 V converter these two often don't both fit, which is the time to pick a converter rated higher.
+- **Peak pulse power:** above the energy of the test pulse your standard asks for.
+
+### Stray capacitance and layout (simulator only)
+
+**The layout decides how well the filter works at high frequency.** No part on the list can fix a bad one.
+
+**How it works:** a fraction of a picofarad between the noisy side and the clean side of the filter lets high frequency noise jump straight past it. The simulator models this with 0.1 pF on each line by default. Keep the input connector and the filter away from the switch node and the converter's inductor, and keep the filter's ground short and solid.
+
 ## The maths behind it
 
 **Attenuation** is how many times smaller the noise gets, written in dB:
@@ -64,7 +187,7 @@ With 1 µH and 5.6 µF (10 µF after DC-bias loss), $f_0$ is 67 kHz and the atte
 
 $$ V_{LISN} = V_Y \cdot \frac{|Z_{LISN}|}{|Z_{LISN} + Z_{choke}|} $$
 
-At 1 MHz a 1.8 µH choke is only about 11 Ω, but 10 µH is about 63 Ω. That is why changing this one part turns a fail into a pass here.
+At 1 MHz a 1.8 µH choke is only about 11 Ω, but 10 µH is about 63 Ω, against about 13 Ω for the two LISNs in parallel. That is why changing this one part turns a fail into a pass here.
 
 **The converter as a load.** A buck draws its input current only while the switch is on, as a pulse of about $I_{out}$ for a fraction $D$ of each period:
 
