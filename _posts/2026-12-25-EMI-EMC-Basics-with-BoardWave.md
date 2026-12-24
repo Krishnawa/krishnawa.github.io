@@ -525,8 +525,8 @@ Use **Reflections (openEMS)**, because it simulates the real copper in 3D.
 ![Animation: the steps in Reflections openEMS, with the wave crossing the pad, and the echo without and with the cut](light/howto-pad-cut.webp){: .light w="800" h="620" }
 ![Animation: the steps in Reflections openEMS, with the wave crossing the pad, and the echo without and with the cut](dark/howto-pad-cut.webp){: .dark w="800" h="620" }
 
-- **Look at the blue line.** The orange line and the text on the right come from the quick model, which leaves out pads. They say the track is fine even when it isn’t.
-- **The quick tools can’t show this.** **TDR impedance** gives 50 Ω for both boards, because it leaves out pads and holes smaller than 2 mm².
+- **Look at the blue line.** That is the openEMS result. The orange line comes from the quick model.
+- **For a quick first check, use TDR impedance.** From 25 December 2026, BoardWave counts pads and small ground cuts there too. It reads 41.7 Ω without a cut, 51.8 Ω with the 1.3 × cut and 62.4 Ω with the 2 × cut. Older versions show about 50 Ω for all three, so update first.
 - **The values can differ a little.** For the tables above I used a finer grid around the pad than the tool uses, so expect a difference of a few ohms.
 
 ## Lesson 4: crosstalk
