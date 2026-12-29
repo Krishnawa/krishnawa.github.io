@@ -1,0 +1,42 @@
+/* Interactive 3D front, see _includes/front-3d.html */
+.front-3d {
+  position: relative;
+  margin: 1rem 0;
+  border: 1px solid var(--main-border-color, #d5d9d5);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e9ecea;
+}
+.front-3d-poster {
+  aspect-ratio: 1200 / 630;
+  background-size: cover;
+  background-position: center;
+}
+.front-3d-open {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 23px;
+  background: #b04607;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.front-3d-open:hover { background: #8f3803; }
+.front-3d-open:focus-visible { outline: 3px solid #1557c0; outline-offset: 2px; }
+.front-3d iframe {
+  display: block;
+  width: 100%;
+  height: min(640px, 78vh);
+  border: 0;
+}
+@media (max-width: 576px) {
+  .front-3d-open { bottom: 8px; min-height: 44px; padding: 0 16px; font-size: 0.9rem; }
+}
+@media print {
+  .front-3d-open { display: none; }
+}

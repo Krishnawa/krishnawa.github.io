@@ -1,0 +1,12 @@
+{%- comment -%}
+  Interactive 3D view of the Dakar-style front for the Xpulse 200 4V.
+  Nothing heavy is downloaded until the reader presses the button.
+  In a post:  {% raw %}{% include front-3d.html %}{% endraw %}
+  See docs/front-3d.md.
+{%- endcomment -%}
+<div class="front-3d">
+  <div class="front-3d-poster" role="img" aria-label="3D model of the steel frame, lamps and windshield on the Xpulse fork" style="background-image: url('{{ '/assets/front-3d/poster.webp' | relative_url }}')"></div>
+  <button type="button" class="front-3d-open" data-src="{{ '/assets/front-3d/index.html' | relative_url }}"><i class="fas fa-cube" aria-hidden="true"></i> Open the 3D view</button>
+</div>
+<link rel="stylesheet" href="{{ '/assets/css/front-3d.css' | relative_url }}">
+<script defer src="{{ '/assets/js/front-3d.js' | relative_url }}"></script>
