@@ -14,7 +14,7 @@ image:
 
 I’m giving my Hero Xpulse 200 4V a Dakar-inspired front: a tall clear windshield, one wide LED lamp and two small round ones, all on a steel frame that I’m making at home.
 
-> The steel is not welded yet, so this post covers the planning, the mistakes and the final design. You can turn the design around yourself in the [interactive 3D model](#the-final-frame).
+> The steel is not welded yet, so this post covers the planning, the mistakes and the final design. You can turn the design around yourself in the [interactive 3D model](#the-final-frame), and [download the design files](#download-the-design-files).
 {: .prompt-info }
 
 <!-- PHOTO TO ADD: the bike today, full side view -->
@@ -160,6 +160,24 @@ Before the first real ride, a good mechanic will look at every joint. After that
 <!-- PHOTO TO ADD: the bare frame on the fork -->
 
 <!-- PHOTO TO ADD: finished front, day and night -->
+
+## Download the design files
+
+| File | What it is |
+| --- | --- |
+| [Full plan (PDF, 6.5 MB)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/front-frame/pdf/front-frame-plan.pdf) | Every bolt, cut and weld with a picture, and the real-size patterns |
+| [Real-size patterns (PDF)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/front-frame/pdf/real-size-patterns.pdf) | Two A4 pages to print at 100% and glue on the steel |
+| [Welding guide (PDF)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/front-frame/pdf/welding-guide.pdf) | First steps with gasless wire |
+| [3D model (STEP)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/front-frame/cad/front-frame.step) | Opens in any CAD program |
+| [3D model (STL)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/front-frame/cad/front-frame.stl) | For viewing only. Don’t 3D print this frame for the bike |
+| [Flat parts (DXF)](https://github.com/Krishnawa/Xtail/tree/main/mechanical/front-frame/cad/dxf) | One file for each part, for laser cutting |
+
+You can also [download everything as one ZIP](https://github.com/Krishnawa/Xtail/archive/refs/heads/main.zip), with the tail tidy, the board and the code. The parts list and the sizes to check first are in the [guide on GitHub](https://github.com/Krishnawa/Xtail/tree/main/mechanical#front-frame).
+
+Everything is open source. The design files use the [CERN-OHL-P licence](https://github.com/Krishnawa/Xtail/blob/main/LICENSE) and the code uses [MIT](https://github.com/Krishnawa/Xtail/blob/main/firmware/LICENSE). You can build, change and even sell your own version. Just keep my name and the licence with it.
+
+> The frame is not welded or road tested yet, and a few sizes are guesses from photos. Measure your own bike, and let a good mechanic check the frame before you ride. You build it at your own risk.
+{: .prompt-danger }
 
 ## What I learned so far
 
