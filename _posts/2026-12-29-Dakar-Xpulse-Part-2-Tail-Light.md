@@ -18,7 +18,7 @@ The back of my Hero Xpulse 200 4V gets a hand-cut PVC tail tidy and one strip of
 
 This is the second half of my Dakar-style build. The front is in [Part 1: the headlight]({% post_url 2026-12-29-Dakar-Xpulse-Part-1-Headlight %}).
 
-> The tail tidy is cut and built, and it still needs paint. The LED strip runs on the bench, and it isn’t fitted around the tail yet.
+> The tail tidy is cut and built, and it still needs paint. The LED strip runs on the bench, and it isn’t fitted around the tail yet. You can [download the design files](#download-the-design-files).
 {: .prompt-info }
 
 ## The tail tidy
@@ -216,6 +216,25 @@ clock_prescale_set(clock_div_1);
 ```
 
 If you see the same thing, check the clock first. Don’t leave the strip white for long, because 35 LEDs can draw about 2 A that way, and that is the limit of the regulator.
+
+## Download the design files
+
+| File | What it is |
+| --- | --- |
+| [Tail tidy template (PDF)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/tail-tidy/tail-tidy-template-A4.pdf) | Three A4 sheets at real size, to print at 100% |
+| [Tail tidy template (DXF)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/tail-tidy/tail-tidy-template.dxf) | The same shape for CAD |
+| [LED strip drawing (PDF)](https://github.com/Krishnawa/Xtail/raw/main/mechanical/tail-tidy/led-light-fit-A4.pdf) | How the strip goes round the tip |
+| [Board: Gerbers (ZIP)](https://github.com/Krishnawa/Xtail/releases/download/v1.0/Xtail_RevA_2026-12-24_v1.0-Gerbers.zip) | To order the board |
+| [Board: schematic (PDF)](https://github.com/Krishnawa/Xtail/releases/download/v1.0/Xtail_RevA_2026-12-24_v1.0-Schematic.pdf) | The circuit |
+| [Board: parts list (CSV)](https://github.com/Krishnawa/Xtail/releases/download/v1.0/Xtail-BOM.csv) | Everything to solder on it |
+| [Code (Arduino sketch)](https://github.com/Krishnawa/Xtail/raw/main/firmware/Xtail/Xtail.ino) | The same code as at the end of this post |
+
+You can also [download everything as one ZIP](https://github.com/Krishnawa/Xtail/archive/refs/heads/main.zip), with the front frame and the KiCad project. There is a [guide on GitHub](https://github.com/Krishnawa/Xtail/tree/main/mechanical#tail-tidy) too.
+
+Everything is open source. The design files use the [CERN-OHL-P licence](https://github.com/Krishnawa/Xtail/blob/main/LICENSE) and the code uses [MIT](https://github.com/Krishnawa/Xtail/blob/main/firmware/LICENSE). You can build, change and even sell your own version. Just keep my name and the licence with it.
+
+> Test the template in cardboard first. Only the 105 mm hole spacing was measured, and the middle holes on the template are still about 30 mm too far back for my bike. Mark the holes from your own bike.
+{: .prompt-warning }
 
 ## What is left to do
 
