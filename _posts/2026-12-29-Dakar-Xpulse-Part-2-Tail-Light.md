@@ -8,22 +8,22 @@ toc: true
 media_subpath: /assets/img/Dakar_Xpulse/tail/
 description: A hand-cut PVC tail tidy for the Hero Xpulse 200 4V, and one strip of 35 LEDs that works as tail light, brake light and indicators. With the ATtiny85 board and the full code.
 image:
-  path: cover.webp
-  alt: Cardboard test of the tail tidy on the Xpulse
+  path: cover-finished.webp
+  alt: The finished white tail tidy on the Xpulse with the LED light on
 ---
 
 The back of my Hero Xpulse 200 4V gets a hand-cut PVC tail tidy and one strip of 35 LEDs that works as tail light, brake light and both indicators.
 
-<!-- PHOTO TO ADD: finished tail tidy from behind -->
+![The finished tail from behind, with the LED strip lit red](08-finished-from-behind.webp){: width="1107" height="1500" }
 
 This is the second half of my Dakar-style build. The front is in [Part 1: the headlight]({% post_url 2026-12-29-Dakar-Xpulse-Part-1-Headlight %}).
 
-> The tail tidy is cut and built, and it still needs paint. The LED strip runs on the bench, and it isn’t fitted around the tail yet. You can [download the design files](#download-the-design-files).
+> The tail tidy is painted and on the bike, and the LED strip is fitted and lit. I still have to test the lights before riding. You can [download the design files](#download-the-design-files).
 {: .prompt-info }
 
 ## The tail tidy
 
-I made it from one PVC sheet, cut by hand from my own template.
+I made it from a 6 inch PVC pipe, flattened into a sheet and cut by hand from my own template.
 
 ### Paper first
 
@@ -53,6 +53,11 @@ I moved the middle bolts to line up with the chassis, and then the two side hole
 
 ### Then PVC
 
+I didn’t buy a PVC sheet. I cut a 6 inch PVC pipe open, softened it over a wood fire and pushed it flat by hand. It took some muscle, but it gave me a sheet big enough for the whole tail.
+
+> If you copy this, a heat gun is safer than a fire. Work outdoors, stay out of the smoke and never let the PVC burn, because burning PVC gives off toxic fumes. A ready-made sheet is the easy way.
+{: .prompt-danger }
+
 This is the process for the real part:
 
 1. Trace the template and cut just outside the line with a fine-tooth hacksaw. **Never laser-cut PVC,** because it gives off toxic fumes.
@@ -60,13 +65,17 @@ This is the process for the real part:
 3. Drill a small pilot hole first, then the final size, so that the sheet doesn’t crack.
 4. Warm only the bend line with a heat gun, fold it over a straight edge and hold it until it cools. Do this outdoors.
 5. Use wide washers on all the bolts.
-6. Finish with plastic primer, then thin coats of black.
+6. Finish with plastic primer, then thin coats of colour.
 
 If you are adding a light, fit its mount before you paint. Glue holds better on bare PVC, and drilling later would damage the finish.
 
-<!-- PHOTO TO ADD: the PVC tail before paint, from the side -->
+My own finish is simpler than step 6. Plastic primer wasn’t available, so I painted it glossy white without any.
 
-<!-- PHOTO TO ADD: the painted tail -->
+![The painted white tail on the bike, seen from above](11-painted-tail.webp){: width="1400" height="1110" }
+
+At the front, the tail follows the edge of the tray under the seat:
+
+![The front edge of the white PVC tail around the tray under the seat](09-fitted-front-edge.webp){: width="1400" height="1224" }
 
 ## Wrapping 35 LEDs around the tail
 
@@ -76,11 +85,19 @@ That is too long to sit in a straight line across the tip. So instead of using f
 
 ![Drawing of the LED strip wrapped round the tip of the tail, from above and below](06-led-wrap.webp){: width="1406" height="1570" }
 
-The strip sits inside a 17 x 8 mm flexible silicone profile, which spreads the light and protects the LEDs. Ordinary glue doesn’t stick to silicone, so the plan is to hold it with cable ties on a PVC lip under the tail.
+The strip sits inside a 17 x 8 mm flexible silicone profile, which spreads the light and protects the LEDs. My plan was to hold it with cable ties on a PVC lip under the tail.
 
-This drawing is for a flat tip. My tail has folded sides, so the mount will change a little when I fit it.
+### How I fitted it
 
-<!-- PHOTO TO ADD: the LED strip fitted under the tail -->
+The real mount is simpler than the drawing:
+
+1. I cut a small strip of PVC and fixed it under the tail with **M-Seal**, an epoxy putty.
+2. I stuck the silicone profile to that strip with **Fevi Kwik**, an instant glue.
+
+![The lit LED strip under the edge of the tail, from the side](12-led-side.webp){: width="1400" height="1410" }
+
+> Instant glue doesn’t hold well on silicone. If you copy this, add a few cable ties as a backup.
+{: .prompt-tip }
 
 ## The board
 
@@ -104,7 +121,9 @@ The optocouplers flip the signal: when the bike wire has 12 V, the chip reads LO
 
 The schematic, the board and the production files are all in my [Xtail repository on GitHub](https://github.com/Krishnawa/Xtail).
 
-<!-- PHOTO TO ADD: the real board, wired to the strip -->
+On the bike, the board sits in a small clear plastic container. It goes in the tray under the seat, held down by the two rubber straps.
+
+![The Xtail board in a clear plastic container, strapped into the tray under the seat](10-circuit-box.webp){: width="1400" height="1294" }
 
 ## What the lights do
 
@@ -239,11 +258,9 @@ Everything is open source. The design files use the [CERN-OHL-P licence](https:/
 ## What is left to do
 
 - Upload the latest code and check it on the real strip, by day and at night. The basic lights work on the real board, but the newest effects have only run in simulation.
-- Paint the tail tidy.
-- Fit the LED profile around the tail.
 - Test the brake and both indicators before riding.
 
-<!-- PHOTO TO ADD: tail light, brake and indicator at night -->
+<!-- PHOTO TO ADD: brake and indicator at night -->
 
 ## What I learned so far
 
