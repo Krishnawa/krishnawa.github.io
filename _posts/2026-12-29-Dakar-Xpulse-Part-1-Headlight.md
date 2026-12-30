@@ -14,7 +14,7 @@ image:
 
 I’m giving my Hero Xpulse 200 4V a Dakar-inspired front: a tall clear windshield, one wide LED lamp and two small round ones, all on a steel frame that I’m making at home.
 
-> The steel is not welded yet, so this post covers the planning, the mistakes and the final design. You can turn the design around yourself in the [interactive 3D model](#the-final-frame), and [download the design files](#download-the-design-files).
+> **Update, 30 December:** I’ve started [cutting the steel](#cutting-the-steel) and made the [meter cable longer](#making-the-meter-cable-longer). Nothing is welded yet. You can turn the design around yourself in the [interactive 3D model](#the-final-frame), and [download the design files](#download-the-design-files).
 {: .prompt-info }
 
 <!-- PHOTO TO ADD: the bike today, full side view -->
@@ -136,7 +136,7 @@ The windshield sits on rubber washers so that it doesn’t crack. The fork bolts
 > These are the sizes for my bike and my lamps. Measure yours before you cut anything.
 {: .prompt-warning }
 
-## How I plan to build it
+## How I plan to weld it
 
 I’m new to welding, so practice comes first. My machine uses 0.8 mm E71T-GS wire, which is gasless.
 
@@ -153,7 +153,35 @@ I’m new to welding, so practice comes first. My machine uses 0.8 mm E71T-GS wi
 
 Before the first real ride, a good mechanic will look at every joint. After that I’ll ride slowly and check all the bolts again.
 
-<!-- PHOTO TO ADD: cutting the steel -->
+## Cutting the steel
+
+This is my workshop: an old table outside, an angle grinder, a small welding machine and the printed plan.
+
+![My workbench, with the welding machine, the angle grinder, the square tubes and the printed plan](11-workbench.webp){: width="1200" height="1350" }
+
+These are the pieces I’ve cut so far. The two long tubes are not in this photo, and not every hole is drilled yet.
+
+![The cut steel pieces laid out, some of them already drilled](10-cut-steel-parts.webp){: width="1078" height="1400" }
+
+> Don’t copy the two small angled tabs on the right. Their holes came out too close to the edge, and one breaks through it. I’ll check them against the plan before I weld anything.
+{: .prompt-warning }
+
+## Making the meter cable longer
+
+The meter moves to a new place on the frame, so I extended its cable. I added a length of wire between the plug and the bike’s own wiring, with a sleeve over each joint.
+
+![The meter plug, with a black sleeve over each wire joint](12-meter-cable-joints.webp){: width="1110" height="1400" }
+
+The new wires run inside a clear tube. This is the other end, where they join the bike’s wiring.
+
+![The added wires inside a clear tube, joined to the bike’s wiring](13-meter-cable-sleeve.webp){: width="1200" height="1223" }
+
+Then I wrapped the whole length in blue tape.
+
+![The longer meter cable, wrapped in blue tape](14-meter-cable-wrapped.webp){: width="1050" height="1400" }
+
+> The colours of my new wires don’t match the bike’s wires. If you do the same, label both ends, and check every wire with a multimeter before you plug in the meter.
+{: .prompt-tip }
 
 <!-- PHOTO TO ADD: practice welds -->
 
