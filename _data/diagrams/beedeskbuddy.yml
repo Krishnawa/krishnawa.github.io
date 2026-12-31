@@ -1,0 +1,154 @@
+# BeeDeskBuddy, high-level block diagram of the concept.
+# Every line is explained in docs/block-diagrams.md.
+title: BeeDeskBuddy concept block diagram
+
+blocks:
+  - id: pc
+    name: PC app
+    note: Linux or Windows
+    column: 1
+    row: 1
+    tall: 2
+    info: A small Python program in the background. It reads the volume, the music, the load and the temperatures, and it does what the buddy asks, such as pausing the music or shutting down.
+
+  - id: weather
+    name: Weather
+    note: Open-Meteo
+    column: 1
+    row: 3
+    info: The PC app gets the forecast from the internet, so the buddy itself needs no Wi-Fi.
+
+  - id: usb
+    name: USB-C
+    note: data and 5 V
+    column: 2
+    row: 1
+    info: One cable for data, power and programming. The ESP32-S3 has USB built in.
+
+  - id: ble
+    name: Bluetooth LE
+    note: no data cable
+    column: 2
+    row: 2
+    info: The same messages without the data cable. The buddy shows a code on its screen when you pair it. It still needs USB power.
+
+  - id: radar
+    name: LD2410C
+    note: is someone there?
+    column: 2
+    row: 4
+    info: Optional 24 GHz radar. It notices a person even when they sit still, which a normal PIR motion sensor misses.
+
+  - id: gesture
+    name: PAJ7620U2
+    note: hand waves
+    column: 2
+    row: 5
+    info: Optional gesture sensor. It sees a wave or a swipe about 5 to 15 cm away.
+
+  - id: light
+    name: BH1750
+    note: room light
+    column: 2
+    row: 6
+    info: Optional light sensor. The screen turns dark in a dark room, and the PC's brightness can follow the light.
+
+  - id: esp32
+    name: ESP32-S3
+    note: main controller
+    column: 3
+    row: 1
+    tall: 6
+    info: Draws the pages and the face, reads the knob, the touch panel and the sensors, and talks to the PC.
+
+  - id: epd
+    name: E-ink display
+    note: 3.7", 416×240
+    column: 4
+    row: 1
+    info: Black and white e-paper. It is easy to read in daylight and keeps its picture without power.
+
+  - id: touch
+    name: Touch panel
+    note: FT6336U
+    column: 4
+    row: 2
+    info: Part of the display. Tap a button or swipe to the next page.
+
+  - id: knob
+    name: Rotary encoder
+    note: with push button
+    column: 4
+    row: 3
+    info: Volume by default. Hold it for the page menu, and press twice to play or pause.
+
+  - id: buzzer
+    name: Buzzer
+    note: reminders
+    column: 4
+    row: 4
+    info: Soft beeps for the water and break reminders.
+
+  - id: power
+    name: 3.3 V regulator
+    note: from USB 5 V
+    column: 4
+    row: 6
+    info: Powers the ESP32-S3, the display and the small sensors. The radar runs from the 5 V directly.
+
+lines:
+  - connect: weather > pc
+  - connect: pc <> usb
+  - connect: pc <> ble
+  - connect: usb <> esp32
+    label: USB data
+  - connect: ble <> esp32
+    label: 2.4 GHz
+  - connect: radar > esp32
+    label: UART
+  - connect: gesture > esp32
+    label: I2C
+  - connect: light > esp32
+    label: I2C
+  - connect: esp32 > epd
+    label: SPI
+  - connect: touch > esp32
+    label: I2C
+  - connect: knob > esp32
+    label: GPIO
+  - connect: esp32 > buzzer
+    label: PWM
+  - connect: power > esp32
+    label: 3.3 V
+
+switches:
+  - name: Connect with
+    modes:
+      - name: USB
+        path: weather > pc > usb > esp32 > epd
+        screen:
+          - USB cable
+          - |-
+            Data, power and
+            programming in one
+      - name: Bluetooth
+        path: weather > pc > ble > esp32 > epd
+        screen:
+          - Bluetooth LE
+          - |-
+            Paired with a code
+            Power still from USB
+  - name: You
+    modes:
+      - name: Turn the knob
+        path: knob > esp32
+      - name: Touch
+        path: touch > esp32
+      - name: Sit down
+        path: radar > esp32
+      - name: Wave
+        path: gesture > esp32
+      - name: Switch off the lamp
+        path: light > esp32
+      - name: Forget to drink
+        path: esp32 > buzzer
