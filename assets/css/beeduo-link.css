@@ -1,0 +1,363 @@
+/* The interactive parts of the BeeDuo-Link post (_includes/beeduo-link.html).
+ *
+ * The rules come from the simulator's own style.css, kept inside .beeduo so that they
+ * can't change the rest of the blog. Colours follow the blog's light and dark mode.
+ */
+.beeduo {
+  --bg: var(--main-bg, #fff);
+  --ink: var(--text-color, #34343c);
+  --soft: var(--text-muted-color, #757575);
+  --line: color-mix(in srgb, var(--soft) 80%, var(--bg));
+  --box: var(--card-bg, #fff);
+  --hot: var(--link-color, #0056b2);
+  --hotbg: color-mix(in srgb, var(--hot) 12%, var(--bg));
+  --view: color-mix(in srgb, #8b8674 28%, #fff);
+  margin: 1.5rem 0;
+  color: var(--ink);
+  line-height: 1.5;
+  container-type: inline-size;
+}
+html[data-bs-theme='dark'] .beeduo, html[data-mode='dark'] .beeduo { --view: #55575e; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]):not([data-mode]) .beeduo { --view: #55575e; }
+}
+
+.beeduo {
+* { box-sizing: border-box; min-width: 0; }
+button { font: inherit; font-weight: 600; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, .scroll:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+p { margin: 0 0 14px; }
+
+#device {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+#device svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The screen and knob are placed on top of the device drawing */
+#display {
+  position: absolute;
+  left: 13.225%;
+  top: 35.29%;
+  width: 73.55%;
+  height: 21.62%;
+  image-rendering: pixelated;
+  background: #050708;
+  touch-action: manipulation;
+}
+#knob {
+  position: absolute;
+  left: 33.75%;
+  top: 70%;
+  width: 32.5%;
+  height: 19.1%;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f1ea;
+  color: #1c1a14;
+  box-shadow:
+    0 5px 0 #a9a596,
+    inset 0 0 0 7px #dcd8ca;
+  font-size: clamp(15px, 2vw, 18px);
+  touch-action: manipulation;
+}
+/* The mark on the knob, which moves when the knob turns */
+#knob::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: linear-gradient(#e0523a, #e0523a) top / 5px 16px no-repeat;
+  transform: rotate(var(--angle, 0deg));
+  transition: transform 0.12s;
+}
+#knob.pressed,
+#knob:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #a9a596,
+    inset 0 0 0 7px #dcd8ca;
+}
+/* The arrows are only for the simulator. The real device has just the knob. */
+.turn {
+  position: absolute;
+  top: 74.5%;
+  width: 17%;
+  height: 10%;
+  border: 2px solid #8b8e98;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  padding: 0;
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1;
+  touch-action: manipulation;
+}
+.turn:active {
+  background: #454852;
+}
+#turn-left {
+  left: 9%;
+}
+#turn-right {
+  left: 74%;
+}
+
+/* The black box that explains the current screen */
+#help {
+  background: #1c1a14;
+  color: #fff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-height: 104px;
+  margin-bottom: 16px;
+}
+#help b {
+  display: block;
+  font-size: 19px;
+}
+.bl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bl-row button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+}
+.bl-row button[aria-pressed="true"] {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: var(--bg);
+}
+/* The lists where you pick what is connected to each port */
+#wired {
+  margin-top: 14px;
+  gap: 10px 20px;
+}
+#wired label {
+  font-weight: 600;
+}
+#wired select {
+  display: block;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: #fff;
+  color: #1c1a14;
+  font: inherit;
+}
+/* Block diagram */
+.mode-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin: 0 0 18px;
+}
+.mode-pickers b {
+  display: block;
+  margin-bottom: 6px;
+}
+.scroll {
+  overflow-x: auto;
+}
+#diagram {
+  display: block;
+  width: 100%;
+  min-width: 900px;
+  height: auto;
+}
+#diagram rect {
+  fill: var(--box);
+  stroke: var(--line);
+}
+#diagram text {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+#diagram .note {
+  fill: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+#diagram path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+#diagram marker path {
+  fill: var(--line);
+  stroke: none;
+}
+#diagram .on rect {
+  fill: var(--hotbg);
+  stroke: var(--hot);
+  stroke-width: 2.5;
+}
+#diagram .on path {
+  stroke: var(--hot);
+  stroke-width: 3;
+}
+
+#menu-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 26px 22px;
+  margin-top: 22px;
+}
+figure {
+  margin: 0;
+}
+figure canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+  background: #050708;
+  border: 8px solid #050708;
+  border-radius: 8px;
+}
+figcaption {
+  padding-top: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+figcaption b {
+  display: block;
+  font-size: 17px;
+}
+
+/* The 3D view that comes apart */
+#exploded {
+  position: relative;
+  height: clamp(460px, 74vh, 680px);
+  border-radius: 14px;
+  background: var(--view);
+  overflow: hidden;
+  cursor: grab;
+}
+#exploded canvas {
+  display: block;
+}
+#exploded span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #1c1a14;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+#exploded span::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: var(--line);
+  border-top: 1.5px solid #1c1a14;
+}
+#exploded.no-3d {
+  display: grid;
+  place-items: center;
+  height: 120px;
+}
+#exploded-controls {
+  align-items: center;
+  margin-top: 14px;
+}
+#take-apart {
+  min-width: 160px;
+}
+#apart {
+  flex: 1 1 180px;
+  max-width: 420px;
+  height: 44px;
+  accent-color: var(--hot);
+}
+
+/* Block diagrams made of boxes. On a phone the boxes stack. */
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1.1fr) 128px minmax(0, 1fr); margin: 26px 0 10px; }
+.box { border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--bg); }
+.box b { display: block; font-size: 18px; margin-bottom: 4px; }
+.box ul { margin: 0; padding-left: 18px; font-size: 16px; }
+.box li { margin: 2px 0; }
+.box.main { background: #ffc42e; border-color: #ffc42e; color: #1c1a14; }
+.link { align-self: center; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.25; padding: 0 6px; }
+.link::before { content: "⟷"; display: block; font-size: 34px; line-height: 1; color: var(--hot); }
+
+/* Software layers, one on top of the other */
+.layers { margin: 26px 0 10px; }
+.layer { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 20px; border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--bg); }
+.layer > b { font-size: 18px; line-height: 1.25; }
+.layer > b small { display: block; font-weight: 500; color: var(--soft); }
+.layer div { display: flex; flex-wrap: wrap; gap: 6px; }
+.layer span { border-radius: 6px; padding: 4px 10px; background: var(--box); font-size: 15px; font-weight: 600; }
+.layer.main { border-color: var(--hot); background: var(--hotbg); }
+.layer.main span { background: var(--bg); }
+.between { text-align: center; font-size: 15px; font-weight: 600; padding: 5px 0; }
+.between::before { content: "↕ "; color: var(--hot); font-size: 20px; }
+.planned { border-style: dashed; }
+
+/* The parts of one packet */
+.packet { display: flex; margin: 18px 0 8px; }
+.packet div { flex: 1 1 0; border: 2px solid var(--line); border-left-width: 0; padding: 10px 4px; text-align: center; background: var(--bg); font-weight: 600; font-size: 15px; line-height: 1.2; }
+.packet div:first-child { border-left-width: 2px; }
+.packet div.wide { flex-grow: 2.4; background: var(--hotbg); }
+.packet small { display: block; font-weight: 500; color: var(--soft); }
+
+/* The CAN message you can change */
+#decoder { border-radius: 14px; background: #1c1a14; color: #fff; padding: clamp(16px, 3vw, 28px); }
+#decoder label { font-weight: 600; }
+#rpm { width: 100%; height: 44px; accent-color: #ffc42e; }
+#speed-text { font-size: clamp(38px, 6vw, 56px); font-weight: 700; line-height: 1; }
+#bytes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 14px 0; }
+#bytes span { background: #3a372e; border-radius: 6px; padding: 9px 0; text-align: center; }
+#bytes .used { background: #ffc42e; color: #1c1a14; font-weight: 700; }
+#decoder p { margin: 0; }
+
+
+}
+
+/* The device on its yellow card, with the controls beside it */
+.beeduo-device { border-radius: 14px; background: #ffc42e; color: #1c1a14; }
+.beeduo-device > * { margin: 0 auto; }
+.beeduo-device #device { padding: 0; max-width: 300px; }
+.beeduo-device .controls { padding: 0 16px 18px; }
+.beeduo-device button:focus-visible, .beeduo-device select:focus-visible { outline-color: #0056b2; }
+.beeduo-device > noscript p { padding: 16px; }
+
+/* These go by the width of the post, because the blog has columns on both sides. */
+@container (min-width: 600px) {
+  .beeduo-device #device { float: left; width: 42%; margin: 20px 0 20px 3%; }
+  .beeduo-device .controls { margin-left: 48%; padding: 24px 20px 24px 0; }
+  .beeduo-device::after { content: ""; display: block; clear: both; }
+}
+@container (max-width: 599px) {
+  .beeduo #device { margin-block: 18px; }
+  .beeduo #menu-map { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .beeduo figure canvas { border-width: 4px; }
+  .beeduo .packet div { font-size: 12px; }
+  .beeduo .layer { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 760px) {
+  .beeduo .flow { grid-template-columns: minmax(0, 1fr); }
+  .beeduo .link { padding: 8px 0; }
+  .beeduo .link::before { content: "↕"; }
+}

@@ -1,0 +1,124 @@
+{%- comment -%}
+  The interactive parts of the BeeDuo-Link post.
+
+  Usage, in a post:
+      {% raw %}{% include beeduo-link.html part="device" %}{% endraw %}
+
+  Parts: device, screens, diagram, exploded, decoder, system, software, packet.
+  "device" also loads the scripts. They connect the parts to each other, so a post
+  that uses it needs device, screens, diagram, exploded and decoder, once each.
+  Explained in docs/beeduo-link.md.
+{%- endcomment -%}
+{%- if include.part == "device" -%}
+{%- assign _bl = "/assets/js/beeduo-link/" | relative_url -%}
+<link rel="stylesheet" href="{{ '/assets/css/beeduo-link.css' | relative_url }}">
+{% assign _files = "font device sounds screens menu diagram main" | split: " " %}{% for _f in _files %}<script defer src="{{ _bl }}{{ _f }}.js"></script>
+{% endfor %}<script defer src="{{ '/assets/js/beeduo-link.js' | relative_url }}"></script>
+{%- endif -%}
+<div class="beeduo tts-skip beeduo-{{ include.part }}">
+{% case include.part %}
+{% when "device" %}
+<noscript><p>The device needs JavaScript.</p></noscript>
+<div id="device">
+          <svg
+            viewBox="0 -8 40 68"
+            role="img"
+            aria-label="Front of the device: five-terminal connector on top, display below it, a turning knob at the bottom"
+          >
+            <g fill="none" stroke-width="1.7" id="wires"></g>
+            <rect x="6.6" y="0" width="26.8" height="12" rx=".8" fill="#1c9a57" />
+            <rect x="6.6" y="0" width="26.8" height="2.2" rx=".8" fill="#37b872" />
+            <g id="screws"></g>
+            <rect x="0" y="9" width="40" height="50" rx="4.5" fill="#15161a" />
+            <rect x="0" y="8" width="40" height="50" rx="4.5" fill="#2c2e35" />
+            <rect
+              x="1"
+              y="9"
+              width="38"
+              height="48"
+              rx="3.7"
+              fill="none"
+              stroke="#454852"
+              stroke-width=".35"
+            />
+            <rect x="3.4" y="13.6" width="33.2" height="21" rx="1.4" fill="#050708" />
+            <text x="20" y="38.6" text-anchor="middle" font-size="2.3" font-weight="600" fill="#ffc42e">
+              BeeDuo-Link
+            </text>
+            <rect x="22.5" y="57.2" width="9" height="1.8" rx=".9" fill="#b9bbc2" />
+            <text x="27" y="54.9" text-anchor="middle" font-size="2" fill="#c9cbd2">USB-C</text>
+          </svg>
+          <canvas id="display" width="128" height="64" role="img" aria-label="Device display"></canvas>
+          <button class="turn" id="turn-left" aria-label="Turn left, moves up">↺</button>
+          <button id="knob" aria-label="Press the knob, selects">Press</button>
+          <button class="turn" id="turn-right" aria-label="Turn right, moves down">↻</button>
+        </div>
+<div class="controls">
+<div id="help" aria-live="polite"></div>
+<div class="bl-row" id="shortcuts"></div>
+<div class="bl-row" id="wired">
+<label>Connect to port A <select id="wire-a" data-wires="0"></select></label>
+<label>Connect to port B <select id="wire-b" data-wires="1"></select></label>
+</div>
+</div>
+{% when "screens" %}
+<div id="menu-map"></div>
+{% when "diagram" %}
+<div class="mode-pickers">
+        <div>
+          <b id="la">Port A</b>
+          <div class="bl-row" data-port="0" role="group" aria-labelledby="la"></div>
+        </div>
+        <div>
+          <b id="lb">Port B</b>
+          <div class="bl-row" data-port="1" role="group" aria-labelledby="lb"></div>
+        </div>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="Block diagram, scrolls sideways">
+        <svg
+          id="diagram"
+          viewBox="0 0 1120 706"
+          role="img"
+          aria-label="Block diagram: the ESP32-S3 connects to the app, display and rotary encoder on the left and to the transceivers for ports A and B on the right, powered by a battery charged from USB-C"
+        ></svg>
+      </div>
+{% when "exploded" %}
+<div id="exploded" data-scripts="{{ '/assets/js/beeduo-link/' | relative_url }}" role="img" aria-label="The device comes apart into six layers: knob, front cover, display, circuit board, battery and back cover"></div>
+      <div class="bl-row" id="exploded-controls">
+        <button id="take-apart">Take it apart</button>
+        <input id="apart" type="range" min="0" max="1" step="0.001" value="0" aria-label="How far apart the parts are" />
+      </div>
+{% when "decoder" %}
+<div id="decoder">
+    <div id="speed-text"></div>
+    <div id="bytes" aria-label="The eight bytes of the message"></div>
+    <label for="rpm">Engine speed</label>
+    <input id="rpm" type="range" min="600" max="2400" step="1" value="1200">
+    <p id="sum"></p>
+  </div>
+{% when "system" %}
+<div class="flow" role="group" aria-label="Block diagram: your equipment connects by wires to BeeDuo-Link, which connects by USB, Wi-Fi or Bluetooth to your computer">
+    <div class="box"><b>Your equipment</b><ul><li>Boards with UART</li><li>RS485 and Modbus devices</li><li>RS232 machines</li><li>Vehicles and machines with CAN</li></ul></div>
+    <div class="link">5 screw terminals</div>
+    <div class="box main"><b>BeeDuo-Link</b><ul><li>Port A and port B</li><li>Checks the voltage first</li><li>Shows traffic on its own screen</li><li>Runs from battery or USB-C</li></ul></div>
+    <div class="link">USB-C, Wi-Fi or Bluetooth LE</div>
+    <div class="box"><b>Your computer</b><ul><li>BeeDuo-Link Analyzer for Windows and Linux</li><li>PuTTY or Minicom over USB</li><li>Android app, later</li></ul></div>
+  </div>
+{% when "software" %}
+<div class="layers" role="group" aria-label="Block diagram of the software, from the app's tabs at the top to the device firmware at the bottom">
+    <div class="layer"><b>What you see</b><div><span>Trace</span><span>Dashboard</span><span>Graphs</span><span>Logic</span><span>Send</span><span>Simulate</span><span>Scripts</span><span>Serial A</span><span>Serial B</span></div></div>
+    <div class="between">values and commands</div>
+    <div class="layer"><b>What it understands</b><div><span>J1939</span><span>CANopen</span><span>OBD-II</span><span>UDS</span><span>ISO-TP</span><span>Modbus RTU</span><span>DBC files</span></div></div>
+    <div class="between">messages</div>
+    <div class="layer main"><b>Session</b><div><span>Connects everything</span><span>Listens only, until you allow sending</span></div></div>
+    <div class="between">messages</div>
+    <div class="layer"><b>Ways to connect</b><div><span>Simulated device</span><span>USB</span><span>Wi-Fi</span><span>Bluetooth LE</span><span>Other CAN and serial adapters</span></div></div>
+    <div class="between">one packet format on every link</div>
+    <div class="layer planned"><b>Device firmware <small>not written yet</small></b><div><span>Port control</span><span>Voltage check</span><span>Time stamps</span><span>Screen, knob and buzzer</span></div></div>
+  </div>
+{% when "packet" %}
+<div class="packet" role="group" aria-label="The parts of one packet">
+    <div class="hex">BE<small>start</small></div><div>Type<small>1</small></div><div>Port<small>1</small></div><div>No.<small>1</small></div><div>Size<small>2</small></div><div class="wide">Payload<small>up to 1024</small></div><div>Check<small>2</small></div>
+  </div>
+{% endcase %}
+</div>
