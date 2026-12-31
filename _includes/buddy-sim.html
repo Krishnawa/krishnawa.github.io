@@ -1,0 +1,18 @@
+{%- comment -%}
+  The BeeDeskBuddy desk companion as a playable simulator.
+
+  Usage, in a post:
+      {% include buddy-sim.html %}
+
+  The screen: assets/js/buddy-core.js (compiled firmware, don't edit)
+  The page around it and the make-believe PC: assets/js/buddy-sim.js
+  Styles: assets/css/buddy-sim.css
+  Explained in docs/buddy-sim.md.
+{%- endcomment -%}
+<link rel="stylesheet" href="{{ '/assets/css/buddy-sim.css' | relative_url }}">
+<script defer src="{{ '/assets/js/buddy-core.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/buddy-sim.js' | relative_url }}"></script>
+<div class="buddy-sim" data-buddy-sim>
+  <noscript><p>The simulator needs JavaScript.</p></noscript>
+  <p>Loading the simulator…</p>
+</div>
