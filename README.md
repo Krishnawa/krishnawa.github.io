@@ -77,6 +77,7 @@ everything comes back. The deep, line-by-line guide for board pages is
 ├── docs/block-diagrams.md      Clickable block diagrams: every setting, and how the code works
 ├── docs/code-blocks.md         Code blocks: download button, file tabs, code from GitHub
 ├── docs/buddy-sim.md           Playable BeeDeskBuddy simulator
+├── docs/beeduo-link.md         BeeDuo-Link device and diagrams
 ├── docs/front-3d.md            Interactive 3D front of the Xpulse 200 4V
 ├── .github/workflows/pages-deploy.yml   Build and deploy to GitHub Pages
 ├── Gemfile                     Ruby gems: jekyll-theme-chirpy ~> 7.2, html-proofer
