@@ -1,0 +1,140 @@
+# BeeCluster, high-level block diagram of the plan.
+# Every line is explained in docs/block-diagrams.md.
+title: BeeCluster plan block diagram
+
+blocks:
+  - id: bike
+    name: Meter plug
+    note: the bike's own wires
+    column: 1
+    row: 1
+    info: Indicators, high beam, neutral, side stand and fuel, through protection parts. How speed and RPM arrive is still unknown.
+
+  - id: buttons
+    name: Handlebar buttons
+    note: left, right, OK, back
+    column: 1
+    row: 2
+    info: The stock bike has no navigation buttons, so these have to be added.
+
+  - id: imu
+    name: IMU
+    note: lean and braking
+    column: 1
+    row: 3
+    info: A motion sensor. It measures the lean angle and how hard the bike is braking.
+
+  - id: radar
+    name: Rear radar
+    note: cars behind
+    column: 1
+    row: 4
+    info: Warns about vehicles behind and in the blind spot. It only looks back.
+
+  - id: stm32
+    name: STM32
+    note: the quick one
+    column: 2
+    row: 1
+    tall: 4
+    info: A small microcontroller that should start almost at once. It reads the bike and the sensors, and keeps working if Linux restarts.
+
+  - id: xtail
+    name: Xtail
+    note: tail light board
+    column: 2
+    row: 6
+    info: My own tail light board. The bike's brake and indicator wires stay connected to it directly, so the lights don't depend on the cluster.
+
+  - id: cm4
+    name: Raspberry Pi CM4
+    note: the clever one
+    column: 3
+    row: 1
+    tall: 6
+    info: Runs Linux. It draws the screens and looks after the map, the camera and the phone.
+
+  - id: bridge
+    name: TFP401A-Q1
+    note: HDMI to RGB
+    column: 4
+    row: 1
+    info: Turns HDMI into the 24-bit RGB signal that the screen needs. It keeps the CM4's GPIO pins free.
+
+  - id: screen
+    name: 5 inch screen
+    note: transflective, 800×480
+    column: 5
+    row: 1
+    tall: 2
+    info: Reflects sunlight by day and uses its backlight at night.
+
+  - id: camera
+    name: Front camera
+    note: records the trail
+    column: 4
+    row: 3
+    info: Connects to the CM4's own camera port.
+
+  - id: gps
+    name: GPS
+    note: position and time
+    column: 4
+    row: 4
+    info: For the map and the ride log. It also corrects the clock.
+
+  - id: rtc
+    name: Clock chip
+    note: with a coin cell
+    column: 4
+    row: 5
+    info: Keeps the time while the cluster has no power.
+
+  - id: phone
+    name: Phone
+    note: Wi-Fi and Bluetooth
+    column: 4
+    row: 6
+    info: Maps, music and calls. Rides and videos go to it after the ride.
+
+lines:
+  - connect: bike > stm32
+  - connect: buttons > stm32
+  - connect: imu > stm32
+    label: I2C or SPI
+  - connect: radar > stm32
+    label: UART
+  - connect: stm32 > xtail
+    label: one wire
+  - connect: stm32 <> cm4
+    label: USB or I2C
+  - connect: cm4 > bridge
+    label: HDMI
+  - connect: bridge > screen
+    label: RGB
+  - connect: cm4 > screen
+    label: 18-bit RGB
+  - connect: camera > cm4
+    label: CSI
+  - connect: gps > cm4
+  - connect: rtc <> cm4
+    label: I2C
+  - connect: cm4 <> phone
+
+switches:
+  - name: Drive the screen with
+    modes:
+      - name: HDMI and a chip
+        path: cm4 > bridge > screen
+      - name: RGB directly
+        path: cm4 > screen
+  - name: What happens when I
+    modes:
+      - name: Change gear
+        path: bike > stm32 > cm4
+      - name: Brake very hard
+        path: imu > stm32 > xtail
+      - name: Have a car behind me
+        path: radar > stm32 > cm4
+      - name: Finish a ride
+        path: camera > cm4 > phone

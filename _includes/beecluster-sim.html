@@ -1,0 +1,32 @@
+{%- comment -%}
+  The BeeCluster screen as a playable simulation.
+  Nothing heavy is downloaded until the reader presses the button.
+  In a post:  {% raw %}{% include beecluster-sim.html %}{% endraw %}
+  The simulation itself is in assets/beecluster-sim/, copied from simulator/ in the BeeCluster repository.
+{%- endcomment -%}
+<div class="beecluster-sim">
+  <div class="poster" role="img" aria-label="The simulated BeeCluster ride screen" style="background-image: url('{{ '/assets/img/BeeCluster/sim-poster.webp' | relative_url }}')"></div>
+  <button type="button" data-src="{{ '/assets/beecluster-sim/index.html' | relative_url }}">Start the simulation</button>
+</div>
+<style>
+.beecluster-sim{position:relative;margin:1rem 0;border-radius:10px;overflow:hidden;background:#1d2a2b}
+.beecluster-sim .poster{aspect-ratio:1600/960;background-size:cover}
+.beecluster-sim button{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-height:46px;padding:0 20px;border:0;border-radius:23px;background:#7bc96a;color:#0c1a08;font-weight:600;white-space:nowrap}
+.beecluster-sim button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.beecluster-sim iframe{display:block;width:100%;height:900px;border:0}
+</style>
+<script>
+document.querySelectorAll('.beecluster-sim button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = b.dataset.src;
+    f.title = 'BeeCluster simulation, with buttons for the handlebar, the ride and the warnings';
+    f.allow = 'fullscreen';
+    f.addEventListener('load', function () {
+      var m = f.contentDocument.querySelector('main');
+      new ResizeObserver(function () { f.style.height = Math.ceil(m.getBoundingClientRect().height) + 'px'; }).observe(m);
+    });
+    b.parentNode.replaceChildren(f);
+  });
+});
+</script>
