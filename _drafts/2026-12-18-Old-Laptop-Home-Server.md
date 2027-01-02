@@ -22,6 +22,9 @@ image:
 > Photos in this post are placeholders for now. Every one of them is listed at the end.
 {: .prompt-info }
 
+> The login names and IP addresses in this post are made-up examples. Use your own in the commands.
+{: .prompt-tip }
+
 ## Story
 
 There was an old laptop sitting in my cupboard. `<PLACEHOLDER: laptop model, how old it is, why it got retired — slow, broken screen, battery?>`. Every time I opened that cupboard it looked at me like *"I can still do something, you know."* 😅
@@ -50,7 +53,7 @@ So I decided: this laptop becomes my first home server. 🚀
 |---|---|
 | An OS that runs for months without a screen | **Ubuntu Server** |
 | Control it from my PC | **SSH** |
-| A fixed address at home | **192.168.1.200** (router reservation) |
+| A fixed address at home | **192.168.50.10** (router reservation) |
 | Watch my movies anywhere in the house | **Jellyfin** |
 | Use it like a network drive | **Samba** |
 | Reach it from outside home, safely | **Tailscale** |
@@ -60,7 +63,7 @@ So I decided: this laptop becomes my first home server. 🚀
 flowchart LR
   PC["My PC<br/>Zorin OS + SyncNest"] -- "SSH / SMB / HTTP" --> S
   Phone["Phone<br/>SyncNest + Jellyfin"] -- "Tailscale" --> S
-  S["Old laptop<br/>Ubuntu Server<br/>192.168.1.200"]
+  S["Old laptop<br/>Ubuntu Server<br/>192.168.50.10"]
   S --- J["Jellyfin :8096"]
   S --- M["Samba share"]
   S --- F["/srv/media"]
@@ -101,7 +104,7 @@ I booted the laptop from the USB and picked **Try or Install Ubuntu Server**. No
 > The installer often gives LVM only part of the disk. On the summary screen, edit `ubuntu-lv` and set it to the maximum size, or you'll wonder later where your space went.
 {: .prompt-tip }
 
-- **Profile:** server name, my username `my`, and a strong password.
+- **Profile:** server name, my username `homeuser`, and a strong password.
 - **SSH:** ✅ **Install OpenSSH server**. This is the most important tick in the whole installer.
 - **Featured snaps:** left everything unticked.
 
@@ -147,9 +150,9 @@ Now the lid stays closed, the laptop sits on a shelf, and it keeps working. 😌
 
 ## 5. Giving it a fixed address
 
-If the server's IP changes every few days, nothing else works. I wanted it to always be **192.168.1.200**.
+If the server's IP changes every few days, nothing else works. I wanted it to always be **192.168.50.10**.
 
-The easiest way is a **DHCP reservation** in the router: find the server's MAC address with `ip link`, then in the router page bind that MAC to `192.168.1.200`.
+The easiest way is a **DHCP reservation** in the router: find the server's MAC address with `ip link`, then in the router page bind that MAC to `192.168.50.10`.
 
 ![Router reservation](/assets/img/Homelab/router-reservation.svg){: lqip="/assets/img/Homelab/router-reservation.svg" }
 _DHCP reservation in the router_
@@ -162,10 +165,10 @@ network:
   ethernets:
     enp3s0:                      # your interface from `ip -br a`
       dhcp4: false
-      addresses: [192.168.1.200/24]
+      addresses: [192.168.50.10/24]
       routes:
         - to: default
-          via: 192.168.1.1       # your router
+          via: 192.168.50.1      # your router
       nameservers:
         addresses: [1.1.1.1, 8.8.8.8]
 ```
@@ -174,7 +177,7 @@ network:
 sudo netplan try    # rolls back by itself if you lose the connection
 ```
 
-> Finding the server the first time is half the fun. If you don't know its IP, `sudo arp-scan -l` or `nmap -sn 192.168.1.0/24` from your PC lists everything on the network. That's exactly how I found mine.
+> Finding the server the first time is half the fun. If you don't know its IP, `sudo arp-scan -l` or `nmap -sn 192.168.50.0/24` from your PC lists everything on the network. That's exactly how I found mine.
 {: .prompt-tip }
 
 ## 6. SSH: the laptop goes on the shelf
@@ -182,7 +185,7 @@ sudo netplan try    # rolls back by itself if you lose the connection
 From here on I never touched the laptop's keyboard. From my PC:
 
 ```bash
-ssh my@192.168.1.200
+ssh homeuser@192.168.50.10
 ```
 
 ![SSH from my PC](/assets/img/Homelab/ssh-from-pc.svg){: lqip="/assets/img/Homelab/ssh-from-pc.svg" }
@@ -192,12 +195,12 @@ Then I set up key login, so no password typing every time:
 
 ```bash
 ssh-keygen -t ed25519          # only if you don't have a key yet
-ssh-copy-id my@192.168.1.200
+ssh-copy-id homeuser@192.168.50.10
 ```
 
 ### My little scare 😱
 
-I actually installed Ubuntu **twice**. The first time I created a user called `abi`; later I reinstalled and went with `my`. The next time I SSH-ed in, my terminal screamed:
+I actually installed Ubuntu **twice**. The first time I created a user called `olduser`; later I reinstalled and went with `homeuser`. The next time I SSH-ed in, my terminal screamed:
 
 ```
 WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
@@ -207,7 +210,7 @@ IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
 Nobody was doing anything nasty — a fresh install creates fresh SSH keys, and my PC still remembered the old one. The fix is one line:
 
 ```bash
-ssh-keygen -R 192.168.1.200
+ssh-keygen -R 192.168.50.10
 ```
 
 > Only do this if you *know* the server was reinstalled. If you didn't change anything and you see this warning, stop and find out why.
@@ -219,7 +222,7 @@ Everything I share lives in one place:
 
 ```bash
 sudo mkdir -p /srv/media/{Movies,Shows,Music,Photos,Sync}
-sudo chown -R my:my /srv/media
+sudo chown -R homeuser:homeuser /srv/media
 ```
 
 `<PLACEHOLDER: did you add a second disk / USB drive? If yes, describe it here.>`
@@ -234,7 +237,7 @@ sudo tailscale up            # opens a login link
 tailscale ip -4              # the server's 100.x.y.z address
 ```
 
-Same on my PC, and the Tailscale app on my phone. Now even on mobile data, `ssh my@100.x.y.z` just works. 🤯
+Same on my PC, and the Tailscale app on my phone. Now even on mobile data, `ssh homeuser@100.x.y.z` just works. 🤯
 
 ![Tailscale admin](/assets/img/Homelab/tailscale-admin.svg){: lqip="/assets/img/Homelab/tailscale-admin.svg" }
 _All my devices in one tailnet_
@@ -248,12 +251,12 @@ This is the part my family actually cares about. 😄
 
 ```bash
 curl -fsSL https://repo.jellyfin.org/install-debuntu.sh | sudo bash
-sudo usermod -aG my jellyfin       # let Jellyfin read my files
+sudo usermod -aG homeuser jellyfin       # let Jellyfin read my files
 sudo chmod -R g+rX /srv/media
 sudo systemctl restart jellyfin
 ```
 
-Then `http://192.168.1.200:8096` in the browser, create an admin user, add `/srv/media/Movies`, `/srv/media/Shows` and so on as libraries, and watch Jellyfin pull posters and descriptions for everything.
+Then `http://192.168.50.10:8096` in the browser, create an admin user, add `/srv/media/Movies`, `/srv/media/Shows` and so on as libraries, and watch Jellyfin pull posters and descriptions for everything.
 
 ![Jellyfin wizard](/assets/img/Homelab/jellyfin-wizard.svg){: lqip="/assets/img/Homelab/jellyfin-wizard.svg" }
 _First-run wizard_
@@ -270,7 +273,7 @@ Sometimes I just want to drag and drop files. Samba makes `/srv/media` show up l
 
 ```bash
 sudo apt install -y samba
-sudo smbpasswd -a my
+sudo smbpasswd -a homeuser
 ```
 
 At the end of `/etc/samba/smb.conf`:
@@ -280,14 +283,14 @@ At the end of `/etc/samba/smb.conf`:
    path = /srv/media
    browseable = yes
    read only = no
-   valid users = my
+   valid users = homeuser
 ```
 
 ```bash
 testparm -s && sudo systemctl restart smbd
 ```
 
-On my PC: Files → *Other Locations* → `smb://192.168.1.200/media`. On Windows: `\\192.168.1.200\media`.
+On my PC: Files → *Other Locations* → `smb://192.168.50.10/media`. On Windows: `\\192.168.50.10\media`.
 
 ![Samba in Files](/assets/img/Homelab/samba-files.svg){: lqip="/assets/img/Homelab/samba-files.svg" }
 _The server as a network drive_
@@ -298,8 +301,8 @@ Only allow what I actually use — and allow SSH **first**, so I don't lock myse
 
 ```bash
 sudo ufw allow OpenSSH
-sudo ufw allow from 192.168.1.0/24 to any port 8096 proto tcp
-sudo ufw allow from 192.168.1.0/24 to any app Samba
+sudo ufw allow from 192.168.50.0/24 to any port 8096 proto tcp
+sudo ufw allow from 192.168.50.0/24 to any app Samba
 sudo ufw allow in on tailscale0
 sudo ufw enable
 ```
@@ -324,10 +327,10 @@ Then I connected it:
 
 | Setting | Value |
 |---|---|
-| Host | `192.168.1.200` |
+| Host | `192.168.50.10` |
 | Tailscale host | `100.x.y.z` (for when I'm away) |
 | Port | `22` |
-| Username | `my` |
+| Username | `homeuser` |
 | Files start in | `/srv/media` |
 | Health refresh | every 5 s |
 
@@ -360,7 +363,7 @@ _The finished setup_
 A quick health check from my PC:
 
 ```bash
-ssh my@192.168.1.200 'systemctl is-active ssh jellyfin smbd tailscaled; df -h /srv/media; uptime'
+ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd tailscaled; df -h /srv/media; uptime'
 ```
 
 ## What I learned
@@ -396,4 +399,4 @@ If you have an old laptop lying around, give it a second life. Mine went from cu
 | `syncnest-connect`, `syncnest-health`, `syncnest-files`, `syncnest-android` | SyncNest screenshots |
 | `final-setup` | Everything together |
 
-Drop the photos into `assets/img/Homelab/` with the same names and change `.svg` to `.png`/`.jpg` in this post.
+Drop the photos into `assets/img/Homelab/` with the same names and change `.svg` to `.png`/`.jpg` in this post. Hide your real IP addresses and login name in the photos first.
