@@ -1,6 +1,6 @@
 ---
 title: How I Built My First Home Server from an Old Laptop
-date: 2026-12-18 09:00:00 +530
+date: 2027-01-02 18:00:00 +0530
 categories:
   - Homelab
   - Server
@@ -12,14 +12,14 @@ tags:
   - samba
   - tailscale
   - syncnest
+  - immich
 comments: true
 mermaid: true
 image:
-  path: /assets/img/Homelab/cover.svg
-  lqip: /assets/img/Homelab/cover.svg
-  alt: My old laptop running as a home server
+  path: /assets/img/Homelab/cover.png
+  alt: Home server running Ubuntu Server, Jellyfin, Samba, Tailscale and SyncNest
 ---
-> Photos in this post are placeholders for now. Every one of them is listed at the end.
+> The screenshots come from test machines and sample files, not from my own laptop.
 {: .prompt-info }
 
 > The login names and IP addresses in this post are made-up examples. Use your own in the commands.
@@ -27,10 +27,7 @@ image:
 
 ## Story
 
-There was an old laptop sitting in my cupboard. `<PLACEHOLDER: laptop model, how old it is, why it got retired — slow, broken screen, battery?>`. Every time I opened that cupboard it looked at me like *"I can still do something, you know."* 😅
-
-![The old laptop](/assets/img/Homelab/old-laptop.svg){: lqip="/assets/img/Homelab/old-laptop.svg" }
-_The old laptop, the day I pulled it out_
+There was an old laptop sitting in my cupboard. Every time I opened that cupboard it looked at me like *"I can still do something, you know."* 😅
 
 At the same time my real problems kept growing:
 
@@ -45,7 +42,7 @@ I had played with a Raspberry Pi before (SSH-ing into `pi@raspberrypi.local` is 
 - It's **x86**, so every piece of software just works.
 - And it was **free**, because I already owned it.
 
-So I decided: this laptop becomes my first home server. 🚀
+It's no powerhouse: it has **8 GB of RAM** and modest processing power. For what I had in mind, that is enough. So I decided: this laptop becomes my first home server. 🚀
 
 ## What I wanted from the server
 
@@ -73,7 +70,7 @@ flowchart LR
 
 Before anything, I backed up everything that was still on the old laptop, because the install wipes the disk.
 
-Then into the BIOS (`<PLACEHOLDER: key for your laptop, F2/Del>`):
+Then into the BIOS (the key is usually **F2** or **Del**, pressed right after power-on):
 
 - Enabled **USB boot**.
 - Turned on **"Power on after AC loss"** (if your BIOS has it) — after a long power cut, the server boots by itself.
@@ -91,12 +88,12 @@ sudo dd if=ubuntu-*-live-server-amd64.iso of=/dev/sdX bs=4M status=progress ofla
 > `dd` doesn't ask "are you sure?". Pick the wrong `/dev/sdX` and you've wiped the wrong disk. Check twice!
 {: .prompt-danger }
 
-![Flashing the USB](/assets/img/Homelab/flash-usb.svg){: lqip="/assets/img/Homelab/flash-usb.svg" }
-_Writing Ubuntu Server to the pen drive_
-
 ## 3. Installing Ubuntu Server
 
-I booted the laptop from the USB and picked **Try or Install Ubuntu Server**. No desktop, no mouse — just a blue-and-orange text installer. It looked scary for two minutes and then it was easy:
+I booted the laptop from the USB and picked **Try or Install Ubuntu Server**. No desktop, no mouse — just a text installer. It looked scary for two minutes and then it was easy:
+
+![Ubuntu Server boot menu](/assets/img/Homelab/boot-menu.png){: .shadow }
+_The boot menu on the USB drive_
 
 - **Network:** it picked up my network automatically and showed the IP.
 - **Storage:** *Use an entire disk* with LVM.
@@ -108,18 +105,21 @@ I booted the laptop from the USB and picked **Try or Install Ubuntu Server**. No
 - **SSH:** ✅ **Install OpenSSH server**. This is the most important tick in the whole installer.
 - **Featured snaps:** left everything unticked.
 
-![Installer network](/assets/img/Homelab/installer-network.svg){: lqip="/assets/img/Homelab/installer-network.svg" }
-_Network screen_
+![Installer network screen](/assets/img/Homelab/installer-network.png){: .shadow }
+_Network screen, with the address already filled in_
 
-![Installer storage](/assets/img/Homelab/installer-storage.svg){: lqip="/assets/img/Homelab/installer-storage.svg" }
-_Storage layout_
+![Installer storage screen](/assets/img/Homelab/installer-storage.png){: .shadow }
+_Storage summary: `ubuntu-lv` gets only half of this disk by default_
 
-![Installer SSH](/assets/img/Homelab/installer-ssh.svg){: lqip="/assets/img/Homelab/installer-ssh.svg" }
+![Installer profile screen](/assets/img/Homelab/installer-profile.png){: .shadow }
+_Server name, username and password_
+
+![Installer SSH screen](/assets/img/Homelab/installer-ssh.png){: .shadow }
 _Don't forget this tick!_
 
 A reboot later, a black screen asked for my login. My first server was alive. 🎉
 
-![First login](/assets/img/Homelab/first-login.svg){: lqip="/assets/img/Homelab/first-login.svg" }
+![First login on the console](/assets/img/Homelab/first-login.png){: .shadow }
 _First login_
 
 First thing, updates:
@@ -154,9 +154,6 @@ If the server's IP changes every few days, nothing else works. I wanted it to al
 
 The easiest way is a **DHCP reservation** in the router: find the server's MAC address with `ip link`, then in the router page bind that MAC to `192.168.50.10`.
 
-![Router reservation](/assets/img/Homelab/router-reservation.svg){: lqip="/assets/img/Homelab/router-reservation.svg" }
-_DHCP reservation in the router_
-
 If your router can't do that, set it in netplan on the server (`/etc/netplan/*.yaml`):
 
 ```yaml
@@ -188,8 +185,8 @@ From here on I never touched the laptop's keyboard. From my PC:
 ssh homeuser@192.168.50.10
 ```
 
-![SSH from my PC](/assets/img/Homelab/ssh-from-pc.svg){: lqip="/assets/img/Homelab/ssh-from-pc.svg" }
-_First SSH login from my PC_
+![SSH session from another machine](/assets/img/Homelab/ssh-from-pc.png){: .shadow }
+_Logging in over SSH_
 
 Then I set up key login, so no password typing every time:
 
@@ -225,8 +222,6 @@ sudo mkdir -p /srv/media/{Movies,Shows,Music,Photos,Sync}
 sudo chown -R homeuser:homeuser /srv/media
 ```
 
-`<PLACEHOLDER: did you add a second disk / USB drive? If yes, describe it here.>`
-
 ## 8. Tailscale: my server, from anywhere
 
 I didn't want to open ports on my router and expose the server to the whole internet. **Tailscale** solves this beautifully: every device logs in to the same account and they all talk on a private network, wherever they are.
@@ -238,9 +233,6 @@ tailscale ip -4              # the server's 100.x.y.z address
 ```
 
 Same on my PC, and the Tailscale app on my phone. Now even on mobile data, `ssh homeuser@100.x.y.z` just works. 🤯
-
-![Tailscale admin](/assets/img/Homelab/tailscale-admin.svg){: lqip="/assets/img/Homelab/tailscale-admin.svg" }
-_All my devices in one tailnet_
 
 > In the Tailscale admin console, disable **key expiry** for the server, otherwise it drops off after a few months.
 {: .prompt-tip }
@@ -258,11 +250,11 @@ sudo systemctl restart jellyfin
 
 Then `http://192.168.50.10:8096` in the browser, create an admin user, add `/srv/media/Movies`, `/srv/media/Shows` and so on as libraries, and watch Jellyfin pull posters and descriptions for everything.
 
-![Jellyfin wizard](/assets/img/Homelab/jellyfin-wizard.svg){: lqip="/assets/img/Homelab/jellyfin-wizard.svg" }
+![Jellyfin first-run wizard](/assets/img/Homelab/jellyfin-wizard.png){: .shadow }
 _First-run wizard_
 
-![Jellyfin library](/assets/img/Homelab/jellyfin-library.svg){: lqip="/assets/img/Homelab/jellyfin-library.svg" }
-_My library_
+![Jellyfin home page](/assets/img/Homelab/jellyfin-library.png){: .shadow }
+_A test library with sample files_
 
 > Name files like `Movies/Movie Name (2010)/Movie Name (2010).mkv` and `Shows/Show Name/Season 01/Show Name S01E01.mkv` and Jellyfin finds the right posters.
 {: .prompt-tip }
@@ -292,8 +284,8 @@ testparm -s && sudo systemctl restart smbd
 
 On my PC: Files → *Other Locations* → `smb://192.168.50.10/media`. On Windows: `\\192.168.50.10\media`.
 
-![Samba in Files](/assets/img/Homelab/samba-files.svg){: lqip="/assets/img/Homelab/samba-files.svg" }
-_The server as a network drive_
+![Samba share in a file manager](/assets/img/Homelab/samba-files.png){: .shadow }
+_The share opened from another machine_
 
 ## 11. A small firewall
 
@@ -313,12 +305,12 @@ At this point everything worked, but managing it meant a terminal for health che
 
 **SyncNest** syncs folders to my home server, lets me manage its files, and shows the server's health live — on my Linux PC and on Android. It talks to the server over plain **SSH**, so the server needs nothing extra beyond what we already set up.
 
-`<PLACEHOLDER: why you built it, what you built it with, link to the repo/releases>`
+It's written in Kotlin with Compose, and the code is on GitHub: [Krishnawa/SyncNext](https://github.com/Krishnawa/SyncNext).
 
-Installing on my PC:
+Download the package from the [releases page](https://github.com/Krishnawa/SyncNext/releases), then install it on the PC:
 
 ```bash
-sudo apt install ./SyncNest-2.3.0-linux-amd64.deb
+sudo apt install ./SyncNest-*-linux-amd64.deb
 ```
 
 (There's also an `.rpm`, a portable `.tar.gz`, and an Android `.apk`.)
@@ -336,17 +328,17 @@ Then I connected it:
 
 On the first connect SyncNest shows the server's fingerprint. I compared it with the server (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) before trusting it — SyncNest remembers it and will warn me if it ever changes.
 
-![SyncNest connect](/assets/img/Homelab/syncnest-connect.svg){: lqip="/assets/img/Homelab/syncnest-connect.svg" }
-_Connecting SyncNest to the server_
+![SyncNest home screen](/assets/img/Homelab/syncnest-home.jpg){: .shadow }
+_SyncNest connected to a test server_
 
-![SyncNest health](/assets/img/Homelab/syncnest-health.svg){: lqip="/assets/img/Homelab/syncnest-health.svg" }
+![SyncNest server health](/assets/img/Homelab/syncnest-health.jpg){: .shadow }
 _Server health, live_
 
-![SyncNest files](/assets/img/Homelab/syncnest-files.svg){: lqip="/assets/img/Homelab/syncnest-files.svg" }
-_Browsing /srv/media_
+![SyncNest file manager](/assets/img/Homelab/syncnest-files.jpg){: .shadow }
+_Browsing files on the server_
 
-![SyncNest Android](/assets/img/Homelab/syncnest-android.svg){: lqip="/assets/img/Homelab/syncnest-android.svg" }
-_SyncNest on my phone_
+![SyncNest on Android](/assets/img/Homelab/syncnest-android.jpg){: width="300" .shadow }
+_SyncNest on Android_
 
 ## The result
 
@@ -356,9 +348,6 @@ An old laptop that was collecting dust is now the quiet center of my home networ
 - 📁 A network drive with **Samba**
 - 🌍 All of it from anywhere with **Tailscale**
 - 📊 Sync, files and health in one place with **SyncNest**
-
-![Final setup](/assets/img/Homelab/final-setup.svg){: lqip="/assets/img/Homelab/final-setup.svg" }
-_The finished setup_
 
 A quick health check from my PC:
 
@@ -374,29 +363,100 @@ ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd tailscaled; df
 - **That scary SSH warning after a reinstall is normal** — but only then.
 - **Tailscale beats port forwarding** for a home setup.
 
-## What's next
+## What about photos? Immich
 
-`<PLACEHOLDER: backups, more storage, Docker, Immich for photos, ...?>`
+The obvious next app is [**Immich**](https://immich.app/), a self-hosted photo library that works a lot like Google Photos: automatic phone backup, albums, face and object search, and share links.
+
+**I'm not installing it for now.** My server has only 8 GB of RAM and not much processing power. Immich asks for at least 6 GB of RAM and recommends 8 GB, and mine already runs Jellyfin and the rest. Maybe later, with more memory.
+
+If your server has room, here is how to set it up. I haven't run these steps on my own server. They follow the official [Immich](https://docs.immich.app/install/docker-compose) and [Docker](https://docs.docker.com/engine/install/ubuntu/) guides, so check those if something looks different.
+
+| | Minimum | Recommended |
+|---|---|---|
+| RAM | 6 GB (4 GB with machine learning off) | 8 GB |
+| CPU | 2 cores | 4 cores |
+| Database | Local disk, never a network share | SSD |
+
+### Step 1: Install Docker
+
+Immich runs in Docker containers, so add Docker's own repository and install it:
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+### Step 2: Download Immich's files
+
+```bash
+mkdir ~/immich-app && cd ~/immich-app
+wget -O docker-compose.yml https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+wget -O .env https://github.com/immich-app/immich/releases/latest/download/example.env
+sudo mkdir -p /srv/immich
+```
+
+### Step 3: Edit the settings
+
+Open the file with `nano .env` and change these lines. Leave the rest as it is.
+
+```ini
+UPLOAD_LOCATION=/srv/immich
+TZ=Asia/Kolkata
+DB_PASSWORD=ChangeThisToLettersAndNumbers
+```
+
+- `UPLOAD_LOCATION` is where your photos are stored, so pick a disk with enough space.
+- Remove the `#` in front of `TZ` and set your own time zone.
+- Use only letters and numbers in `DB_PASSWORD`.
+
+### Step 4: Start it
+
+```bash
+sudo docker compose up -d
+sudo docker compose ps
+```
+
+The first start downloads a few large images, so give it some time. Then open `http://192.168.50.10:2283`, click **Getting Started** and create your account. The first account becomes the admin.
+
+### Step 5: Back up your phone
+
+Install the Immich app on your phone, enter `http://192.168.50.10:2283` as the server address and log in. Tap the cloud icon, choose the albums and press **Enable Backup**. Away from home, use the server's Tailscale address instead.
+
+### Step 6: Share a photo
+
+Select a photo, press the share icon and create a link. You can add a password and an expiry date. The link only opens for people who can reach your server, so a friend outside your network can't open it until you make Immich reachable, for example through a reverse proxy with HTTPS.
+
+> Never forward port 2283 straight to the internet. Use Tailscale or a reverse proxy with HTTPS. Also note that Docker publishes its ports past `ufw`, so the firewall rules above don't block Immich on your home network.
+{: .prompt-danger }
+
+### If memory is tight
+
+Face and object recognition is the heavy part. You can turn it off under **Administration → Settings → Machine Learning Settings**. To stop it from using any memory at all, also comment out the whole `immich-machine-learning` section in `docker-compose.yml` and run `sudo docker compose up -d --remove-orphans`. You lose smart search and face grouping, but backup, albums and sharing still work.
+
+### Updating and backups
+
+Read the release notes before each update, then:
+
+```bash
+cd ~/immich-app
+sudo docker compose pull && sudo docker compose up -d
+```
+
+Immich saves a copy of its database every night in `UPLOAD_LOCATION/backups`, but that copy has no photos in it. Back up the whole `/srv/immich` folder to another disk.
 
 If you have an old laptop lying around, give it a second life. Mine went from cupboard to the most-used computer in the house. 😄
-
----
-
-### Photo checklist (remove before publishing)
-
-| Placeholder | What to shoot |
-|---|---|
-| `cover` | The laptop on its shelf, lid closed |
-| `old-laptop` | The laptop as you found it |
-| `flash-usb` | Disks app / terminal flashing the USB |
-| `installer-network`, `installer-storage`, `installer-ssh` | Phone photos of the installer screens |
-| `first-login` | Console after first login |
-| `router-reservation` | Router DHCP reservation page (hide MACs) |
-| `ssh-from-pc` | Terminal with the SSH login |
-| `tailscale-admin` | Tailscale machine list (hide emails) |
-| `jellyfin-wizard`, `jellyfin-library` | Jellyfin screens |
-| `samba-files` | Files app with the share open |
-| `syncnest-connect`, `syncnest-health`, `syncnest-files`, `syncnest-android` | SyncNest screenshots |
-| `final-setup` | Everything together |
-
-Drop the photos into `assets/img/Homelab/` with the same names and change `.svg` to `.png`/`.jpg` in this post. Hide your real IP addresses and login name in the photos first.
