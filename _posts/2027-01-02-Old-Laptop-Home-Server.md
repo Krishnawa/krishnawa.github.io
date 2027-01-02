@@ -10,6 +10,7 @@ tags:
   - server
   - jellyfin
   - samba
+  - pihole
   - tailscale
   - syncnest
   - immich
@@ -17,7 +18,7 @@ comments: true
 mermaid: true
 image:
   path: /assets/img/Homelab/cover.png
-  alt: Home server running Ubuntu Server, Jellyfin, Samba, Tailscale and SyncNest
+  alt: Home server running Ubuntu Server, Jellyfin, Samba, Pi-hole, Tailscale and SyncNest
 ---
 > The screenshots come from test machines and sample files, not from my own laptop.
 {: .prompt-info }
@@ -53,6 +54,7 @@ It's no powerhouse: it has **8 GB of RAM** and modest processing power. For what
 | A fixed address at home | **192.168.50.10** (router reservation) |
 | Watch my movies anywhere in the house | **Jellyfin** |
 | Use it like a network drive | **Samba** |
+| Block ads on every device at home | **Pi-hole** |
 | Reach it from outside home, safely | **Tailscale** |
 | One app to sync, browse and watch the server's health | **SyncNest** — my own app |
 
@@ -63,6 +65,7 @@ flowchart LR
   S["Old laptop<br/>Ubuntu Server<br/>192.168.50.10"]
   S --- J["Jellyfin :8096"]
   S --- M["Samba share"]
+  S --- P["Pi-hole DNS :53"]
   S --- F["/srv/media"]
 ```
 
@@ -287,7 +290,40 @@ On my PC: Files → *Other Locations* → `smb://192.168.50.10/media`. On Window
 ![Samba share in a file manager](/assets/img/Homelab/samba-files.png){: .shadow }
 _The share opened from another machine_
 
-## 11. A small firewall
+## 11. Pi-hole: fewer ads on every device
+
+**Pi-hole** is a DNS server that refuses to look up known ad and tracking domains. Nothing needs to be installed on the phones or the TV, because every device on the home network uses it automatically. It's also very light: 512 MB of RAM is enough, so it fits easily next to everything else.
+
+Download the official installer and run it:
+
+```bash
+wget -O basic-install.sh https://install.pi-hole.net
+sudo bash basic-install.sh
+```
+
+The installer asks a few simple questions, such as which upstream DNS provider to use and whether to add the default blocklist. Pi-hole needs a fixed address, and the server already has one from step 5.
+
+Then set your own password for the web page:
+
+```bash
+sudo pihole setpassword
+```
+
+The dashboard is at `http://192.168.50.10/admin`.
+
+![Pi-hole dashboard](/assets/img/Homelab/pihole-dashboard.png){: .shadow }
+_Pi-hole dashboard on a test machine_
+
+The last step is in the router: open its DHCP settings and set the **DNS server** to `192.168.50.10`. Devices pick it up the next time they connect. To check that it works, ask Pi-hole for an ad domain from the PC:
+
+```bash
+nslookup doubleclick.net 192.168.50.10     # a blocked domain answers 0.0.0.0
+```
+
+> If the server is off, devices that use only Pi-hole can't open websites. Adding a second public DNS server in the router avoids that, but some ads will then slip through. Ads that come from the same domain as the video, as on YouTube, are not blocked either way.
+{: .prompt-warning }
+
+## 12. A small firewall
 
 Only allow what I actually use — and allow SSH **first**, so I don't lock myself out:
 
@@ -295,11 +331,13 @@ Only allow what I actually use — and allow SSH **first**, so I don't lock myse
 sudo ufw allow OpenSSH
 sudo ufw allow from 192.168.50.0/24 to any port 8096 proto tcp
 sudo ufw allow from 192.168.50.0/24 to any app Samba
+sudo ufw allow from 192.168.50.0/24 to any port 53                  # Pi-hole DNS
+sudo ufw allow from 192.168.50.0/24 to any port 80,443 proto tcp    # Pi-hole dashboard
 sudo ufw allow in on tailscale0
 sudo ufw enable
 ```
 
-## 12. SyncNest: the app I built for my server
+## 13. SyncNest: the app I built for my server
 
 At this point everything worked, but managing it meant a terminal for health checks, a file manager for files, and manual copying for backups. I wanted **one app** for all of it. So I made one. 🛠️
 
@@ -346,13 +384,14 @@ An old laptop that was collecting dust is now the quiet center of my home networ
 
 - 🎬 Movies and shows on every screen with **Jellyfin**
 - 📁 A network drive with **Samba**
+- 🛡️ Fewer ads on every device with **Pi-hole**
 - 🌍 All of it from anywhere with **Tailscale**
 - 📊 Sync, files and health in one place with **SyncNest**
 
 A quick health check from my PC:
 
 ```bash
-ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd tailscaled; df -h /srv/media; uptime'
+ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd pihole-FTL tailscaled; df -h /srv/media; uptime'
 ```
 
 ## What I learned
