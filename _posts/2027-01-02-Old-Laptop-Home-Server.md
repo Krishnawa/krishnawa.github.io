@@ -54,7 +54,7 @@ It's no powerhouse: it has **8 GB of RAM** and modest processing power. For what
 | A fixed address at home | **192.168.50.10** (router reservation) |
 | Watch my movies anywhere in the house | **Jellyfin** |
 | Use it like a network drive | **Samba** |
-| Block ads on every device at home | **Pi-hole** |
+| Block ads on every device at home | **Pi-hole** (in Docker) |
 | Reach it from outside home, safely | **Tailscale** |
 | One app to sync, browse and watch the server's health | **SyncNest** — my own app |
 
@@ -294,27 +294,86 @@ _The share opened from another machine_
 
 **Pi-hole** is a DNS server that refuses to look up known ad and tracking domains. Nothing needs to be installed on the phones or the TV, because every device on the home network uses it automatically. It's also very light: 512 MB of RAM is enough, so it fits easily next to everything else.
 
-Download the official installer and run it:
+I run it in **Docker**, which keeps it separate from the rest of the server and easy to update.
+
+### Install Docker
+
+Add Docker's own repository and install it ([official guide](https://docs.docker.com/engine/install/ubuntu/)):
 
 ```bash
-wget -O basic-install.sh https://install.pi-hole.net
-sudo bash basic-install.sh
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-The installer asks a few simple questions, such as which upstream DNS provider to use and whether to add the default blocklist. Pi-hole needs a fixed address, and the server already has one from step 5.
+### Free up port 53
 
-Then set your own password for the web page:
+Pi-hole answers DNS on port 53, but Ubuntu already uses that port for its own small DNS helper. Turn the helper off:
 
 ```bash
-sudo pihole setpassword
+sudo mkdir -p /etc/systemd/resolved.conf.d
+printf "[Resolve]\nDNSStubListener=no\n" | sudo tee /etc/systemd/resolved.conf.d/no-stub.conf
+sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
+sudo systemctl restart systemd-resolved
 ```
+
+### Start Pi-hole
+
+```bash
+mkdir ~/pihole && cd ~/pihole
+nano docker-compose.yml
+```
+
+Paste this, then set your own password and time zone:
+
+```yaml
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "80:80/tcp"
+      - "443:443/tcp"
+    environment:
+      TZ: 'Asia/Kolkata'
+      FTLCONF_webserver_api_password: 'choose-your-own-password'
+      FTLCONF_dns_listeningMode: 'ALL'
+    volumes:
+      - './etc-pihole:/etc/pihole'
+    restart: unless-stopped
+```
+
+```bash
+sudo docker compose up -d
+sudo docker compose ps
+```
+
+The `etc-pihole` folder holds the settings and lists, so they survive updates. To update later, read the release notes, then run `sudo docker compose pull && sudo docker compose up -d` in the same folder.
 
 The dashboard is at `http://192.168.50.10/admin`.
 
 ![Pi-hole dashboard](/assets/img/Homelab/pihole-dashboard.png){: .shadow }
 _Pi-hole dashboard on a test machine_
 
-The last step is in the router: open its DHCP settings and set the **DNS server** to `192.168.50.10`. Devices pick it up the next time they connect. To check that it works, ask Pi-hole for an ad domain from the PC:
+### Point the router to it
+
+Do this last, once the dashboard opens. In the router, open the DHCP settings and set the **DNS server** to `192.168.50.10`. Devices pick it up the next time they connect. To check that it works, ask Pi-hole for an ad domain from the PC:
 
 ```bash
 nslookup doubleclick.net 192.168.50.10     # a blocked domain answers 0.0.0.0
@@ -331,11 +390,11 @@ Only allow what I actually use — and allow SSH **first**, so I don't lock myse
 sudo ufw allow OpenSSH
 sudo ufw allow from 192.168.50.0/24 to any port 8096 proto tcp
 sudo ufw allow from 192.168.50.0/24 to any app Samba
-sudo ufw allow from 192.168.50.0/24 to any port 53                  # Pi-hole DNS
-sudo ufw allow from 192.168.50.0/24 to any port 80,443 proto tcp    # Pi-hole dashboard
 sudo ufw allow in on tailscale0
 sudo ufw enable
 ```
+
+Pi-hole needs no rule here, because Docker opens the ports of its containers by itself and `ufw` doesn't filter them. Nothing is exposed to the internet as long as you don't forward those ports in the router.
 
 ## 13. SyncNest: the app I built for my server
 
@@ -391,7 +450,7 @@ An old laptop that was collecting dust is now the quiet center of my home networ
 A quick health check from my PC:
 
 ```bash
-ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd pihole-FTL tailscaled; df -h /srv/media; uptime'
+ssh homeuser@192.168.50.10 'systemctl is-active ssh jellyfin smbd docker tailscaled; df -h /srv/media; uptime'
 ```
 
 ## What I learned
@@ -418,27 +477,7 @@ If your server has room, here is how to set it up. I haven't run these steps on 
 
 ### Step 1: Install Docker
 
-Immich runs in Docker containers, so add Docker's own repository and install it:
-
-```bash
-sudo apt update
-sudo apt install -y ca-certificates curl
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
-
-sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
-Types: deb
-URIs: https://download.docker.com/linux/ubuntu
-Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
-Components: stable
-Architectures: $(dpkg --print-architecture)
-Signed-By: /etc/apt/keyrings/docker.asc
-EOF
-
-sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-```
+Immich runs in Docker containers. If you set up Pi-hole as in step 11, Docker is already there. If not, install it with the commands from that step.
 
 ### Step 2: Download Immich's files
 
