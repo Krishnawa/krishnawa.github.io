@@ -28,7 +28,7 @@ image:
 
 ## Story
 
-There was an old laptop sitting in my cupboard. Every time I opened that cupboard it looked at me like *"I can still do something, you know."* 😅
+There was an old HP laptop sitting in my cupboard. Every time I opened that cupboard it looked at me like *"I can still do something, you know."* 😅
 
 At the same time my real problems kept growing:
 
@@ -81,7 +81,7 @@ Then into the BIOS (the key is usually **F2** or **Del**, pressed right after po
 
 ## 2. Making the Ubuntu Server USB
 
-I downloaded the **Ubuntu Server LTS** ISO from [ubuntu.com](https://ubuntu.com/download/server) and wrote it to a pen drive from my Zorin OS laptop. The **Disks** app does it (*Restore Disk Image…*), or from the terminal:
+I downloaded the **Ubuntu Server 26.04 LTS** ISO from [ubuntu.com](https://ubuntu.com/download/server) and wrote it to a pen drive from my Zorin OS laptop. The **Disks** app does it (*Restore Disk Image…*), or from the terminal:
 
 ```bash
 lsblk                         # find the USB, e.g. /dev/sdb
